@@ -68,6 +68,7 @@ final class StandaloneScreenTests: XCTestCase {
     func testActionsMapToScreens() {
         XCTAssertEqual(StandaloneScreen(actionID: "events"), .events)
         XCTAssertEqual(StandaloneScreen(actionID: "games"), .quiz)
+        XCTAssertEqual(StandaloneScreen(actionID: "atitude"), .atitude)
         XCTAssertNil(StandaloneScreen(actionID: "surf"))
     }
 }

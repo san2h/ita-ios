@@ -2,7 +2,7 @@ import SwiftUI
 
 /// Telas abertas pelos atalhos da Home que não ficam dentro do +iTA (abertas a todos, sem plano).
 enum StandaloneScreen: String, Identifiable {
-    case events, quiz
+    case events, quiz, atitude
 
     var id: String { rawValue }
 
@@ -10,6 +10,7 @@ enum StandaloneScreen: String, Identifiable {
         switch actionID {
         case "events": self = .events
         case "games": self = .quiz
+        case "atitude": self = .atitude
         default: return nil
         }
     }
@@ -35,6 +36,7 @@ struct StandaloneContainer: View {
         switch screen {
         case .events: EventsView(model: environment.events)
         case .quiz: NavigationStack { QuizView() }
+        case .atitude: AtitudeView(model: environment.atitude)
         }
     }
 }

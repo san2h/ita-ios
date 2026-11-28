@@ -21,6 +21,7 @@ final class AppEnvironment {
     let clubs: ClubsViewModel
     let community: CommunityHub
     let events: EventsViewModel
+    let atitude: AtitudeViewModel
     let promoClicks: PromoClickTracking
     let promoRedeemer: PromoRedeeming
     var selectedTab: AppTab
@@ -46,6 +47,7 @@ final class AppEnvironment {
         clubs: ClubsViewModel,
         community: CommunityHub,
         events: EventsViewModel? = nil,
+        atitude: AtitudeViewModel? = nil,
         promoClicks: PromoClickTracking = NoopPromoClickTracker(),
         promoRedeemer: PromoRedeeming = UnavailablePromoRedeemer(),
         selectedTab: AppTab = .home
@@ -63,6 +65,7 @@ final class AppEnvironment {
         self.surf = surf
         self.clubs = clubs
         self.community = community
+        self.atitude = atitude ?? AtitudeViewModel(repository: SupabaseAtitudeRepository(client: supabase))
         self.events = events ?? EventsViewModel(repository: SupabaseEventRepository(client: supabase), xp: SupabaseXPService(client: supabase))
         self.promoClicks = promoClicks
         self.promoRedeemer = promoRedeemer
