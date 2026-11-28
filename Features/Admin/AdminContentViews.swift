@@ -72,6 +72,10 @@ struct PlaceFormSheet: View {
         _draft = State(initialValue: place.map(PlaceDraft.init) ?? PlaceDraft())
     }
 
+    private func linkField(_ title: String, _ text: Binding<String>) -> some View {
+        TextField(title, text: text).textInputAutocapitalization(.never).keyboardType(.URL).autocorrectionDisabled()
+    }
+
     var body: some View {
         NavigationStack {
             Form {
@@ -88,9 +92,11 @@ struct PlaceFormSheet: View {
                     TextField("Longitude (ex.: -38.9957)", text: $draft.longitudeText).keyboardType(.numbersAndPunctuation)
                 }
                 Section("Links") {
-                    ForEach([("Imagem/logo", \PlaceDraft.imageURL), ("Reserva", \.reservationURL), ("Cardápio", \.menuURL), ("Loja", \.shopURL), ("Serviço", \.serviceURL)], id: \.0) { item in
-                        TextField(item.0, text: $draft[keyPath: item.1]).textInputAutocapitalization(.never).keyboardType(.URL).autocorrectionDisabled()
-                    }
+                    linkField("Imagem/logo", $draft.imageURL)
+                    linkField("Reserva", $draft.reservationURL)
+                    linkField("Cardápio", $draft.menuURL)
+                    linkField("Loja", $draft.shopURL)
+                    linkField("Serviço", $draft.serviceURL)
                 }
                 if let place {
                     Section("QR de check-in") { AdminQRCard(title: place.name, payload: AdminQR.checkInURL(merchantID: place.id)) }
