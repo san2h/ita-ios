@@ -1,7 +1,7 @@
 import PhotosUI
 import SwiftUI
 
-/// Painel do usuário (aba Perfil): identidade + QR "Meu ID", Itacoins, XP, convites e "Baixe o App".
+/// Painel do usuário (aba Perfil): identidade + QR "Meu ID", Itacoins, XP, convites e conta/privacidade.
 /// Equivale ao `Dashboard.jsx` do web. Admin e painel do lojista continuam só na web.
 struct ProfileView: View {
     @Environment(AppEnvironment.self) private var environment
@@ -13,7 +13,7 @@ struct ProfileView: View {
 
     /// Injetável para os prints; por padrão usa o do `AppEnvironment`.
     var injectedModel: ProfileViewModel?
-    /// Só para os prints do CI: abre rolado até o fim, para fotografar o "Baixe o App".
+    /// Só para os prints do CI: abre rolado até o fim, para fotografar "Conta e privacidade".
     var startsAtBottom = false
 
     private var session: SessionStore { environment.session }
@@ -79,9 +79,9 @@ struct ProfileView: View {
 
                 actionsRow
 
-                DownloadAppCard()
-
                 privacySection
+
+                AccountSection()
 
                 Button(role: .destructive) {
                     Task { await signOut() }

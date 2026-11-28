@@ -30,6 +30,18 @@ final class CommunityModeration {
         }
     }
 
+    func unblock(_ otherID: String, userID: String?) async {
+        let id = otherID.lowercased()
+        guard let userID else { return }
+        do {
+            try await repository.unblock(userID: userID, blockedID: id)
+            blocked.remove(id)
+            notice = "Usuário desbloqueado."
+        } catch {
+            notice = "Não foi possível desbloquear agora."
+        }
+    }
+
     func block(_ otherID: String, userID: String?) async {
         let id = otherID.lowercased()
         guard let userID, id != userID.lowercased() else { return }

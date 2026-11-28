@@ -22,6 +22,8 @@ protocol AuthServicing: AnyObject {
     func signInWithGoogle() async throws
     func completeOnboarding() async throws
     func signOut() async throws
+    /// Exclui a conta e os dados (exigência da App Store 5.1.1(v)). Chama a RPC `delete_my_account` e encerra a sessão local.
+    func deleteAccount() async throws
 }
 
 final class SupabaseAuthService: AuthServicing {
@@ -78,6 +80,12 @@ final class SupabaseAuthService: AuthServicing {
 
     func completeOnboarding() async throws {
         _ = try await client.auth.update(user: UserAttributes(data: ["onboarded": .bool(true)]))
+    }
+
+    func deleteAccount() async throws {
+        try await client.rpc("delete_my_account").execute()
+        // O usuário já não existe no servidor: só limpa a sessão do aparelho.
+        try? await client.auth.signOut(scope: .local)
     }
 
     func signOut() async throws {

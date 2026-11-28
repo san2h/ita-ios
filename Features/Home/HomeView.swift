@@ -29,7 +29,7 @@ struct HomeView: View {
                     DiscountAlertsSection(alerts: alerts) { open($0) }
                 }
 
-                QuickActionsGrid(actions: QuickAction.all, isPremium: environment.session.isPremium, onTap: openQuickAction)
+                QuickActionsGrid(actions: QuickAction.all.filter(\.isAvailable), isPremium: environment.session.isPremium, onTap: openQuickAction)
 
                 if let partners = model.partners.value, !partners.isEmpty {
                     PartnersSection(partners: partners) { merchantDetail = $0 }

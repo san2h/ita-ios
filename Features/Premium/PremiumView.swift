@@ -136,13 +136,13 @@ struct PremiumView: View {
         .padding(.top, 8)
     }
 
-    /// Conta gratuita: explica o plano. A assinatura (StoreKit 2) entra aqui depois, no lugar do aviso.
+    /// Conta gratuita: explica o plano. Se a assinatura (StoreKit 2) for adotada, entra aqui no lugar do aviso.
     private var locked: some View {
         ContentUnavailableView {
             Label("Exclusivo Premium", systemImage: "lock.fill")
                 .font(.play(.title2, bold: true))
         } description: {
-            Text("Surf, Mercado, Caronas, Delivery, Serviços, Clubes, Salve! e BnB são para membros +iTA Premium. A assinatura chega em breve ao app.")
+            Text("Surf, Mercado, Caronas, Delivery, Serviços, Clubes, Salve! e BnB são recursos das contas +iTA Premium.")
                 .font(.play(.body))
         }
     }

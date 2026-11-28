@@ -21,6 +21,12 @@ enum AppConfig {
     /// Site do +iTACARÉ (páginas completas de comércios e locais).
     static let webBaseURL = URL(string: "https://itacare.app")!
 
+    /// Contato publicado (a Apple exige para apps com conteúdo de usuários) e páginas legais.
+    static let supportEmail = "1tick.appteam@gmail.com"
+    static let privacyURL = webBaseURL.appendingPathComponent("privacy")
+    static let termsURL = webBaseURL.appendingPathComponent("terms")
+    static let supportURL = webBaseURL.appendingPathComponent("support")
+
     /// Link único de download do app, usado no QR e no compartilhamento ("Baixe o App +iTA").
     /// A página precisa redirecionar pelo aparelho: iPhone → App Store/TestFlight, Android → APK.
     /// Enquanto o app não está na App Store, trocar o destino do redirecionamento no site (sem novo build).
