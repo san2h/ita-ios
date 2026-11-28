@@ -10,6 +10,7 @@ struct ProfileView: View {
     @State private var isShowingHistory = false
     @State private var isScanning = false
     @State private var isShowingWeb = false
+    @State private var isShowingAdmin = false
     @State private var avatarItem: PhotosPickerItem?
 
     /// Injetável para os prints; por padrão usa o do `AppEnvironment`.
@@ -89,6 +90,14 @@ struct ProfileView: View {
 
                 privacySection
 
+                if session.userType == "admin" {
+                    Button { isShowingAdmin = true } label: {
+                        Label("Painel administrativo", systemImage: "shield.lefthalf.filled")
+                            .font(.play(.body, bold: true)).frame(maxWidth: .infinity, alignment: .leading).padding(14)
+                            .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 16))
+                    }.buttonStyle(.plain)
+                }
+
                 AccountSection()
 
                 Button(role: .destructive) {
@@ -116,6 +125,9 @@ struct ProfileView: View {
             if let id = session.userID { await model.load(userID: id.uuidString.lowercased()) }
         }
         .sheet(isPresented: $isEditing) { EditProfileSheet(model: model) }
+        .fullScreenCover(isPresented: $isShowingAdmin) {
+            AdminView(model: environment.admin, events: environment.events, atitude: environment.atitude)
+        }
         .fullScreenCover(isPresented: $isShowingWeb) {
             FriendWebView(model: injectedWeb ?? FriendWebViewModel(loader: SupabaseFriendWebRepository(client: environment.supabase)),
                           meName: model.displayName, meAvatar: model.profile?.avatarURL.flatMap(URL.init(string:)), meXP: model.xp)
