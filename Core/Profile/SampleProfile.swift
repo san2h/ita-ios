@@ -40,3 +40,29 @@ extension ProfileViewModel {
     }
 }
 #endif
+
+#if DEBUG
+extension FriendWebViewModel {
+    private struct SampleLoader: FriendWebLoading {
+        func web(for userID: String, me: FriendWebNode, blocked: Set<String>) async throws -> FriendWeb { .empty }
+    }
+
+    /// 18 pessoas em círculo com ligações fixas e dois nós escolhidos (para o print).
+    static func sample() -> FriendWebViewModel {
+        let names = ["Você", "Lucy", "Sarah", "Walt", "Megan", "Dennis", "Ryan", "Derek", "Laura", "Amy",
+                     "Ashley", "Doug", "Emily", "Priya", "Nick", "Dan", "Rachel", "Beth"]
+        let xps = [420, 80, 650, 1200, 90, 1700, 300, 760, 40, 150, 520, 910, 330, 1600, 20, 240, 880, 130]
+        let nodes = names.enumerated().map { i, name in
+            FriendWebNode(id: "n\(i)", name: name, avatarURL: nil, xp: xps[i], isMe: i == 0)
+        }
+        var raw: [(String, String)] = []
+        for i in 0..<names.count {
+            for j in (i + 1)..<names.count where (i * 7 + j * 3) % 5 < 2 || i == 0 && j % 2 == 1 {
+                raw.append(("n\(i)", "n\(j)"))
+            }
+        }
+        let web = FriendWeb.make(nodes: nodes, rawEdges: raw)
+        return FriendWebViewModel(loader: SampleLoader(), preloaded: web, selection: ["n0", "n5"])
+    }
+}
+#endif

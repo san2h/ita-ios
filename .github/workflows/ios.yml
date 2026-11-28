@@ -16,6 +16,9 @@ jobs:
   build-test-screenshots:
     runs-on: macos-15
     timeout-minutes: 45
+    env:
+      APPETIZE_API_TOKEN: ${{ secrets.APPETIZE_API_TOKEN }}
+      APPETIZE_PUBLIC_KEY: ${{ vars.APPETIZE_PUBLIC_KEY }}
     steps:
       - uses: actions/checkout@v4
 
@@ -64,6 +67,45 @@ jobs:
         run: |
           APP=$(find build/Build/Products -maxdepth 2 -path "*iphonesimulator*" -name "Itacare.app" | head -1)
           bash scripts/screenshots.sh "${{ steps.sim.outputs.udid }}" "$APP" out/screenshots
+
+      # App do simulador (sem assinatura, sem conta paga): baixe o artifact "Itacare-simulator" na página da execução
+      # e suba em https://appetize.io para abrir o iPhone no navegador. Se o secret APPETIZE_API_TOKEN existir,
+      # o envio é automático (e o link vai para `appetize.txt` no ci-results).
+      - name: Empacotar app do simulador
+        id: pack
+        if: steps.build.outcome == 'success'
+        continue-on-error: true
+        run: |
+          APP=$(find build/Build/Products -maxdepth 2 -path "*iphonesimulator*" -name "Itacare.app" | head -1)
+          rm -rf pack && mkdir pack && cp -R "$APP" pack/Itacare.app
+          rm -rf pack/Itacare.app/PlugIns
+          (cd pack && zip -qry ../Itacare-simulator.zip Itacare.app)
+          ls -lh Itacare-simulator.zip
+
+      - name: Guardar app do simulador
+        if: steps.pack.outcome == 'success'
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: Itacare-simulator
+          path: Itacare-simulator.zip
+          retention-days: 14
+
+      - name: Enviar ao Appetize (opcional)
+        id: appetize
+        if: steps.pack.outcome == 'success' && env.APPETIZE_API_TOKEN != ''
+        continue-on-error: true
+        run: |
+          URL="https://api.appetize.io/v1/apps"
+          if [ -n "$APPETIZE_PUBLIC_KEY" ]; then URL="$URL/$APPETIZE_PUBLIC_KEY"; fi
+          curl -sS -X POST "$URL" -u "$APPETIZE_API_TOKEN:" \
+            -F "file=@Itacare-simulator.zip" -F "platform=ios" | tee appetize.json
+          mkdir -p out
+          python3 - <<'PY'
+          import json
+          d = json.load(open("appetize.json"))
+          open("out/appetize.txt", "w").write(f"publicKey: {d.get('publicKey')}\nurl: {d.get('publicURL') or d.get('appURL')}\n")
+          PY
 
       # Publica resultado + erros + prints num branch órfão `ci-results`,
       # para que o diagnóstico possa ser lido com um simples `git fetch`.

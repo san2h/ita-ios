@@ -9,10 +9,12 @@ struct ProfileView: View {
     @State private var isEditing = false
     @State private var isShowingHistory = false
     @State private var isScanning = false
+    @State private var isShowingWeb = false
     @State private var avatarItem: PhotosPickerItem?
 
     /// Injetável para os prints; por padrão usa o do `AppEnvironment`.
     var injectedModel: ProfileViewModel?
+    var injectedWeb: FriendWebViewModel?
     /// Só para os prints do CI: abre rolado até o fim, para fotografar "Conta e privacidade".
     var startsAtBottom = false
 
@@ -67,6 +69,12 @@ struct ProfileView: View {
 
                 FriendQRCard(model: model) { isScanning = true }
 
+                Button { isShowingWeb = true } label: {
+                    Label("Teia de amigos", systemImage: "point.3.connected.trianglepath.dotted")
+                        .font(.play(.body, bold: true)).frame(maxWidth: .infinity, minHeight: 44)
+                }
+                .buttonStyle(.bordered)
+
                 if !model.requests.isEmpty {
                     FriendRequestsCard(requests: model.requests) { request, accept in
                         Task { await model.respond(to: request, accept: accept) }
@@ -108,6 +116,10 @@ struct ProfileView: View {
             if let id = session.userID { await model.load(userID: id.uuidString.lowercased()) }
         }
         .sheet(isPresented: $isEditing) { EditProfileSheet(model: model) }
+        .fullScreenCover(isPresented: $isShowingWeb) {
+            FriendWebView(model: injectedWeb ?? FriendWebViewModel(loader: SupabaseFriendWebRepository(client: environment.supabase)),
+                          meName: model.displayName, meAvatar: model.profile?.avatarURL.flatMap(URL.init(string:)), meXP: model.xp)
+        }
         .sheet(isPresented: $isShowingHistory) { ItacoinHistorySheet(transactions: model.transactions, balance: model.balance) }
         .fullScreenCover(isPresented: $isScanning) {
             FriendQRScannerSheet { value in

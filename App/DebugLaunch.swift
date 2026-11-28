@@ -43,6 +43,7 @@ enum DebugLaunch {
         case premiumSalve
         case threadChat
         case liveRides
+        case friendWeb
     }
 
     static var initialTab: AppTab? {
@@ -73,7 +74,7 @@ enum DebugLaunch {
         case .profileSignedIn, .profileDashboard, .profileDashboardBottom, .premiumSurf, .premiumSurfBottom,
              .premiumClubs, .clubInfoPaid, .clubChat, .threadChat:
             .preview(signedIn: true, userType: "premium_user")
-        case .premiumServices, .premiumRides, .premiumMarket, .premiumRentals, .premiumSalve, .liveRides, .premiumDelivery, .deliveryActive:
+        case .premiumServices, .premiumRides, .premiumMarket, .premiumRentals, .premiumSalve, .liveRides, .premiumDelivery, .deliveryActive, .friendWeb:
             .preview(signedIn: true, userType: "premium_user", userID: UUID(uuidString: SampleClubRepository.me))
         case .premiumLocked: .preview(signedIn: true, userType: "free")
         case .none: nil

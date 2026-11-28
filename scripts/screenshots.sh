@@ -8,7 +8,7 @@ APP="$2"
 OUT="$3"
 BUNDLE_ID="com.itacare.app"
 TABS=(home map guide premium profile)
-SCREENS=(login loginPhone loginCode register registerCode forgotPassword onboardingPremium onboardingFree profileSignedOut profileSignedIn mapPins mapDetail mapList guideConsent guideChat guideChatLoading homeSample homeSampleBottom homeEmpty profileDashboard profileDashboardBottom premiumSurf premiumSurfBottom premiumDelivery deliveryActive premiumLocked premiumClubs clubInfoPaid clubChat premiumServices premiumRides premiumMarket premiumRentals premiumSalve threadChat liveRides)
+SCREENS=(login loginPhone loginCode register registerCode forgotPassword onboardingPremium onboardingFree profileSignedOut profileSignedIn mapPins mapDetail mapList guideConsent guideChat guideChatLoading homeSample homeSampleBottom homeEmpty profileDashboard profileDashboardBottom premiumSurf premiumSurfBottom premiumDelivery deliveryActive premiumLocked premiumClubs clubInfoPaid clubChat premiumServices premiumRides premiumMarket premiumRentals premiumSalve threadChat liveRides friendWeb)
 
 mkdir -p "$OUT"
 xcrun simctl boot "$UDID" 2>/dev/null || true

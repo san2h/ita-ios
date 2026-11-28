@@ -83,6 +83,8 @@ struct DebugScreenHost: View {
                 ThreadChatView(model: CommunityHub.sample().chat(
                     for: ChatRoute(kind: .service, threadID: "s1", ownerID: "u2", title: "Aulas de surf com Beto"), userID: SampleClubRepository.me))
             }
+        case .friendWeb:
+            FriendWebView(model: FriendWebViewModel.sample(), meName: "Você", meAvatar: nil, meXP: 420)
         case .liveRides:
             DebugLiveRides()
         case .homeEmpty:
