@@ -44,6 +44,8 @@ enum DebugLaunch {
         case threadChat
         case liveRides
         case friendWeb
+        case checkInSuccess
+        case checkInTooFar
     }
 
     static var initialTab: AppTab? {

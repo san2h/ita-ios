@@ -85,6 +85,10 @@ struct DebugScreenHost: View {
             }
         case .friendWeb:
             FriendWebView(model: FriendWebViewModel.sample(), meName: "Você", meAvatar: nil, meXP: 420)
+        case .checkInSuccess:
+            CheckInResultView(outcome: .success(merchant: SampleMerchants.all[0], xp: 50), onClose: {})
+        case .checkInTooFar:
+            CheckInResultView(outcome: .tooFar(merchant: SampleMerchants.all[0], meters: 1240), onClose: {})
         case .liveRides:
             DebugLiveRides()
         case .homeEmpty:

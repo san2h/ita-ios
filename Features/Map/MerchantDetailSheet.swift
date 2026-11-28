@@ -11,7 +11,9 @@ struct MerchantDetailSheet: View {
     /// Chamado quando o Check-in exige login: quem abriu a folha fecha esta e abre o login.
     let onRequestLogin: () -> Void
 
-    @State private var showCheckInSoon = false
+    @State private var isScanning = false
+    @State private var showResult = false
+    @State private var checkIn: CheckInViewModel?
 
     var body: some View {
         ScrollView {
@@ -33,10 +35,14 @@ struct MerchantDetailSheet: View {
         }
         .presentationDetents([.medium, .large])
         .presentationDragIndicator(.visible)
-        .alert("Check-in", isPresented: $showCheckInSoon) {
-            Button("OK", role: .cancel) {}
-        } message: {
-            Text("O check-in com QR Code e o XP chegam na próxima etapa do app.")
+        .fullScreenCover(isPresented: $isScanning) {
+            FriendQRScannerSheet(onScan: { value in
+                isScanning = false
+                runCheckIn(qr: value)
+            }, hint: "Aponte para o QR Code do comércio.")
+        }
+        .sheet(isPresented: $showResult, onDismiss: { checkIn?.reset(); environment.location.stopPrecise() }) {
+            if let outcome = checkIn?.outcome { CheckInResultView(outcome: outcome) { showResult = false } }
         }
     }
 
@@ -83,7 +89,7 @@ struct MerchantDetailSheet: View {
             .disabled(merchant.coordinate == nil)
 
             Button {
-                checkIn()
+                startCheckIn()
             } label: {
                 Label("Check-in", systemImage: "qrcode.viewfinder")
             }
@@ -108,11 +114,20 @@ struct MerchantDetailSheet: View {
         item.openInMaps(launchOptions: [MKLaunchOptionsDirectionsModeKey: MKLaunchOptionsDirectionsModeDefault])
     }
 
-    private func checkIn() {
-        if environment.session.state == .signedIn {
-            showCheckInSoon = true
-        } else {
-            onRequestLogin()
+    private func startCheckIn() {
+        guard environment.session.state == .signedIn else { onRequestLogin(); return }
+        environment.location.startPrecise()
+        isScanning = true
+    }
+
+    private func runCheckIn(qr: String) {
+        guard let userID = environment.session.userID?.uuidString.lowercased() else { return }
+        let model = checkIn ?? CheckInViewModel(repository: SupabaseCheckInRepository(client: environment.supabase),
+                                                xp: SupabaseXPService(client: environment.supabase))
+        checkIn = model
+        Task {
+            await model.process(qr: qr, userID: userID, location: environment.location.location)
+            showResult = model.outcome != nil
         }
     }
 }

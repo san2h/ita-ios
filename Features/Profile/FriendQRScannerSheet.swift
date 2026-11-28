@@ -6,6 +6,7 @@ import VisionKit
 struct FriendQRScannerSheet: View {
     @Environment(\.dismiss) private var dismiss
     let onScan: (String) -> Void
+    var hint = "Aponte para o QR Code no perfil do seu amigo."
 
     var body: some View {
         NavigationStack {
@@ -14,7 +15,7 @@ struct FriendQRScannerSheet: View {
                     QRScannerRepresentable(onScan: onScan)
                         .ignoresSafeArea(edges: .bottom)
                         .overlay(alignment: .bottom) {
-                            Text("Aponte para o QR Code no perfil do seu amigo.")
+                            Text(hint)
                                 .font(.play(.footnote, bold: true))
                                 .padding(10)
                                 .background(.ultraThinMaterial, in: Capsule())
