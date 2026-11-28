@@ -32,8 +32,7 @@ struct RootTabView: View {
             FeaturePlaceholderView(title: "+iTA Premium", systemImage: "crown",
                                    message: "Previsão de surf, alertas e mais.")
         case .profile:
-            FeaturePlaceholderView(title: "Perfil", systemImage: "person.crop.circle",
-                                   message: "Seu XP, check-ins e conta.")
+            ProfileView()
         }
     }
 }

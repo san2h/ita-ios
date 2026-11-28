@@ -7,10 +7,10 @@ struct HomePlaceholderView: View {
             VStack(alignment: .leading, spacing: 20) {
                 VStack(alignment: .leading, spacing: 6) {
                     Text("+iTACARÉ")
-                        .font(.largeTitle.weight(.black))
+                        .font(.play(.largeTitle, bold: true))
                         .foregroundStyle(Color.brandGradient)
                     Text("Seu guia de Itacaré: praias, comércios, surf e comunidade.")
-                        .font(.subheadline)
+                        .font(.play(.subheadline))
                         .foregroundStyle(.secondary)
                 }
 
@@ -22,8 +22,8 @@ struct HomePlaceholderView: View {
                             .frame(width: 44, height: 44)
                             .background(Color.brand.opacity(0.12), in: RoundedRectangle(cornerRadius: 12))
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(card.title).font(.headline)
-                            Text(card.subtitle).font(.footnote).foregroundStyle(.secondary)
+                            Text(card.title).font(.play(.headline))
+                            Text(card.subtitle).font(.play(.footnote)).foregroundStyle(.secondary)
                         }
                         Spacer()
                         Image(systemName: "chevron.right")

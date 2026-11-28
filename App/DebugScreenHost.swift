@@ -1,0 +1,50 @@
+#if DEBUG
+import SwiftUI
+
+/// Renderiza uma tela isolada em um estado fixo, para os prints automáticos do CI.
+struct DebugScreenHost: View {
+    @Environment(AppEnvironment.self) private var environment
+    let screen: DebugLaunch.Screen
+
+    var body: some View {
+        switch screen {
+        case .login:
+            LoginView(model: LoginViewModel(auth: environment.auth))
+        case .loginPhone:
+            LoginView(model: loginModel { $0.method = .phone; $0.phone = "73999999999" })
+        case .loginCode:
+            LoginView(model: loginModel { $0.method = .phone; $0.phone = "73999999999"; $0.step = .phoneCode })
+        case .register:
+            authStack { RegisterView(model: RegisterViewModel(auth: environment.auth)) }
+        case .registerCode:
+            authStack {
+                RegisterView(model: registerModel { $0.email = "voce@email.com"; $0.step = .emailCode })
+            }
+        case .forgotPassword:
+            authStack { ForgotPasswordView(auth: environment.auth) }
+        case .onboardingPremium, .onboardingFree:
+            OnboardingView()
+        case .profileSignedOut, .profileSignedIn:
+            NavigationStack { ProfileView() }
+        }
+    }
+
+    private func loginModel(_ configure: (LoginViewModel) -> Void) -> LoginViewModel {
+        let model = LoginViewModel(auth: environment.auth)
+        configure(model)
+        return model
+    }
+
+    private func registerModel(_ configure: (RegisterViewModel) -> Void) -> RegisterViewModel {
+        let model = RegisterViewModel(auth: environment.auth)
+        configure(model)
+        return model
+    }
+
+    private func authStack<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
+        NavigationStack { content() }
+            .preferredColorScheme(.dark)
+            .tint(Color.brand)
+    }
+}
+#endif

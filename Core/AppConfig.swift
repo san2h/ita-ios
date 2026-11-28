@@ -11,6 +11,13 @@ enum AppConfig {
     /// Bucket público onde ficam logos e fotos dos comércios.
     static let merchantsBucketURL = URL(string: "https://jjdrudvqkfqbvayhyfrh.supabase.co/storage/v1/object/public/merchants/")!
 
+    /// Retorno do login com Google (ASWebAuthenticationSession).
+    /// Precisa estar em Supabase → Authentication → URL Configuration → Redirect URLs.
+    static let authCallbackURL = URL(string: "com.itacare.app://login-callback")!
+
+    /// Página web onde o usuário redefine a senha (mesmo fluxo do app web).
+    static let passwordResetURL = URL(string: "https://itacare.app/reset-password")!
+
     /// Fallback de GPS (mesmo valor de ITACARE_CENTRO no app web).
     static let itacareCenter = CLLocationCoordinate2D(latitude: -14.2784, longitude: -38.9957)
 }

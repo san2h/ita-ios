@@ -1,0 +1,109 @@
+import Foundation
+import Observation
+import Supabase
+
+/// Estado da sessão do usuário, alimentado pelo `authStateChanges` do Supabase.
+/// O app funciona sem login (visitante); telas que exigem conta consultam `state`.
+@MainActor
+@Observable
+final class SessionStore {
+    enum State: Equatable {
+        case loading
+        case signedOut
+        case signedIn
+    }
+
+    private(set) var state: State = .loading
+    private(set) var userID: UUID?
+    private(set) var email: String?
+    private(set) var phone: String?
+    private(set) var userType: String?
+    /// Mesma regra do ProtectedRoute.jsx: logado e `user_metadata.onboarded !== true`.
+    private(set) var needsOnboarding = false
+
+    var isPremium: Bool { Plan.isPremium(userType) }
+    var displayName: String { email ?? phone ?? "Usuário" }
+
+    private let client: SupabaseClient?
+    private var listenTask: Task<Void, Never>?
+
+    init(client: SupabaseClient?) {
+        self.client = client
+    }
+
+    func start() {
+        guard listenTask == nil, let client else { return }
+        let changes = client.auth.authStateChanges
+        listenTask = Task { [weak self] in
+            for await change in changes {
+                await self?.apply(session: change.session)
+            }
+        }
+    }
+
+    func apply(session: Session?) async {
+        guard let session, !session.isExpired else {
+            reset()
+            return
+        }
+        let user = session.user
+        userID = user.id
+        email = user.email
+        phone = user.phone
+        needsOnboarding = Self.needsOnboarding(metadata: user.userMetadata)
+        state = .signedIn
+        await refreshProfile()
+    }
+
+    func refreshProfile() async {
+        guard let client, let userID else { return }
+        do {
+            let rows: [ProfileRow] = try await client
+                .from("profiles")
+                .select("user_type")
+                .eq("id", value: userID.uuidString.lowercased())
+                .limit(1)
+                .execute()
+                .value
+            userType = rows.first?.userType ?? "free"
+        } catch {
+            userType = "free"
+        }
+    }
+
+    func markOnboarded() {
+        needsOnboarding = false
+    }
+
+    static func needsOnboarding(metadata: [String: AnyJSON]) -> Bool {
+        let flag: Bool?
+        if case let .bool(value)? = metadata["onboarded"] { flag = value } else { flag = nil }
+        return needsOnboarding(onboardedFlag: flag)
+    }
+
+    /// `true` a menos que `onboarded` seja exatamente `true` (campo ausente também exige onboarding).
+    static func needsOnboarding(onboardedFlag: Bool?) -> Bool {
+        onboardedFlag != true
+    }
+
+    private func reset() {
+        state = .signedOut
+        userID = nil
+        email = nil
+        phone = nil
+        userType = nil
+        needsOnboarding = false
+    }
+
+    #if DEBUG
+    /// Estado fixo para prints e previews.
+    static func preview(signedIn: Bool, userType: String? = "free", needsOnboarding: Bool = false) -> SessionStore {
+        let store = SessionStore(client: nil)
+        store.state = signedIn ? .signedIn : .signedOut
+        store.email = signedIn ? "visitante@itacare.app" : nil
+        store.userType = signedIn ? userType : nil
+        store.needsOnboarding = needsOnboarding
+        return store
+    }
+    #endif
+}

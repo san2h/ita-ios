@@ -9,11 +9,13 @@ struct FeaturePlaceholderView: View {
     var body: some View {
         ContentUnavailableView {
             Label(title, systemImage: systemImage)
+                .font(.play(.title2, bold: true))
         } description: {
             Text(message)
+                .font(.play(.body))
         } actions: {
             Text("Em construção")
-                .font(.footnote.weight(.semibold))
+                .font(.play(.footnote, bold: true))
                 .padding(.horizontal, 12)
                 .padding(.vertical, 6)
                 .background(Color.brand.opacity(0.15), in: Capsule())

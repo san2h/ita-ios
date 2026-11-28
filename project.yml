@@ -18,7 +18,7 @@ settings:
 packages:
   Supabase:
     url: https://github.com/supabase/supabase-swift
-    from: "2.5.1"
+    from: "2.55.0"   # fica na v2 (a v3 ainda é alpha)
 
 targets:
   Itacare:
@@ -46,6 +46,9 @@ targets:
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait
         UIApplicationSupportsIndirectInputEvents: true
+        UIAppFonts:
+          - Play-Regular.ttf
+          - Play-Bold.ttf
         ITSAppUsesNonExemptEncryption: false
         NSLocationWhenInUseUsageDescription: "Usamos sua localização para mostrar o que está perto de você em Itacaré e validar check-ins nos comércios."
         NSMicrophoneUsageDescription: "O microfone é usado para você conversar por voz com o Guia IA."

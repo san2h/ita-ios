@@ -2,8 +2,23 @@ import Foundation
 
 /// Ganchos de inicialização usados pelo CI para tirar prints de cada tela.
 /// Ex.: `xcrun simctl launch <udid> com.itacare.app -screenshotTab map`
+///      `xcrun simctl launch <udid> com.itacare.app -screenshotScreen login`
 /// (argumentos `-chave valor` viram entradas do UserDefaults automaticamente).
 enum DebugLaunch {
+    /// Telas isoladas que o CI fotografa além das abas.
+    enum Screen: String, CaseIterable {
+        case login
+        case loginPhone
+        case loginCode
+        case register
+        case registerCode
+        case forgotPassword
+        case onboardingPremium
+        case onboardingFree
+        case profileSignedOut
+        case profileSignedIn
+    }
+
     static var initialTab: AppTab? {
         #if DEBUG
         guard let raw = UserDefaults.standard.string(forKey: "screenshotTab") else { return nil }
@@ -12,4 +27,27 @@ enum DebugLaunch {
         return nil
         #endif
     }
+
+    static var screen: Screen? {
+        #if DEBUG
+        guard let raw = UserDefaults.standard.string(forKey: "screenshotScreen") else { return nil }
+        return Screen(rawValue: raw)
+        #else
+        return nil
+        #endif
+    }
+
+    #if DEBUG
+    /// Sessão fixa para prints que dependem de estar logado ou não.
+    @MainActor
+    static var previewSession: SessionStore? {
+        switch screen {
+        case .onboardingPremium: .preview(signedIn: true, userType: "premium_user", needsOnboarding: true)
+        case .onboardingFree: .preview(signedIn: true, userType: "free", needsOnboarding: true)
+        case .profileSignedIn: .preview(signedIn: true, userType: "premium_user")
+        case .none: nil
+        default: .preview(signedIn: false)
+        }
+    }
+    #endif
 }
