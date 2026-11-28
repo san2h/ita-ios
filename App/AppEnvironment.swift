@@ -18,6 +18,7 @@ final class AppEnvironment {
     let home: HomeViewModel
     let profile: ProfileViewModel
     let surf: SurfViewModel
+    let clubs: ClubsViewModel
     let promoClicks: PromoClickTracking
     let promoRedeemer: PromoRedeeming
     var selectedTab: AppTab
@@ -40,6 +41,7 @@ final class AppEnvironment {
         home: HomeViewModel,
         profile: ProfileViewModel,
         surf: SurfViewModel,
+        clubs: ClubsViewModel,
         promoClicks: PromoClickTracking = NoopPromoClickTracker(),
         promoRedeemer: PromoRedeeming = UnavailablePromoRedeemer(),
         selectedTab: AppTab = .home
@@ -55,6 +57,7 @@ final class AppEnvironment {
         self.home = home
         self.profile = profile
         self.surf = surf
+        self.clubs = clubs
         self.promoClicks = promoClicks
         self.promoRedeemer = promoRedeemer
         self.selectedTab = selectedTab
@@ -98,6 +101,9 @@ final class AppEnvironment {
             home: home,
             profile: ProfileViewModel(repository: SupabaseProfileRepository(client: client)),
             surf: SurfViewModel(service: OpenMeteoSurfService()),
+            clubs: ClubsViewModel(repository: SupabaseClubRepository(client: client),
+                                  moderation: SupabaseModerationRepository(client: client),
+                                  xp: SupabaseXPService(client: client)),
             selectedTab: DebugLaunch.initialTab ?? .home
         )
     }

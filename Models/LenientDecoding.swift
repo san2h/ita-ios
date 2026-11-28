@@ -25,6 +25,31 @@ extension KeyedDecodingContainer {
     }
 }
 
+/// Trecho de `profiles(full_name, avatar_url)` embutido numa consulta do PostgREST.
+struct ProfileSnippet: Decodable, Equatable {
+    var fullName: String?
+    var avatarURL: String?
+
+    enum CodingKeys: String, CodingKey { case fullName = "full_name"; case avatarURL = "avatar_url" }
+
+    init(fullName: String? = nil, avatarURL: String? = nil) { self.fullName = fullName; self.avatarURL = avatarURL }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        fullName = c.lenientString(.fullName)
+        avatarURL = c.lenientString(.avatarURL)
+    }
+}
+
+extension KeyedDecodingContainer {
+    /// Relação embutida: objeto (1-1) ou lista com um item, dependendo de como o PostgREST enxerga a FK.
+    func embeddedProfile(_ key: Key) -> ProfileSnippet? {
+        if let one = (try? decodeIfPresent(ProfileSnippet.self, forKey: key)) ?? nil { return one }
+        if let many = (try? decodeIfPresent([ProfileSnippet].self, forKey: key)) ?? nil { return many.first }
+        return nil
+    }
+}
+
 /// Decodifica um elemento sem derrubar o array inteiro se ele for inválido.
 struct Lossy<Value: Decodable>: Decodable {
     let value: Value?

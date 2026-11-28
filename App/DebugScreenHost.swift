@@ -59,6 +59,12 @@ struct DebugScreenHost: View {
             NavigationStack { PremiumView(initial: .rides) }
         case .premiumLocked:
             NavigationStack { PremiumView() }
+        case .premiumClubs:
+            NavigationStack { PremiumView(initial: .clubs, injectedClubs: ClubsViewModel.sample()) }
+        case .clubInfoPaid:
+            NavigationStack { DebugClubDetail(clubID: "c2", tab: .info) }
+        case .clubChat:
+            NavigationStack { DebugClubDetail(clubID: "c1", tab: .chat) }
         case .homeEmpty:
             NavigationStack { HomeView(model: sampleHome(empty: true)) }
         }
@@ -85,6 +91,28 @@ struct DebugScreenHost: View {
         NavigationStack { content() }
             .preferredColorScheme(.dark)
             .tint(Color.brand)
+    }
+}
+
+/// Abre um clube de exemplo já carregado (membro do c1, não membro dos demais).
+private struct DebugClubDetail: View {
+    let clubID: String
+    let tab: ClubDetailViewModel.Tab
+    @State private var model: ClubDetailViewModel?
+
+    var body: some View {
+        Group {
+            if let model { ClubDetailView(model: model, initialTab: tab) } else { ProgressView() }
+        }
+        .task {
+            let clubs = ClubsViewModel.sample()
+            await clubs.load(userID: SampleClubRepository.me)
+            if let club = clubs.clubs.first(where: { $0.id == clubID }) {
+                let detail = clubs.detail(for: club, userID: SampleClubRepository.me)
+                await detail.loadMessages()
+                model = detail
+            }
+        }
     }
 }
 #endif

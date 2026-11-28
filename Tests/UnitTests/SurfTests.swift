@@ -272,7 +272,7 @@ final class PremiumSectionTests: XCTestCase {
         XCTAssertEqual(Set(PremiumSection.allCases.map(\.rawValue)), Set(QuickAction.all.compactMap(\.premiumTab)))
     }
 
-    func testOnlySurfIsBuiltYet() {
-        XCTAssertEqual(PremiumSection.allCases.filter(\.isAvailable), [.surf])
+    func testOnlySurfAndClubsAreBuiltYet() {
+        XCTAssertEqual(PremiumSection.allCases.filter(\.isAvailable), [.clubs, .surf])
     }
 }

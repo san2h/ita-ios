@@ -33,7 +33,7 @@ enum PremiumSection: String, CaseIterable, Identifiable {
     }
 
     /// Seções com tela nativa. As demais mostram "Em breve" (as telas entram uma a uma).
-    var isAvailable: Bool { self == .surf }
+    var isAvailable: Bool { self == .surf || self == .clubs }
 }
 
 /// Aba +iTA: exige login e plano Premium; troca de sub-aba por chips e recebe o atalho vindo da Home.
@@ -43,11 +43,14 @@ struct PremiumView: View {
 
     /// Injetáveis para os prints do CI.
     var injectedSurf: SurfViewModel?
+    var injectedClubs: ClubsViewModel?
     var surfStartsAtBottom = false
 
-    init(initial: PremiumSection = .surf, injectedSurf: SurfViewModel? = nil, surfStartsAtBottom: Bool = false) {
+    init(initial: PremiumSection = .surf, injectedSurf: SurfViewModel? = nil, injectedClubs: ClubsViewModel? = nil,
+         surfStartsAtBottom: Bool = false) {
         _selected = State(initialValue: initial)
         self.injectedSurf = injectedSurf
+        self.injectedClubs = injectedClubs
         self.surfStartsAtBottom = surfStartsAtBottom
     }
 
@@ -84,6 +87,8 @@ struct PremiumView: View {
             switch selected {
             case .surf:
                 SurfView(model: injectedSurf ?? environment.surf, startsAtBottom: surfStartsAtBottom)
+            case .clubs:
+                ClubsView(model: injectedClubs ?? environment.clubs)
             default:
                 FeatureSoonView(section: selected)
             }
