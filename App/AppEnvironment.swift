@@ -17,6 +17,7 @@ final class AppEnvironment {
     let guideSpeech: GuideSpeechOutput
     let home: HomeViewModel
     let profile: ProfileViewModel
+    let surf: SurfViewModel
     let promoClicks: PromoClickTracking
     let promoRedeemer: PromoRedeeming
     var selectedTab: AppTab
@@ -38,6 +39,7 @@ final class AppEnvironment {
         guideSpeech: GuideSpeechOutput? = nil,
         home: HomeViewModel,
         profile: ProfileViewModel,
+        surf: SurfViewModel,
         promoClicks: PromoClickTracking = NoopPromoClickTracker(),
         promoRedeemer: PromoRedeeming = UnavailablePromoRedeemer(),
         selectedTab: AppTab = .home
@@ -52,6 +54,7 @@ final class AppEnvironment {
         self.guideSpeech = guideSpeech ?? GuideSpeechOutput()
         self.home = home
         self.profile = profile
+        self.surf = surf
         self.promoClicks = promoClicks
         self.promoRedeemer = promoRedeemer
         self.selectedTab = selectedTab
@@ -94,6 +97,7 @@ final class AppEnvironment {
             guideChat: guideChat,
             home: home,
             profile: ProfileViewModel(repository: SupabaseProfileRepository(client: client)),
+            surf: SurfViewModel(service: OpenMeteoSurfService()),
             selectedTab: DebugLaunch.initialTab ?? .home
         )
     }

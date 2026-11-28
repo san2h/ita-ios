@@ -53,6 +53,13 @@ enum TideCalculator {
         return String(format: "%02d:%02d", parts.hour ?? 0, parts.minute ?? 0)
     }
 
+    /// `true` quando o dia está na tábua estática; senão os horários são estimativa harmônica.
+    static func hasTable(on day: Date) -> Bool {
+        let comps = calendar.dateComponents([.year, .month, .day], from: day)
+        guard comps.year == TideTable.year, let month = comps.month, let dom = comps.day else { return false }
+        return !(TideTable.days[String(format: "%02d-%02d", month, dom)] ?? []).isEmpty
+    }
+
     /// Altas e baixas do dia (a data é interpretada no fuso de Itacaré).
     static func events(on day: Date) -> [TideEvent] {
         let calendar = calendar

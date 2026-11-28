@@ -27,8 +27,7 @@ struct RootTabView: View {
         case .guide:
             GuideScreen()
         case .premium:
-            FeaturePlaceholderView(title: "+iTA Premium", systemImage: "crown",
-                                   message: "Previsão de surf, alertas e mais.")
+            PremiumView()
         case .profile:
             ProfileView()
         }

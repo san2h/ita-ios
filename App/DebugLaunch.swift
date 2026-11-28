@@ -28,6 +28,10 @@ enum DebugLaunch {
         case homeSampleBottom
         case profileDashboard
         case profileDashboardBottom
+        case premiumSurf
+        case premiumSurfBottom
+        case premiumSoon
+        case premiumLocked
     }
 
     static var initialTab: AppTab? {
@@ -55,7 +59,9 @@ enum DebugLaunch {
         switch screen {
         case .onboardingPremium: .preview(signedIn: true, userType: "premium_user", needsOnboarding: true)
         case .onboardingFree: .preview(signedIn: true, userType: "free", needsOnboarding: true)
-        case .profileSignedIn, .profileDashboard, .profileDashboardBottom: .preview(signedIn: true, userType: "premium_user")
+        case .profileSignedIn, .profileDashboard, .profileDashboardBottom, .premiumSurf, .premiumSurfBottom, .premiumSoon:
+            .preview(signedIn: true, userType: "premium_user")
+        case .premiumLocked: .preview(signedIn: true, userType: "free")
         case .none: nil
         default: .preview(signedIn: false)
         }

@@ -51,6 +51,14 @@ struct DebugScreenHost: View {
             NavigationStack { ProfileView(injectedModel: ProfileViewModel.sample()) }
         case .profileDashboardBottom:
             NavigationStack { ProfileView(injectedModel: ProfileViewModel.sample(), startsAtBottom: true) }
+        case .premiumSurf:
+            NavigationStack { PremiumView(injectedSurf: SurfViewModel.sample()) }
+        case .premiumSurfBottom:
+            NavigationStack { PremiumView(injectedSurf: SurfViewModel.sample(), surfStartsAtBottom: true) }
+        case .premiumSoon:
+            NavigationStack { PremiumView(initial: .rides) }
+        case .premiumLocked:
+            NavigationStack { PremiumView() }
         case .homeEmpty:
             NavigationStack { HomeView(model: sampleHome(empty: true)) }
         }
