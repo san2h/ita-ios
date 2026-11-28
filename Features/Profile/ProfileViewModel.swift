@@ -86,9 +86,12 @@ final class ProfileViewModel {
 
     /// Grava `invite_code` uma vez (o web faz isso ao tocar em "Convidar"; aqui é silencioso e opcional).
     private func ensureInviteCode() async {
-        guard let userID, profile != nil, profile?.inviteCode != inviteCode else { return }
-        if (try? await repository.setInviteCode(userID: userID, code: inviteCode)) != nil {
-            profile?.inviteCode = inviteCode
+        // `code` é lido antes de qualquer escrita em `profile` (o lado direito de `profile?.x = …` leria `profile`
+        // com o setter já aberto, o que é uma violação de exclusividade).
+        let code = inviteCode
+        guard let userID, profile != nil, profile?.inviteCode != code else { return }
+        if (try? await repository.setInviteCode(userID: userID, code: code)) != nil {
+            profile?.inviteCode = code
         }
     }
 
@@ -126,7 +129,8 @@ final class ProfileViewModel {
         isSaving = true
         defer { isSaving = false }
         do {
-            profile?.avatarURL = try await repository.uploadAvatar(userID: userID, jpeg: jpeg)
+            let url = try await repository.uploadAvatar(userID: userID, jpeg: jpeg)
+            profile?.avatarURL = url
             notice = "Foto atualizada!"
         } catch {
             notice = "Não foi possível enviar a foto."
