@@ -17,7 +17,7 @@ struct RidesView: View {
     var body: some View {
         ScrollView {
             VStack(spacing: 14) {
-                SectionHeader(title: "Caronas", subtitle: "Combine a viagem com quem vai pro mesmo lado", actionTitle: "Oferecer") { showForm = true }
+                SectionTitleBar(title: "Caronas", subtitle: "Combine a viagem com quem vai pro mesmo lado", actionTitle: "Oferecer") { showForm = true }
                 ListStateView(state: model.state, isEmpty: model.rides.isEmpty, emptyTitle: "Nenhuma carona aberta",
                               emptyText: "Ofereça uma carona e ajude quem precisa chegar.", symbol: "car",
                               retry: { Task { await model.load(userID: userID) } }) {

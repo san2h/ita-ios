@@ -19,7 +19,7 @@ struct ServicesView: View {
     var body: some View {
         ScrollView {
             VStack(spacing: 14) {
-                SectionHeader(title: "Serviços", subtitle: "Prestadores de Itacaré", actionTitle: "Anunciar") {
+                SectionTitleBar(title: "Serviços", subtitle: "Prestadores de Itacaré", actionTitle: "Anunciar") {
                     editing = nil
                     showForm = true
                 }

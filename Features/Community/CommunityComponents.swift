@@ -193,7 +193,7 @@ struct CoverImage: View {
 }
 
 /// Cabeçalho de seção com botão de criar.
-struct SectionHeader: View {
+struct SectionTitleBar: View {
     let title: String
     let subtitle: String
     let actionTitle: String

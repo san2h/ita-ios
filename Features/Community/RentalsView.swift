@@ -15,7 +15,7 @@ struct RentalsView: View {
     var body: some View {
         ScrollView {
             VStack(spacing: 14) {
-                SectionHeader(title: "BnB", subtitle: "Hospedagens em Itacaré", actionTitle: "Anunciar") {
+                SectionTitleBar(title: "BnB", subtitle: "Hospedagens em Itacaré", actionTitle: "Anunciar") {
                     editing = nil
                     showForm = true
                 }

@@ -16,7 +16,7 @@ struct MarketView: View {
     var body: some View {
         ScrollView {
             VStack(spacing: 12) {
-                SectionHeader(title: "Mercado", subtitle: "Compre, venda e troque em Itacaré", actionTitle: "Anunciar") { showForm = true }
+                SectionTitleBar(title: "Mercado", subtitle: "Compre, venda e troque em Itacaré", actionTitle: "Anunciar") { showForm = true }
                 TextField("Buscar produto…", text: $model.query)
                     .padding(12)
                     .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
