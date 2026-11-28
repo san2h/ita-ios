@@ -11,13 +11,17 @@ final class FriendWebViewModel {
     private(set) var selection: [String] = []
 
     private let loader: FriendWebLoading
+    /// Dados fictícios dos prints: nunca recarrega do servidor.
+    private let isFixed: Bool
 
     init(loader: FriendWebLoading, preloaded: FriendWeb? = nil, selection: [String] = []) {
         self.loader = loader
+        self.isFixed = preloaded != nil
         if let preloaded { web = preloaded; state = .loaded; self.selection = selection }
     }
 
     func load(userID: String, me: FriendWebNode, blocked: Set<String>) async {
+        guard !isFixed else { return }
         if web.nodes.isEmpty { state = .loading }
         do {
             web = try await loader.web(for: userID, me: me, blocked: blocked)
