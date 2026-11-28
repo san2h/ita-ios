@@ -179,7 +179,7 @@ final class QuickActionsTests: XCTestCase {
 
     func testSectionsWithoutScreenAreComingSoon() {
         let comingSoon = QuickAction.all.filter { !$0.isAvailable }.map(\.id)
-        XCTAssertEqual(comingSoon, ["atitude", "events", "games", "community"])
+        XCTAssertEqual(comingSoon, ["atitude", "community"])
         XCTAssertTrue(QuickAction.surf.isAvailable)
     }
 

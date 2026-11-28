@@ -125,8 +125,8 @@ struct QuickAction: Identifiable, Equatable {
     /// Ordem do web (`QuickActions.jsx`) + as demais sub-abas do +iTA (Serviços, Clubes, Salve!, BnB).
     static let all: [QuickAction] = [
         QuickAction("atitude", "Atitude Positiva", "peacesign", [0x10B981, 0x34D399], restricted: false),
-        QuickAction("events", "Eventos", "calendar", [0x0EA5E9, 0x38BDF8], restricted: false),
-        QuickAction("games", "Jogos", "gamecontroller.fill", [0xF59E0B, 0xFBBF24], restricted: false),
+        QuickAction("events", "Eventos", "calendar", [0x0EA5E9, 0x38BDF8], restricted: false, available: true),
+        QuickAction("games", "Quiz", "questionmark.bubble.fill", [0xF59E0B, 0xFBBF24], restricted: false, available: true),
         surf,
         QuickAction("delivery", "Delivery", "fork.knife", [0xEF4444, 0xF87171], premiumTab: "delivery"),
         QuickAction("marketplace", "Mercado", "bag.fill", [0x14B8A6, 0x2DD4BF], premiumTab: "marketplace"),

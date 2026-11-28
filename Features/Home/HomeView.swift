@@ -12,6 +12,7 @@ struct HomeView: View {
     @State private var promoDetail: Promotion?
     @State private var merchantDetail: Merchant?
     @State private var comingSoon: QuickAction?
+    @State private var standalone: StandaloneScreen?
 
     var body: some View {
         ScrollView {
@@ -58,6 +59,7 @@ struct HomeView: View {
         .task { await model.load() }
         .refreshable { await model.load() }
         .sheet(item: $promoDetail) { PromoDetailSheet(promotion: $0) }
+        .fullScreenCover(item: $standalone) { StandaloneContainer(screen: $0) }
         .alert(comingSoon?.title ?? "", isPresented: Binding(get: { comingSoon != nil }, set: { if !$0 { comingSoon = nil } })) {
             Button("OK", role: .cancel) {}
         } message: {
@@ -106,6 +108,10 @@ struct HomeView: View {
     private func openQuickAction(_ action: QuickAction) {
         guard action.isAvailable else {
             comingSoon = action
+            return
+        }
+        if let screen = StandaloneScreen(actionID: action.id) {
+            standalone = screen
             return
         }
         if action.isRestricted && !environment.session.isPremium {
