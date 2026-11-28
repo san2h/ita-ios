@@ -30,12 +30,18 @@ struct EventsView: View {
         HStack {
             Button { model.shiftMonth(-1) } label: { Image(systemName: "chevron.left") }.accessibilityLabel("Mês anterior")
             Spacer()
-            Text(model.month.formatted(.dateTime.month(.wide).year().locale(Locale(identifier: "pt_BR"))).capitalized)
+            Text(Self.monthTitle(model.month))
                 .font(.play(.headline, bold: true))
             Spacer()
             Button { model.shiftMonth(1) } label: { Image(systemName: "chevron.right") }.accessibilityLabel("Próximo mês")
         }
         .padding(12).background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 16))
+    }
+
+    /// "Novembro de 2026" (só a primeira letra maiúscula).
+    static func monthTitle(_ date: Date) -> String {
+        let text = date.formatted(.dateTime.month(.wide).year().locale(Locale(identifier: "pt_BR")))
+        return text.prefix(1).uppercased() + text.dropFirst()
     }
 
     private var calendar: some View {
@@ -51,18 +57,18 @@ struct EventsView: View {
                         let selected = model.selectedDay.map { cal.isDate($0, inSameDayAs: day) } ?? false
                         let today = cal.isDateInToday(day)
                         Button { model.selectedDay = selected ? nil : day } label: {
-                            Text("\(cal.component(.day, from: day))")
-                                .font(.play(.footnote, bold: selected || today))
-                                .frame(maxWidth: .infinity).aspectRatio(1, contentMode: .fit)
-                                .background(selected ? Color.brand : (today ? Color.brand.opacity(0.15) : .clear), in: RoundedRectangle(cornerRadius: 10))
-                                .foregroundStyle(selected ? Color.white : Color.primary)
-                                .overlay(alignment: .bottom) {
-                                    if model.hasEvent(on: day) && !selected { Circle().fill(Color.partnerGold).frame(width: 6, height: 6).padding(.bottom, 4) }
-                                }
+                            VStack(spacing: 2) {
+                                Text("\(cal.component(.day, from: day))")
+                                    .font(.play(.footnote, bold: selected || today))
+                                Circle().fill(model.hasEvent(on: day) && !selected ? Color.partnerGold : .clear).frame(width: 5, height: 5)
+                            }
+                            .frame(maxWidth: .infinity, minHeight: 40)
+                            .background(selected ? Color.brand : (today ? Color.brand.opacity(0.15) : .clear), in: RoundedRectangle(cornerRadius: 10))
+                            .foregroundStyle(selected ? Color.white : Color.primary)
                         }
                         .buttonStyle(.plain)
                         .accessibilityLabel(day.formatted(.dateTime.day().month(.wide).locale(Locale(identifier: "pt_BR"))) + (model.hasEvent(on: day) ? ", tem evento" : ""))
-                    } else { Color.clear.aspectRatio(1, contentMode: .fit) }
+                    } else { Color.clear.frame(minHeight: 40) }
                 }
             }
         }
