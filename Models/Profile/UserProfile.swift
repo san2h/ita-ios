@@ -141,7 +141,7 @@ struct XPLevel: Equatable, Identifiable {
         let current = level(for: xp)
         guard let next = next(after: xp) else { return 1 }
         let span = Double(next.min - current.min)
-        return span > 0 ? min(max(Double(xp - current.min) / span, 0), 1) : 1
+        return span > 0 ? Swift.min(Swift.max(Double(xp - current.min) / span, 0), 1) : 1
     }
 }
 
