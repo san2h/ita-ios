@@ -24,6 +24,7 @@ final class AppEnvironment {
     let atitude: AtitudeViewModel
     let admin: AdminViewModel
     let adminContent: AdminContentViewModel
+    let adminBusiness: AdminBusinessViewModel
     let promoClicks: PromoClickTracking
     let promoRedeemer: PromoRedeeming
     var selectedTab: AppTab
@@ -52,6 +53,7 @@ final class AppEnvironment {
         atitude: AtitudeViewModel? = nil,
         admin: AdminViewModel? = nil,
         adminContent: AdminContentViewModel? = nil,
+        adminBusiness: AdminBusinessViewModel? = nil,
         promoClicks: PromoClickTracking = NoopPromoClickTracker(),
         promoRedeemer: PromoRedeeming = UnavailablePromoRedeemer(),
         selectedTab: AppTab = .home
@@ -71,6 +73,7 @@ final class AppEnvironment {
         self.community = community
         self.admin = admin ?? AdminViewModel(repository: SupabaseAdminRepository(client: supabase))
         self.adminContent = adminContent ?? AdminContentViewModel(repository: SupabaseAdminContentRepository(client: supabase))
+        self.adminBusiness = adminBusiness ?? AdminBusinessViewModel(repository: SupabaseAdminBusinessRepository(client: supabase))
         self.atitude = atitude ?? AtitudeViewModel(repository: SupabaseAtitudeRepository(client: supabase))
         self.events = events ?? EventsViewModel(repository: SupabaseEventRepository(client: supabase), xp: SupabaseXPService(client: supabase))
         self.promoClicks = promoClicks

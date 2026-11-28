@@ -15,6 +15,8 @@ private final class FakeContent: AdminContentRepository, @unchecked Sendable {
     func claims() async throws -> [AdminClaim] { claimList }
     func decideClaim(id: String, approve: Bool) async throws { decided.append((id, approve)) }
     func promotions() async throws -> [AdminPromotion] { [] }
+    var created: [PromotionNoticeDraft] = []
+    func createPromotion(_ draft: PromotionNoticeDraft) async throws { created.append(draft) }
     func updatePromotion(_ promotion: AdminPromotion) async throws {}
     func deletePromotion(id: String) async throws {}
     func clubs() async throws -> [Club] { [] }
@@ -62,6 +64,19 @@ final class AdminContentTests: XCTestCase {
     func testPromotionNeedsTitle() {
         XCTAssertNotNil(AdminPromotion(id: "1", title: " ").validationError)
         XCTAssertNil(AdminPromotion(id: "1", title: "Promo boa").validationError)
+    }
+
+    func testCreatePromotionNotice() async {
+        let repo = FakeContent()
+        let model = AdminContentViewModel(repository: repo)
+        var d = PromotionNoticeDraft()
+        let rejected = await model.createPromotion(d)
+        XCTAssertFalse(rejected)
+        XCTAssertTrue(repo.created.isEmpty)
+        d.merchantID = "m1"; d.title = "Samba hoje às 19h"
+        let ok = await model.createPromotion(d)
+        XCTAssertTrue(ok)
+        XCTAssertEqual(repo.created.count, 1)
     }
 
     func testDecideClaimRemovesFromList() async {

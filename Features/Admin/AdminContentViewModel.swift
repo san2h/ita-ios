@@ -59,6 +59,17 @@ final class AdminContentViewModel {
         } catch { notice = "Não foi possível concluir. Confira se você é admin e se o SQL do servidor foi aplicado." }
     }
 
+    /// Devolve `true` se publicou o aviso.
+    func createPromotion(_ draft: PromotionNoticeDraft) async -> Bool {
+        if let error = draft.validationError { notice = error; return false }
+        guard !isWorking else { return false }
+        isWorking = true; defer { isWorking = false }
+        do { try await repository.createPromotion(draft) }
+        catch { notice = "Não foi possível publicar o aviso. Confira as permissões de admin."; return false }
+        await loadPromotions()
+        return true
+    }
+
     func updatePromotion(_ promotion: AdminPromotion) async -> Bool {
         if let error = promotion.validationError { notice = error; return false }
         guard !isWorking else { return false }

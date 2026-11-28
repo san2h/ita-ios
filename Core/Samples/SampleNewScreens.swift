@@ -106,11 +106,45 @@ enum SampleNewScreens {
         }
         func decideClaim(id: String, approve: Bool) async throws {}
         func promotions() async throws -> [AdminPromotion] { [AdminPromotion(id: "p1", title: "Happy hour 2x1", status: "active", clicks: 37)] }
+        func createPromotion(_ draft: PromotionNoticeDraft) async throws {}
         func updatePromotion(_ promotion: AdminPromotion) async throws {}
         func deletePromotion(id: String) async throws {}
         func clubs() async throws -> [Club] { [Club(id: "k1", name: "Surf Itacaré", category: "Esporte")] }
         func saveClub(_ draft: ClubDraft, editingID: String?) async throws {}
         func deleteClub(id: String) async throws {}
+    }
+
+    struct AdminBusinessRepo: AdminBusinessRepository {
+        private let base = Date(timeIntervalSince1970: 1_795_000_000)
+        func receipts() async throws -> [FinancialReceipt] {
+            [FinancialReceipt(id: "n1", createdAt: base, merchantName: "Mercado Beira Mar", totalValue: 148.90),
+             FinancialReceipt(id: "n2", createdAt: base.addingTimeInterval(-86_400), merchantName: "Padaria do Porto", totalValue: 36.5),
+             FinancialReceipt(id: "n3", createdAt: base.addingTimeInterval(-172_800), merchantName: "Posto Itacaré", totalValue: 210)]
+        }
+        func saveReceipt(merchantName: String, total: Double, rawText: String, jpeg: Data?) async throws {}
+        func checkIns(merchantID: String, since: Date?) async throws -> [CheckInRow] {
+            let hours = [12, 12, 13, 13, 13, 19, 20, 20, 20, 20, 21, 21, 22, 9, 10, 18, 19, 20]
+            var rows: [CheckInRow] = []
+            for (i, hour) in hours.enumerated() {
+                let user = ["u1", "u2", "u3", "u4", "u1", "u2", "u1"][i % 7]
+                rows.append(CheckInRow(userID: user, createdAt: base.addingTimeInterval(Double(i * 86_400 - hour * 3_600 + 40_000))))
+            }
+            return rows
+        }
+        func names(for ids: [String]) async -> [String: String] { ["u1": "Caio Martins", "u2": "Mariana Luz", "u3": "Lucas Silva"] }
+        func ticketStats(eventID: String) async throws -> TicketStats { TicketStats(total: 120, used: 47) }
+        func ticketBelongs(code: String, eventID: String) async throws -> Bool { true }
+        func validateTicket(code: String) async throws -> DoorResult { DoorResult(success: true, message: "Ingresso validado.") }
+    }
+
+    struct NoRecognizer: ReceiptTextRecognizing { func text(from imageData: Data) async throws -> String { "" } }
+
+    static var adminBusinessModel: AdminBusinessViewModel { AdminBusinessViewModel(repository: AdminBusinessRepo(), recognizer: NoRecognizer()) }
+
+    static var adminReceiptsModel: AdminBusinessViewModel {
+        let model = adminBusinessModel
+        model.form = ReceiptParser.form(from: "MERCADO BEIRA MAR\nCNPJ 12.345.678/0001-90\nSUBTOTAL R$ 140,00\nTOTAL R$ 148,90")
+        return model
     }
 
     static var adminContentModel: AdminContentViewModel { AdminContentViewModel(repository: AdminContentRepo()) }

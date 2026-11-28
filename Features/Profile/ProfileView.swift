@@ -126,7 +126,7 @@ struct ProfileView: View {
         }
         .sheet(isPresented: $isEditing) { EditProfileSheet(model: model) }
         .fullScreenCover(isPresented: $isShowingAdmin) {
-            AdminView(model: environment.admin, events: environment.events, atitude: environment.atitude, content: environment.adminContent)
+            AdminView(model: environment.admin, events: environment.events, atitude: environment.atitude, content: environment.adminContent, business: environment.adminBusiness)
         }
         .fullScreenCover(isPresented: $isShowingWeb) {
             FriendWebView(model: injectedWeb ?? FriendWebViewModel(loader: SupabaseFriendWebRepository(client: environment.supabase)),

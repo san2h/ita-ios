@@ -9,6 +9,7 @@ protocol AdminContentRepository: Sendable {
     func decideClaim(id: String, approve: Bool) async throws
 
     func promotions() async throws -> [AdminPromotion]
+    func createPromotion(_ draft: PromotionNoticeDraft) async throws
     func updatePromotion(_ promotion: AdminPromotion) async throws
     func deletePromotion(id: String) async throws
 
@@ -48,6 +49,21 @@ private struct PlacePayload: Encodable {
 }
 
 private struct ClaimParams: Encodable { let claim_id: String }
+private struct PromotionNoticePayload: Encodable {
+    let merchant_id: String
+    let title: String
+    let description: String
+    let promo_type = "push_general"
+    let is_top_ad = false
+    let duration_hours: Int
+    let discount_value: String?
+    let start_date: String
+    let is_random_time = true
+    let has_extra_photos = false
+    let status = "active"
+    let clicks_count = 0
+}
+
 private struct PromotionUpdate: Encodable { let title: String; let description: String; let status: String }
 
 private struct ClubPayload: Encodable {
@@ -109,6 +125,14 @@ struct SupabaseAdminContentRepository: AdminContentRepository {
         let rows: [Lossy<AdminPromotion>] = try await client.from("merchant_promotions").select()
             .order("created_at", ascending: false).limit(200).execute().value
         return rows.compactMap(\.value)
+    }
+
+    func createPromotion(_ draft: PromotionNoticeDraft) async throws {
+        let day = DateFormatter(); day.locale = Locale(identifier: "en_US_POSIX"); day.timeZone = EventCalendar.timeZone; day.dateFormat = "yyyy-MM-dd"
+        try await client.from("merchant_promotions").insert(PromotionNoticePayload(
+            merchant_id: draft.merchantID, title: draft.title.trimmingCharacters(in: .whitespacesAndNewlines),
+            description: draft.description.trimmingCharacters(in: .whitespacesAndNewlines), duration_hours: draft.durationHours,
+            discount_value: blankToNil(draft.discountText), start_date: day.string(from: Date()))).execute()
     }
 
     func updatePromotion(_ promotion: AdminPromotion) async throws {

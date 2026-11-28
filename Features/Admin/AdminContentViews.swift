@@ -148,6 +148,7 @@ struct AdminPromotionsView: View {
     let model: AdminContentViewModel
     @State private var editing: AdminPromotion?
     @State private var deleting: AdminPromotion?
+    @State private var creating = false
 
     var body: some View {
         List(model.promotions) { promo in
@@ -162,6 +163,8 @@ struct AdminPromotionsView: View {
         }
         .overlay { if model.promotions.isEmpty && !model.isLoading { ContentUnavailableView("Nenhuma promoção", systemImage: "tag") } }
         .navigationTitle("Promoções")
+        .toolbar { ToolbarItem(placement: .primaryAction) { Button { creating = true } label: { Image(systemName: "plus") }.accessibilityLabel("Novo aviso de promoção") } }
+        .sheet(isPresented: $creating) { PromotionNoticeSheet(model: model) }
         .task { await model.loadPromotions() }
         .refreshable { await model.loadPromotions() }
         .sheet(item: $editing) { PromotionFormSheet(model: model, promotion: $0) }
@@ -185,7 +188,7 @@ struct PromotionFormSheet: View {
                 TextField("Título", text: $promotion.title)
                 TextField("Descrição", text: $promotion.description, axis: .vertical).lineLimit(3...6)
                 Picker("Status", selection: $promotion.status) { ForEach(AdminPromotion.statuses, id: \.self) { Text(AdminPromotion.statusTitle($0)).tag($0) } }
-                Text("Novas promoções são criadas pelo lojista (cobram Itacoins) no painel web.").font(.play(.footnote)).foregroundStyle(.secondary)
+                Text("Para criar um aviso novo, use o botão + da lista.").font(.play(.footnote)).foregroundStyle(.secondary)
             }
             .navigationTitle("Editar promoção")
             .navigationBarTitleDisplayMode(.inline)

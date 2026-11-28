@@ -7,9 +7,10 @@ struct AdminView: View {
     let events: EventsViewModel
     let atitude: AtitudeViewModel
     let content: AdminContentViewModel
+    let business: AdminBusinessViewModel
 
-    init(model: AdminViewModel, events: EventsViewModel, atitude: AtitudeViewModel, content: AdminContentViewModel) {
-        _model = State(initialValue: model); self.events = events; self.atitude = atitude; self.content = content
+    init(model: AdminViewModel, events: EventsViewModel, atitude: AtitudeViewModel, content: AdminContentViewModel, business: AdminBusinessViewModel) {
+        _model = State(initialValue: model); self.events = events; self.atitude = atitude; self.content = content; self.business = business
     }
 
     var body: some View {
@@ -27,15 +28,17 @@ struct AdminView: View {
                             }
                         }
                     }
-                    NavigationLink { AdminEventsView(model: model, events: events) } label: { Label("Eventos", systemImage: "calendar.badge.plus") }
+                    NavigationLink { AdminEventsView(model: model, events: events, business: business) } label: { Label("Eventos", systemImage: "calendar.badge.plus") }
                     NavigationLink { AdminAtitudeView(model: model, atitude: atitude) } label: { Label("Atitude Positiva", systemImage: "peacesign") }
                     NavigationLink { AdminPlacesView(model: content) } label: { Label("Locais e QR de check-in", systemImage: "storefront.fill") }
                     NavigationLink { AdminClaimsView(model: content) } label: { Label("Reivindicações", systemImage: "checkmark.seal.fill") }
                     NavigationLink { AdminPromotionsView(model: content) } label: { Label("Promoções", systemImage: "tag.fill") }
                     NavigationLink { AdminClubsView(model: content) } label: { Label("Clubes", systemImage: "person.3.fill") }
+                    NavigationLink { AdminFidelityView(content: content, model: business) } label: { Label("Fidelidade", systemImage: "heart.text.square.fill") }
+                    NavigationLink { AdminReceiptsView(model: business) } label: { Label("Notas fiscais (CSV)", systemImage: "doc.text.viewfinder") }
                 }
                 Section {
-                    Text("Pagamentos, finanças e fidelidade continuam no painel web.").font(.play(.footnote)).foregroundStyle(.secondary)
+                    Text("Receber PIX pelo app (Mercado Pago) continua só no painel web.").font(.play(.footnote)).foregroundStyle(.secondary)
                 }
             }
             .navigationTitle("Painel admin")
@@ -122,6 +125,7 @@ struct AdminReportsView: View {
 struct AdminEventsView: View {
     let model: AdminViewModel
     let events: EventsViewModel
+    let business: AdminBusinessViewModel
     @State private var editing: AdminEventTarget?
     @State private var deleting: AppEvent?
 
@@ -145,7 +149,7 @@ struct AdminEventsView: View {
         .toolbar { ToolbarItem(placement: .primaryAction) { Button { editing = AdminEventTarget(event: nil) } label: { Image(systemName: "plus") }.accessibilityLabel("Novo evento") } }
         .task { await events.load() }
         .sheet(item: $editing) { target in
-            EventFormSheet(model: model, event: target.event) { await events.load() }
+            EventFormSheet(model: model, event: target.event, business: business) { await events.load() }
         }
         .confirmationDialog("Excluir este evento?", isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } }), titleVisibility: .visible) {
             Button("Excluir", role: .destructive) {
@@ -159,12 +163,13 @@ struct EventFormSheet: View {
     @Environment(\.dismiss) private var dismiss
     let model: AdminViewModel
     let event: AppEvent?
+    let business: AdminBusinessViewModel
     let onSaved: () async -> Void
     @State private var draft: EventDraft
     @State private var date = Date()
 
-    init(model: AdminViewModel, event: AppEvent?, onSaved: @escaping () async -> Void) {
-        self.model = model; self.event = event; self.onSaved = onSaved
+    init(model: AdminViewModel, event: AppEvent?, business: AdminBusinessViewModel, onSaved: @escaping () async -> Void) {
+        self.model = model; self.event = event; self.business = business; self.onSaved = onSaved
         let d = event.map(EventDraft.init) ?? EventDraft()
         _draft = State(initialValue: d)
         _date = State(initialValue: EventCalendar.date(from: d.dateText) ?? Date())
@@ -189,6 +194,7 @@ struct EventFormSheet: View {
                 }
                 if let event {
                     Section("QR de presença") { AdminQRCard(title: event.title, payload: AdminQR.eventURL(eventID: event.id)) }
+                    if !event.isFree { AdminDoorSection(model: business, eventID: event.id) }
                 }
             }
             .navigationTitle(event == nil ? "Novo evento" : "Editar evento")
