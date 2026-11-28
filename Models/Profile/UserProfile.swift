@@ -226,7 +226,8 @@ enum InviteLink {
     /// `joao+iTA` (primeiro nome em minúsculas, só `a-z0-9+`), como no `handleInviteWhatsApp`.
     static func code(forName name: String) -> String {
         let first = name.split(separator: " ").first.map(String.init) ?? ""
-        let cleaned = (first.lowercased() + "+iTA").filter { $0.isASCII && ($0.isLetter || $0.isNumber || $0 == "+") }
+        let plain = first.folding(options: .diacriticInsensitive, locale: Locale(identifier: "pt_BR"))
+        let cleaned = (plain.lowercased() + "+iTA").filter { $0.isASCII && ($0.isLetter || $0.isNumber || $0 == "+") }
         return cleaned.isEmpty ? "+iTA" : cleaned
     }
 

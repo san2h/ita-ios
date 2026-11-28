@@ -103,7 +103,7 @@ final class InviteLinkTests: XCTestCase {
     }
 
     func testInviteCodeFromName() {
-        XCTAssertEqual(InviteLink.code(forName: "João Silva"), "joo+iTA")
+        XCTAssertEqual(InviteLink.code(forName: "João Silva"), "joao+iTA")
         XCTAssertEqual(InviteLink.code(forName: "Marina Costa"), "marina+iTA")
         XCTAssertEqual(InviteLink.code(forName: ""), "+iTA")
     }
