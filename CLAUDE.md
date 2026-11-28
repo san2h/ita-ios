@@ -7,7 +7,8 @@ e continuam existindo em paralelo; este repo é só o iOS. Backend compartilhado
 - Não há Mac local. O `.xcodeproj` é gerado pelo **XcodeGen** a partir de `project.yml` (não commitar o .xcodeproj).
 - Todo push em `main` roda `.github/workflows/ios.yml` num runner macOS: build → testes → prints das telas.
 - O resultado vai para o branch órfão **`ci-results`** (`status.txt`, `build-issues.txt`, `test-summary.txt`, `screenshots/`).
-  Para diagnosticar: `git fetch origin ci-results && git show origin/ci-results:status.txt`.
+  Para diagnosticar: `git fetch origin +ci-results:refs/remotes/origin/ci-results && git show origin/ci-results:status.txt`
+  (o `+` é obrigatório: o branch é reescrito a cada run). Confira se o `commit:` bate com o seu push.
 - Prints por aba: o app aceita o launch argument `-screenshotTab <home|map|guide|premium|profile>` (só em DEBUG).
 
 ## Arquitetura

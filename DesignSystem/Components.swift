@@ -7,6 +7,7 @@ struct PrimaryButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(.play(.headline))
+            .padding(.horizontal, 20)
             .frame(maxWidth: .infinity, minHeight: 50)
             .foregroundStyle(.white)
             .background(Color.brand, in: RoundedRectangle(cornerRadius: 14, style: .continuous))

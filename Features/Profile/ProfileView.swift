@@ -32,7 +32,7 @@ struct ProfileView: View {
         } actions: {
             Button("Entrar ou criar conta") { environment.isPresentingLogin = true }
                 .buttonStyle(.brandPrimary)
-                .frame(maxWidth: 280)
+                .fixedSize()
         }
     }
 
