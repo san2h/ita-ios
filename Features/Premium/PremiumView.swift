@@ -91,21 +91,28 @@ struct PremiumView: View {
     }
 
     private var sectionChips: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 8) {
-                ForEach(PremiumSection.allCases) { section in
-                    Button { selected = section } label: {
-                        Label(section.title, systemImage: section.symbol)
-                            .font(.play(.footnote, bold: true))
-                            .padding(.horizontal, 12).padding(.vertical, 8)
-                            .foregroundStyle(section == selected ? Color.white : Color.primary)
-                            .background(section == selected ? Color.brand : Color(.secondarySystemBackground), in: Capsule())
+        ScrollViewReader { proxy in
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 8) {
+                    ForEach(PremiumSection.allCases) { section in
+                        Button { selected = section } label: {
+                            Label(section.title, systemImage: section.symbol)
+                                .font(.play(.footnote, bold: true))
+                                .padding(.horizontal, 12).padding(.vertical, 8)
+                                .foregroundStyle(section == selected ? Color.white : Color.primary)
+                                .background(section == selected ? Color.brand : Color(.secondarySystemBackground), in: Capsule())
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityAddTraits(section == selected ? .isSelected : [])
+                        .id(section)
                     }
-                    .buttonStyle(.plain)
-                    .accessibilityAddTraits(section == selected ? .isSelected : [])
                 }
+                .padding(.horizontal, 16)
             }
-            .padding(.horizontal, 16)
+            .onAppear { proxy.scrollTo(selected, anchor: .center) }
+            .onChange(of: selected) { _, section in
+                withAnimation { proxy.scrollTo(section, anchor: .center) }
+            }
         }
         .padding(.top, 8)
     }

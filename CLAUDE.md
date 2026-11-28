@@ -19,6 +19,9 @@ e continuam existindo em paralelo; este repo é só o iOS. Backend compartilhado
 - `AppConfig.appDownloadURL` (`https://itacare.app/baixar`) é uma página que o SITE precisa servir redirecionando por aparelho (iPhone → App Store/TestFlight, Android → APK). Trocar o destino lá, sem novo build.
 - Atalhos da Home (`QuickAction.all`): todas as seções. `isAvailable == false` mostra "Em breve"; ao criar a tela, passar a abrir (ver `QuickAction.init`).
 - Cuidado: nunca ler a mesma propriedade `@Observable` no lado direito de `prop?.campo = ...` (violação de exclusividade, derruba o app); calcule o valor antes.
+- Telas do +iTA nos prints: `premiumSurf`, `premiumSurfBottom`, `premiumSoon` (seção sem tela) e `premiumLocked` (conta gratuita). Dados fictícios em `Core/Surf/SampleSurf.swift` (25/07/2026, dia com tábua de maré).
+- +iTA (`Features/Premium`): `PremiumSection` (ids = abas do web = `premiumTab` dos atalhos). Só `isAvailable` (hoje Surf) tem tela; ao criar outra seção, marcar `isAvailable` e ligar no `switch` do `PremiumView.content`. Exige login + plano Premium; a assinatura (StoreKit 2) entra no lugar do aviso de `locked`.
+- Surf: previsão baixada uma vez por pico (Open-Meteo marine+forecast, fuso America/Bahia); dado ausente = "—", nunca valor inventado. Reportes com foto NÃO portados (no web são simulados) — card "Em breve".
 - Prints por aba: o app aceita o launch argument `-screenshotTab <home|map|guide|premium|profile>` (só em DEBUG).
 
 ## Arquitetura
