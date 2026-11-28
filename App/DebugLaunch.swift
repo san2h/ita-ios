@@ -23,6 +23,9 @@ enum DebugLaunch {
         case guideConsent
         case guideChat
         case guideChatLoading
+        case homeSample
+        case homeEmpty
+        case homeSampleBottom
     }
 
     static var initialTab: AppTab? {

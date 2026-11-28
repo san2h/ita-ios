@@ -21,7 +21,7 @@ struct RootTabView: View {
     private func screen(for tab: AppTab) -> some View {
         switch tab {
         case .home:
-            HomePlaceholderView()
+            HomeView(model: environment.home)
         case .map:
             MapScreen(model: MapViewModel(repository: environment.merchants))
         case .guide:

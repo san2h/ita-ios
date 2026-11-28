@@ -15,9 +15,14 @@ final class AppEnvironment {
     let aiConsent: AIConsentStore
     let guideChat: GuideChatViewModel
     let guideSpeech: GuideSpeechOutput
+    let home: HomeViewModel
+    let promoClicks: PromoClickTracking
+    let promoRedeemer: PromoRedeeming
     var selectedTab: AppTab
     /// Categoria que o Guia IA pediu para o Mapa filtrar (`[MAP:categoria|…]`). O mapa consome e zera.
     var pendingMapCategory: String?
+    /// Sub-aba do +iTA pedida por um atalho da Home (`surf`, `delivery`, `marketplace`, `rides`…).
+    var pendingPremiumTab: String?
     /// Folha de login aberta (disparada por telas que exigem conta).
     var isPresentingLogin = false
 
@@ -30,6 +35,9 @@ final class AppEnvironment {
         aiConsent: AIConsentStore? = nil,
         guideChat: GuideChatViewModel,
         guideSpeech: GuideSpeechOutput? = nil,
+        home: HomeViewModel,
+        promoClicks: PromoClickTracking = NoopPromoClickTracker(),
+        promoRedeemer: PromoRedeeming = UnavailablePromoRedeemer(),
         selectedTab: AppTab = .home
     ) {
         self.supabase = supabase
@@ -40,6 +48,9 @@ final class AppEnvironment {
         self.aiConsent = aiConsent ?? AIConsentStore()
         self.guideChat = guideChat
         self.guideSpeech = guideSpeech ?? GuideSpeechOutput()
+        self.home = home
+        self.promoClicks = promoClicks
+        self.promoRedeemer = promoRedeemer
         self.selectedTab = selectedTab
     }
 
@@ -69,13 +80,16 @@ final class AppEnvironment {
             llm: SupabaseGuideLLMService(),
             context: GuideContextBuilder(client: client, weather: weather)
         )
+        let merchants = SupabaseMerchantRepository(client: client)
+        let home = HomeViewModel(content: SupabaseHomeRepository(client: client), merchants: merchants, weather: weather)
         return AppEnvironment(
             supabase: client,
             auth: SupabaseAuthService(client: client),
             session: session,
-            merchants: SupabaseMerchantRepository(client: client),
+            merchants: merchants,
             location: LocationService(),
             guideChat: guideChat,
+            home: home,
             selectedTab: DebugLaunch.initialTab ?? .home
         )
     }

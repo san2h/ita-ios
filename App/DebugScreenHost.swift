@@ -43,7 +43,18 @@ struct DebugScreenHost: View {
             NavigationStack { GuideView(model: GuideChatViewModel.sample()) }
         case .guideChatLoading:
             NavigationStack { GuideView(model: GuideChatViewModel.sample(loading: true)) }
+        case .homeSample:
+            NavigationStack { HomeView(model: sampleHome(empty: false)) }
+        case .homeSampleBottom:
+            NavigationStack { HomeView(model: sampleHome(empty: false), startsAtBottom: true) }
+        case .homeEmpty:
+            NavigationStack { HomeView(model: sampleHome(empty: true)) }
         }
+    }
+
+    private func sampleHome(empty: Bool) -> HomeViewModel {
+        HomeViewModel(content: SampleHomeRepository(isEmpty: empty), merchants: SampleMerchantRepository(),
+                      weather: SampleWeatherService())
     }
 
     private func loginModel(_ configure: (LoginViewModel) -> Void) -> LoginViewModel {

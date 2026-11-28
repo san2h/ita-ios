@@ -5,11 +5,15 @@ struct SeaConditions: Equatable {
     var waveHeight: Double
     var wavePeriod: Int
     var swellDirection: String
+    var swellDegrees: Double
+    var energyKJ: Int
     var windKnots: Int
     var windDirection: String
+    var windDegrees: Double
     var airTemperature: Int
     var condition: String
     var moonPhase: String
+    var tide: TideState?
     var updatedAt: Date
 }
 
@@ -25,6 +29,7 @@ struct SeaDayForecast: Equatable {
     var windAverage: Int?
     var windDirection: String?
     var condition: String?
+    var tides: [TideEvent] = []
 }
 
 protocol WeatherServicing: Sendable {
@@ -33,7 +38,7 @@ protocol WeatherServicing: Sendable {
 }
 
 /// Open-Meteo (marine + forecast), mesmos parâmetros do `weatherContext.js`.
-/// Tábua de marés ainda não portada: entra junto com a tela de Surf (o texto indica "Sem dados").
+/// Maré vem de `TideCalculator` (tábua estática + cálculo harmônico, sem rede).
 final class OpenMeteoWeatherService: WeatherServicing, @unchecked Sendable {
     static let latitude = -14.2860
     static let longitude = -38.9841
@@ -125,11 +130,15 @@ final class OpenMeteoWeatherService: WeatherServicing, @unchecked Sendable {
             waveHeight: (height * 10).rounded() / 10,
             wavePeriod: Int(period.rounded()),
             swellDirection: Self.cardinal(swell),
+            swellDegrees: swell,
+            energyKJ: Int((height * height * period * 35).rounded()),
             windKnots: Int(wind.rounded()),
             windDirection: Self.cardinal(windDegrees),
+            windDegrees: windDegrees,
             airTemperature: Int(temperature.rounded()),
             condition: Self.conditionText(code),
             moonPhase: Self.moonPhase(now),
+            tide: TideCalculator.state(at: now),
             updatedAt: now
         )
         lockedSet(current: result)
@@ -204,12 +213,22 @@ final class OpenMeteoWeatherService: WeatherServicing, @unchecked Sendable {
                 swellDirection: swell.map(cardinal),
                 windAverage: average(bucket.wind).map { Int($0.rounded()) },
                 windDirection: windDirection.map(cardinal),
-                condition: codeMode.map(conditionText)
+                condition: codeMode.map(conditionText),
+                tides: tideEvents(for: day)
             )
         }
     }
 
     // MARK: Utilidades puras (testáveis)
+
+    /// Marés do dia "yyyy-MM-dd" (meio-dia no fuso de Itacaré, para cair no dia certo).
+    static func tideEvents(for day: String) -> [TideEvent] {
+        let parts = day.split(separator: "-").compactMap { Int($0) }
+        guard parts.count == 3,
+              let noon = TideCalculator.calendar.date(from: DateComponents(
+                year: parts[0], month: parts[1], day: parts[2], hour: 12)) else { return [] }
+        return TideCalculator.events(on: noon)
+    }
 
     static func value(_ array: [Double?]?, _ index: Int) -> Double? {
         guard let array, array.indices.contains(index) else { return nil }
@@ -295,12 +314,19 @@ final class OpenMeteoWeatherService: WeatherServicing, @unchecked Sendable {
             "- Ondas: \(conditions.waveHeight)m, periodo \(conditions.wavePeriod)s, swell \(conditions.swellDirection)",
             "- Vento: \(conditions.windKnots)kt \(conditions.windDirection)",
             "- Tempo: \(conditions.airTemperature)C, \(conditions.condition)",
-            "- Mare: PRECISAO INDISPONIVEL agora. Se o usuario perguntar, diga apenas: \"A previsao de mare nao esta disponivel neste momento.\" NAO invente horarios nem alturas.",
+            tideLine(conditions.tide),
             "- Fase da lua: \(conditions.moonPhase)",
             "",
             "REGRA: ondas, vento, clima e mare usam os dados acima com precisao numerica. Nao invente valores fora desses dados.",
             "Se as condicoes estiverem boas para surf (altura 0.8-2m, periodo >=8s, vento <=10kt), diga. Se nao, sugira outra praia ou horario.",
         ].joined(separator: "\n")
+    }
+
+    static func tideLine(_ tide: TideState?) -> String {
+        guard let tide else {
+            return "- Mare: PRECISAO INDISPONIVEL agora. Se o usuario perguntar, diga apenas: \"A previsao de mare nao esta disponivel neste momento.\" NAO invente horarios nem alturas."
+        }
+        return "- Mare: \(tide.statusName) ate \(tide.nextTime) (~\(tide.nextHeight)m) - estimativa, nao previsao oficial"
     }
 
     /// Dias incluídos conforme a pergunta (mesma regra do `selecionarDiasPrevisao`).
@@ -317,6 +343,11 @@ final class OpenMeteoWeatherService: WeatherServicing, @unchecked Sendable {
         return days.filter { $0.offset >= 0 && $0.offset <= maxOffset }
     }
 
+    static func tideText(_ tides: [TideEvent]) -> String {
+        guard !tides.isEmpty else { return "sem dados" }
+        return tides.prefix(4).map { "\($0.time) \($0.typeName) \(String(format: "%.1f", $0.level))m" }.joined(separator: ", ")
+    }
+
     static func promptText(for days: [SeaDayForecast]) -> String {
         guard !days.isEmpty else { return "" }
         let lines = days.map { day -> String in
@@ -324,7 +355,7 @@ final class OpenMeteoWeatherService: WeatherServicing, @unchecked Sendable {
             let period = day.periodAverage.map { "\($0)s" } ?? "?"
             let wind = day.windAverage.map { "\($0)kt \(day.windDirection ?? "?")" } ?? "?"
             let label = day.offset == 0 ? "HOJE" : day.offset == 1 ? "AMANHA" : day.weekday.uppercased()
-            return "- \(label) (\(day.date)): ondas \(height), periodo \(period), swell \(day.swellDirection ?? "?") | vento \(wind) | \(day.condition ?? "?") | mare: sem dados"
+            return "- \(label) (\(day.date)): ondas \(height), periodo \(period), swell \(day.swellDirection ?? "?") | vento \(wind) | \(day.condition ?? "?") | mare: \(tideText(day.tides))"
         }
         return ([
             "## PREVISAO DE SURF - PROXIMOS 7 DIAS (Tiririca, Itacare)",
