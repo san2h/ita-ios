@@ -92,6 +92,20 @@ struct SampleMediaUploader: MediaUploading {
     func upload(jpeg: Data, folder: String) async throws -> String { "https://example.invalid/sample.jpg" }
 }
 
+@MainActor
+final class SampleLiveRidesChannel: LiveRidesChannel {
+    static let people = [
+        LiveParticipant(userId: "sample-1", name: "Marcos (motorista)", type: .driver, lat: -14.2790, lng: -38.9965),
+        LiveParticipant(userId: "sample-2", name: "Ana (passageira)", type: .passenger, lat: -14.2776, lng: -38.9949)
+    ]
+    func join(userID: String) async -> AsyncStream<[LiveParticipant]> {
+        AsyncStream { continuation in continuation.yield(Self.people) }
+    }
+    func publish(_ me: LiveParticipant) async {}
+    func stopPublishing() async {}
+    func leave() async {}
+}
+
 extension CommunityHub {
     static func sample() -> CommunityHub {
         let moderation = CommunityModeration(repository: SampleModerationRepository())
@@ -105,6 +119,7 @@ extension CommunityHub {
             market: MarketViewModel(repository: SampleMarketRepository(), uploader: uploader, moderation: moderation),
             rentals: RentalsViewModel(repository: SampleRentalsRepository(), uploader: uploader, xp: xp, moderation: moderation),
             salve: SalveViewModel(repository: SampleSalveRepository(), xp: xp, moderation: moderation),
+            live: LiveRidesViewModel(channel: SampleLiveRidesChannel(), xp: xp, moderation: moderation),
             moderation: moderation, threads: threads, uploader: uploader)
     }
 }

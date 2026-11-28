@@ -40,6 +40,18 @@ final class LocationService: NSObject, CLLocationManagerDelegate {
         manager.stopUpdatingLocation()
     }
 
+    /// Precisão alta (a cada ~5 m) para o mapa ao vivo das caronas. Chamar `stopPrecise()` ao sair da tela.
+    func startPrecise() {
+        manager.desiredAccuracy = kCLLocationAccuracyBest
+        manager.distanceFilter = 5
+        start()
+    }
+
+    func stopPrecise() {
+        manager.desiredAccuracy = kCLLocationAccuracyHundredMeters
+        manager.distanceFilter = 50
+    }
+
     // MARK: CLLocationManagerDelegate
 
     nonisolated func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {

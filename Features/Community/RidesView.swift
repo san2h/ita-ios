@@ -11,6 +11,7 @@ struct RidesView: View {
     @State private var blockCandidate: BlockCandidate?
     @State private var route: ChatRoute?
     @State private var requestingID: String?
+    @State private var showLive = false
 
     private var userID: String? { environment.session.userID?.uuidString.lowercased() }
 
@@ -18,11 +19,24 @@ struct RidesView: View {
         ScrollView {
             VStack(spacing: 14) {
                 SectionTitleBar(title: "Caronas", subtitle: "Combine a viagem com quem vai pro mesmo lado", actionTitle: "Oferecer") { showForm = true }
+                Button { showLive = true } label: {
+                    Label("Mapa ao vivo — motorista ou passageiro", systemImage: "location.viewfinder")
+                        .font(.play(.subheadline, bold: true)).frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.bordered).tint(.brandSecondary)
+                .disabled(userID == nil)
                 ListStateView(state: model.state, isEmpty: model.rides.isEmpty, emptyTitle: "Nenhuma carona aberta",
                               emptyText: "Ofereça uma carona e ajude quem precisa chegar.", symbol: "car",
                               retry: { Task { await model.load(userID: userID) } }) {
-                    LazyVStack(spacing: 12) {
-                        ForEach(model.rides) { ride in card(ride) }
+                    LazyVStack(alignment: .leading, spacing: 12) {
+                        if !model.todayRides.isEmpty {
+                            Text("Caronas hoje").font(.play(.footnote, bold: true)).foregroundStyle(.secondary)
+                            ForEach(model.todayRides) { ride in card(ride) }
+                        }
+                        if !model.scheduledRides.isEmpty {
+                            Text("Agendadas").font(.play(.footnote, bold: true)).foregroundStyle(.secondary).padding(.top, 4)
+                            ForEach(model.scheduledRides) { ride in card(ride) }
+                        }
                     }
                 }
             }
@@ -34,6 +48,9 @@ struct RidesView: View {
         }
         .task { await model.load(userID: userID) }
         .refreshable { await model.load(userID: userID) }
+        .fullScreenCover(isPresented: $showLive) {
+            LiveRidesView(model: environment.community.liveRides)
+        }
         .sheet(isPresented: $showForm) {
             if let userID { RideFormSheet(model: model, userID: userID, userName: environment.profile.displayName) }
         }

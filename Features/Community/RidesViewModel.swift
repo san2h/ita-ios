@@ -26,6 +26,16 @@ final class RidesViewModel {
         return all.filter { !moderation.isBlocked($0.driverID) && ($0.date.isEmpty || $0.date >= today) }
     }
 
+    var todayRides: [Ride] {
+        let today = Ride.dayFormatter.string(from: now())
+        return rides.filter { $0.date == today }
+    }
+
+    var scheduledRides: [Ride] {
+        let today = Ride.dayFormatter.string(from: now())
+        return rides.filter { $0.date != today }
+    }
+
     func load(userID: String?) async {
         if all.isEmpty { state = .loading }
         await moderation.load(userID: userID)

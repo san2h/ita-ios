@@ -1,4 +1,5 @@
 #if DEBUG
+import CoreLocation
 import SwiftUI
 
 /// Renderiza uma tela isolada em um estado fixo, para os prints automáticos do CI.
@@ -56,7 +57,7 @@ struct DebugScreenHost: View {
         case .premiumSurfBottom:
             NavigationStack { PremiumView(injectedSurf: SurfViewModel.sample(), surfStartsAtBottom: true) }
         case .premiumSoon:
-            NavigationStack { PremiumView(initial: .rides) }
+            NavigationStack { PremiumView(initial: .delivery) }
         case .premiumLocked:
             NavigationStack { PremiumView() }
         case .premiumClubs:
@@ -80,6 +81,8 @@ struct DebugScreenHost: View {
                 ThreadChatView(model: CommunityHub.sample().chat(
                     for: ChatRoute(kind: .service, threadID: "s1", ownerID: "u2", title: "Aulas de surf com Beto"), userID: SampleClubRepository.me))
             }
+        case .liveRides:
+            DebugLiveRides()
         case .homeEmpty:
             NavigationStack { HomeView(model: sampleHome(empty: true)) }
         }
@@ -128,6 +131,19 @@ private struct DebugClubDetail: View {
                 model = detail
             }
         }
+    }
+}
+/// Mapa ao vivo com dados fictícios: passageiro a ~120 m de um motorista (mostra o aviso de 150 m).
+private struct DebugLiveRides: View {
+    @State private var model = CommunityHub.sample().liveRides
+
+    var body: some View {
+        LiveRidesView(model: model)
+            .task {
+                model.acceptConsent()
+                await model.start(mode: .passenger, userID: SampleClubRepository.me, name: "Você")
+                await model.locationUpdated(CLLocationCoordinate2D(latitude: -14.27795, longitude: -38.99560))
+            }
     }
 }
 #endif
