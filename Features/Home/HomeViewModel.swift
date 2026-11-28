@@ -28,7 +28,7 @@ final class HomeViewModel {
     private(set) var newsCategory: NewsCategory = .all
 
     /// Máximo de parceiros no carrossel (igual ao `limit(10)` do web).
-    static let partnerLimit = 10
+    nonisolated static let partnerLimit = 10
 
     private let content: HomeContentRepository
     private let merchants: MerchantRepository
@@ -41,7 +41,7 @@ final class HomeViewModel {
     }
 
     /// Parceiros em destaque: `is_partner`, em ordem alfabética, até 10.
-    static func featuredPartners(from merchants: [Merchant]) -> [Merchant] {
+    nonisolated static func featuredPartners(from merchants: [Merchant]) -> [Merchant] {
         Array(
             merchants
                 .filter(\.isPartner)
