@@ -50,6 +50,8 @@ struct ChatRoute: Hashable {
     /// Dono do anúncio (quem recebe a primeira mensagem de um interessado).
     let ownerID: String
     let title: String
+    /// Quando a conversa é entre duas partes fixas (Delivery), quem recebe as mensagens.
+    var counterpartID: String? = nil
 }
 
 @MainActor
@@ -83,6 +85,7 @@ final class ThreadChatViewModel {
 
     /// Para quem vai a próxima mensagem: o dono do anúncio, ou (se eu sou o dono) quem escreveu por último.
     var receiverID: String? {
+        if let fixed = route.counterpartID { return fixed.lowercased() }
         if !isOwner { return route.ownerID.lowercased() }
         return allMessages.last { $0.senderID != userID }?.senderID
     }

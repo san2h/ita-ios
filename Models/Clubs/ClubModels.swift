@@ -193,7 +193,7 @@ enum ReportTarget: Equatable {
 
 /// Tipos de anúncio com chat próprio (cada um tem sua tabela de mensagens).
 enum ListingKind: String, CaseIterable {
-    case service, ride, product, rental
+    case service, ride, product, rental, delivery
 
     var messagesTable: String {
         switch self {
@@ -201,6 +201,7 @@ enum ListingKind: String, CaseIterable {
         case .ride: "rides_messages"
         case .product: "marketplace_messages"
         case .rental: "rental_messages"
+        case .delivery: "delivery_messages"
         }
     }
 
@@ -210,8 +211,12 @@ enum ListingKind: String, CaseIterable {
         case .ride: "ride_id"
         case .product: "product_id"
         case .rental: "rental_id"
+        case .delivery: "delivery_id"
         }
     }
+
+    /// `delivery_messages` não tem `receiver_id`: o RLS limita a conversa às duas partes da entrega.
+    var hasReceiver: Bool { self != .delivery }
 
     /// Só `service_messages` tem a coluna `image_url`.
     var supportsImages: Bool { self == .service }

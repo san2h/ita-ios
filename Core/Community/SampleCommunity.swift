@@ -107,7 +107,7 @@ final class SampleLiveRidesChannel: LiveRidesChannel {
 }
 
 extension CommunityHub {
-    static func sample() -> CommunityHub {
+    static func sample(delivery: DeliveryViewModel? = nil) -> CommunityHub {
         let moderation = CommunityModeration(repository: SampleModerationRepository())
         let threads = SampleThreadRepository()
         let uploader = SampleMediaUploader()
@@ -120,6 +120,7 @@ extension CommunityHub {
             rentals: RentalsViewModel(repository: SampleRentalsRepository(), uploader: uploader, xp: xp, moderation: moderation),
             salve: SalveViewModel(repository: SampleSalveRepository(), xp: xp, moderation: moderation),
             live: LiveRidesViewModel(channel: SampleLiveRidesChannel(), xp: xp, moderation: moderation),
+            delivery: delivery ?? DeliveryViewModel(repository: SampleDeliveryRepository(), xp: xp),
             moderation: moderation, threads: threads, uploader: uploader)
     }
 }

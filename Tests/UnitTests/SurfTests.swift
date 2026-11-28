@@ -272,8 +272,7 @@ final class PremiumSectionTests: XCTestCase {
         XCTAssertEqual(Set(PremiumSection.allCases.map(\.rawValue)), Set(QuickAction.all.compactMap(\.premiumTab)))
     }
 
-    func testOnlyDeliveryIsMissing() {
-        XCTAssertEqual(PremiumSection.allCases.filter(\.isAvailable).count, 7)
-        XCTAssertFalse(PremiumSection.delivery.isAvailable)
+    func testAllSectionsHaveAScreen() {
+        XCTAssertEqual(PremiumSection.allCases.filter(\.isAvailable).count, PremiumSection.allCases.count)
     }
 }

@@ -56,8 +56,10 @@ struct DebugScreenHost: View {
             NavigationStack { PremiumView(injectedSurf: SurfViewModel.sample()) }
         case .premiumSurfBottom:
             NavigationStack { PremiumView(injectedSurf: SurfViewModel.sample(), surfStartsAtBottom: true) }
-        case .premiumSoon:
-            NavigationStack { PremiumView(initial: .delivery) }
+        case .premiumDelivery:
+            NavigationStack { PremiumView(initial: .delivery, injectedCommunity: CommunityHub.sample(delivery: .formSample())) }
+        case .deliveryActive:
+            NavigationStack { PremiumView(initial: .delivery, injectedCommunity: CommunityHub.sample(delivery: .activeSample())) }
         case .premiumLocked:
             NavigationStack { PremiumView() }
         case .premiumClubs:

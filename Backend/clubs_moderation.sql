@@ -26,7 +26,7 @@ alter table public.content_reports drop constraint if exists content_reports_con
 alter table public.content_reports add constraint content_reports_content_type_check check (content_type in (
   'club_message', 'club_photo', 'user',
   'service', 'ride', 'product', 'rental', 'alert',
-  'service_message', 'ride_message', 'product_message', 'rental_message'
+  'service_message', 'ride_message', 'product_message', 'rental_message','delivery','delivery_message'
 ));
 
 create index if not exists content_reports_status_idx on public.content_reports (status, created_at desc);

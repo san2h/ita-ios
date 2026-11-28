@@ -11,13 +11,14 @@ final class CommunityHub {
     let rentals: RentalsViewModel
     let salve: SalveViewModel
     let liveRides: LiveRidesViewModel
+    let delivery: DeliveryViewModel
     let moderation: CommunityModeration
     let threads: ThreadRepository
     let uploader: MediaUploading
 
     init(services: ServicesViewModel, rides: RidesViewModel, market: MarketViewModel, rentals: RentalsViewModel, salve: SalveViewModel,
-         live: LiveRidesViewModel, moderation: CommunityModeration, threads: ThreadRepository, uploader: MediaUploading) {
-        self.services = services; self.rides = rides; self.market = market; self.rentals = rentals; self.salve = salve; self.liveRides = live
+         live: LiveRidesViewModel, delivery: DeliveryViewModel, moderation: CommunityModeration, threads: ThreadRepository, uploader: MediaUploading) {
+        self.services = services; self.rides = rides; self.market = market; self.rentals = rentals; self.salve = salve; self.liveRides = live; self.delivery = delivery
         self.moderation = moderation; self.threads = threads; self.uploader = uploader
     }
 
@@ -33,6 +34,7 @@ final class CommunityHub {
             rentals: RentalsViewModel(repository: SupabaseRentalsRepository(client: client), uploader: uploader, xp: xp, moderation: moderation),
             salve: SalveViewModel(repository: SupabaseSalveRepository(client: client), xp: xp, moderation: moderation),
             live: LiveRidesViewModel(channel: SupabaseLiveRidesChannel(client: client), xp: xp, moderation: moderation),
+            delivery: DeliveryViewModel(repository: SupabaseDeliveryRepository(client: client), xp: xp),
             moderation: moderation, threads: threads, uploader: uploader)
     }
 

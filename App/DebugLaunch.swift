@@ -30,7 +30,8 @@ enum DebugLaunch {
         case profileDashboardBottom
         case premiumSurf
         case premiumSurfBottom
-        case premiumSoon
+        case premiumDelivery
+        case deliveryActive
         case premiumLocked
         case premiumClubs
         case clubInfoPaid
@@ -69,10 +70,10 @@ enum DebugLaunch {
         switch screen {
         case .onboardingPremium: .preview(signedIn: true, userType: "premium_user", needsOnboarding: true)
         case .onboardingFree: .preview(signedIn: true, userType: "free", needsOnboarding: true)
-        case .profileSignedIn, .profileDashboard, .profileDashboardBottom, .premiumSurf, .premiumSurfBottom, .premiumSoon,
+        case .profileSignedIn, .profileDashboard, .profileDashboardBottom, .premiumSurf, .premiumSurfBottom,
              .premiumClubs, .clubInfoPaid, .clubChat, .threadChat:
             .preview(signedIn: true, userType: "premium_user")
-        case .premiumServices, .premiumRides, .premiumMarket, .premiumRentals, .premiumSalve, .liveRides:
+        case .premiumServices, .premiumRides, .premiumMarket, .premiumRentals, .premiumSalve, .liveRides, .premiumDelivery, .deliveryActive:
             .preview(signedIn: true, userType: "premium_user", userID: UUID(uuidString: SampleClubRepository.me))
         case .premiumLocked: .preview(signedIn: true, userType: "free")
         case .none: nil

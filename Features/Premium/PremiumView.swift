@@ -33,7 +33,7 @@ enum PremiumSection: String, CaseIterable, Identifiable {
     }
 
     /// Seções com tela nativa. As demais mostram "Em breve" (as telas entram uma a uma).
-    var isAvailable: Bool { self != .delivery }
+    var isAvailable: Bool { true }
 }
 
 /// Aba +iTA: exige login e plano Premium; troca de sub-aba por chips e recebe o atalho vindo da Home.
@@ -101,6 +101,8 @@ struct PremiumView: View {
                 RentalsView(model: (injectedCommunity ?? environment.community).rentals)
             case .salve:
                 SalveView(model: (injectedCommunity ?? environment.community).salve)
+            case .delivery:
+                DeliveryView(model: (injectedCommunity ?? environment.community).delivery)
             default:
                 FeatureSoonView(section: selected)
             }

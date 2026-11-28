@@ -303,9 +303,9 @@ struct SupabaseThreadRepository: ThreadRepository {
 
     func messages(kind: ListingKind, threadID: String, userID: String) async throws -> [ThreadMessage] {
         let me = userID.lowercased()
-        let rows: [Lossy<ThreadMessage>] = try await client.from(kind.messagesTable).select()
-            .eq(kind.threadColumn, value: threadID)
-            .or("sender_id.eq.\(me),receiver_id.eq.\(me)")
+        var query = client.from(kind.messagesTable).select().eq(kind.threadColumn, value: threadID)
+        if kind.hasReceiver { query = query.or("sender_id.eq.\(me),receiver_id.eq.\(me)") }
+        let rows: [Lossy<ThreadMessage>] = try await query
             .order("created_at", ascending: true)
             .limit(300)
             .execute().value
@@ -320,7 +320,7 @@ struct SupabaseThreadRepository: ThreadRepository {
 
     func send(kind: ListingKind, threadID: String, senderID: String, receiverID: String?, content: String, imageURL: String?) async throws {
         var payload = [kind.threadColumn: threadID, "sender_id": senderID, "content": content]
-        if let receiverID { payload["receiver_id"] = receiverID }
+        if let receiverID, kind.hasReceiver { payload["receiver_id"] = receiverID }
         if let imageURL, kind.supportsImages { payload["image_url"] = imageURL }
         try await client.from(kind.messagesTable).insert(payload).execute()
     }
