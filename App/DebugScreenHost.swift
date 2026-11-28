@@ -83,6 +83,20 @@ struct DebugScreenHost: View {
                 ThreadChatView(model: CommunityHub.sample().chat(
                     for: ChatRoute(kind: .service, threadID: "s1", ownerID: "u2", title: "Aulas de surf com Beto"), userID: SampleClubRepository.me))
             }
+        case .quizLevels:
+            NavigationStack { QuizView() }
+        case .eventsSample:
+            EventsView(model: SampleNewScreens.eventsModel)
+        case .eventDetail:
+            NavigationStack { EventDetailView(model: SampleNewScreens.eventDetailModel) }
+        case .atitudeSample:
+            AtitudeView(model: SampleNewScreens.atitudeModel)
+        case .atitudePoll:
+            NavigationStack { AtitudeDetailView(model: SampleNewScreens.pollDetailModel) }
+        case .atitudeLeague:
+            NavigationStack { AtitudeDetailView(model: SampleNewScreens.leagueDetailModel) }
+        case .adminSample:
+            AdminView(model: SampleNewScreens.adminModel, events: SampleNewScreens.eventsModel, atitude: SampleNewScreens.atitudeModel)
         case .friendWeb:
             FriendWebView(model: FriendWebViewModel.sample(), meName: "Você", meAvatar: nil, meXP: 420)
         case .checkInSuccess:
