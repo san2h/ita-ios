@@ -110,7 +110,7 @@ final class ClubDetailViewModel {
 
     static let maxMessageLength = 1000
 
-    private unowned let parent: ClubsViewModel
+    private let parent: ClubsViewModel
 
     init(club: Club, userID: String, parent: ClubsViewModel) {
         self.club = club

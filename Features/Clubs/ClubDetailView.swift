@@ -245,10 +245,11 @@ struct ClubDetailView: View {
     // MARK: Galeria
 
     private var gallery: some View {
-        ScrollView {
+        let uploading = model.isUploading
+        return ScrollView {
             VStack(spacing: 12) {
                 PhotosPicker(selection: $photoItem, matching: .images) {
-                    Label(model.isUploading ? "Enviando…" : "Adicionar foto", systemImage: "photo.badge.plus")
+                    Label(uploading ? "Enviando…" : "Adicionar foto", systemImage: "photo.badge.plus")
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.brandPrimary)
