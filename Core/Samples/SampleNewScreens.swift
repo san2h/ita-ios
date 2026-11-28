@@ -2,6 +2,7 @@
 import Foundation
 
 /// Dados fictícios (só DEBUG) para os prints de Eventos, Quiz, Atitude Positiva e Admin.
+@MainActor
 enum SampleNewScreens {
     /// Sábado, 28/11/2026, 14h (fuso de Itacaré).
     static let now: Date = EventCalendar.date(from: "2026-11-28")!.addingTimeInterval(3600 * 14)
