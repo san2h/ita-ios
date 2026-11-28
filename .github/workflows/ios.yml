@@ -91,6 +91,19 @@ jobs:
           path: Itacare-simulator.zip
           retention-days: 14
 
+      # Link fixo de download (sem zip duplo): https://github.com/<repo>/releases/download/simulador/Itacare-simulator.zip
+      - name: Publicar simulador no Release "simulador"
+        if: steps.pack.outcome == 'success'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release delete simulador --cleanup-tag -y || true
+          gh release create simulador Itacare-simulator.zip \
+            --title "Simulador iOS (último build)" \
+            --notes "Build do commit ${GITHUB_SHA::7}. Baixe o Itacare-simulator.zip e envie ao Appetize (Update app)." \
+            --target "$GITHUB_SHA"
+
       - name: Enviar ao Appetize (opcional)
         id: appetize
         if: steps.pack.outcome == 'success' && env.APPETIZE_API_TOKEN != ''
