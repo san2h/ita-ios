@@ -14,6 +14,11 @@ e continuam existindo em paralelo; este repo é só o iOS. Backend compartilhado
 - Telas do Guia IA nos prints: `guideConsent`, `guideChat`, `guideChatLoading` (conversa fictícia em `Core/Guide/SampleGuide.swift`, só DEBUG).
 - Telas da Home nos prints: `homeSample`, `homeSampleBottom` (rolada até o fim) e `homeEmpty` (dados fictícios em `Core/Home/SampleHome.swift`, só DEBUG).
 - Home: maré calculada localmente (`Core/Tides`; tábua estática só 25/07–21/08/2026, fora disso é estimativa harmônica — mostrar como estimativa). Atalhos só dos recursos nativos; pagamento em Itacoins NÃO portado (`PromoRedeeming` é só o gancho); contagem de cliques precisa de RPC no servidor (`PromoClickTracking`).
+- Telas do Painel nos prints: `profileDashboard` e `profileDashboardBottom` (dados fictícios em `Core/Profile/SampleProfile.swift`, só DEBUG).
+- Painel (aba Perfil, `Features/Profile`): identidade + QR "Meu ID" (`https://itacare.app/invite/<uuid>`, lido pelo scanner VisionKit e enviado à RPC `accept_qr_networking`), Itacoins (só saldo e extrato; doação/pagamento NÃO portados), XP/níveis (`XPLevel`, cópia de `LEVEL_THRESHOLDS`), convite e card "Baixe o App" (QR de `AppConfig.appDownloadURL`). Admin, Teia Geométrica e link do APK ficam de fora.
+- `AppConfig.appDownloadURL` (`https://itacare.app/baixar`) é uma página que o SITE precisa servir redirecionando por aparelho (iPhone → App Store/TestFlight, Android → APK). Trocar o destino lá, sem novo build.
+- Atalhos da Home (`QuickAction.all`): todas as seções. `isAvailable == false` mostra "Em breve"; ao criar a tela, passar a abrir (ver `QuickAction.init`).
+- Cuidado: nunca ler a mesma propriedade `@Observable` no lado direito de `prop?.campo = ...` (violação de exclusividade, derruba o app); calcule o valor antes.
 - Prints por aba: o app aceita o launch argument `-screenshotTab <home|map|guide|premium|profile>` (só em DEBUG).
 
 ## Arquitetura
