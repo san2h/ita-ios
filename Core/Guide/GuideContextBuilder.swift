@@ -462,7 +462,7 @@ final class GuideContextBuilder: GuideContextProviding, @unchecked Sendable {
 
     private func eventRows(enabled: Bool) async -> [GuideRecord] {
         guard enabled else { return [] }
-        await rows(client.from("events")
+        return await rows(client.from("events")
             .select("title, description, date, end_date, time, location, category, price, is_free, ticket_url, is_featured")
             .gte("date", value: GuideContextText.isoToday())
             .order("date", ascending: true)
