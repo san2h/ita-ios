@@ -355,7 +355,7 @@ struct PlacePickerSheet: View {
         let marks = try? await CLGeocoder().reverseGeocodeLocation(location, preferredLocale: Locale(identifier: "pt_BR"))
         if let mark = marks?.first {
             let street = [mark.thoroughfare, mark.subThoroughfare].compactMap { $0 }.joined(separator: ", ")
-            let parts = [street, mark.subLocality, mark.locality].filter { !$0.isEmpty }
+            let parts = [street, mark.subLocality ?? "", mark.locality ?? ""].filter { !$0.isEmpty }
             if !parts.isEmpty { return parts.joined(separator: " - ") }
         }
         return "Ponto escolhido no mapa"
