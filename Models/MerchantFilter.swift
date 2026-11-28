@@ -31,6 +31,20 @@ enum MerchantFilter {
         CategoryChip(id: "Polícia", label: "Segurança", symbol: "shield.lefthalf.filled"),
     ]
 
+    /// Chip correspondente a uma categoria escrita pelo Guia IA ("Acai", "cafes", "Restaurantes"…),
+    /// ignorando acentos e maiúsculas. `nil` quando não existe (o mapa abre sem filtro).
+    static func chipID(for category: String) -> String? {
+        let wanted = category.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !wanted.isEmpty else { return nil }
+        let options: String.CompareOptions = [.caseInsensitive, .diacriticInsensitive]
+        return chips.first { chip in
+            chip.id != all && (
+                chip.id.compare(wanted, options: options) == .orderedSame
+                || chip.label.compare(wanted, options: options) == .orderedSame
+            )
+        }?.id
+    }
+
     static func apply(to merchants: [Merchant], search: String, category: String) -> [Merchant] {
         let term = search.trimmingCharacters(in: .whitespacesAndNewlines)
         if !term.isEmpty {

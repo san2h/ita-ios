@@ -29,7 +29,11 @@ struct MapScreen: View {
             .safeAreaInset(edge: .top, spacing: 0) { topBar }
             .toolbar { toolbarContent }
             .task { await model.load() }
-            .onAppear { environment.location.start() }
+            .onAppear {
+                environment.location.start()
+                applyPendingCategory()
+            }
+            .onChange(of: environment.pendingMapCategory) { applyPendingCategory() }
             .onDisappear { environment.location.stop() }
             .onChange(of: environment.location.location) { _, newLocation in
                 centerOnUserIfNearby(newLocation)
@@ -41,6 +45,15 @@ struct MapScreen: View {
                     onRequestLogin: requestLogin
                 )
             }
+    }
+
+    /// Aplica o filtro pedido pelo Guia IA (`[MAP:categoria|…]`) e volta para o mapa; consome o pedido.
+    private func applyPendingCategory() {
+        guard let category = environment.pendingMapCategory else { return }
+        environment.pendingMapCategory = nil
+        model.searchText = ""
+        model.selectedCategory = category
+        model.mode = .map
     }
 
     // MARK: Conteúdo

@@ -37,6 +37,12 @@ struct DebugScreenHost: View {
             NavigationStack {
                 MapScreen(model: MapViewModel(repository: SampleMerchantRepository(), mode: .list))
             }
+        case .guideConsent:
+            NavigationStack { AIConsentView() }
+        case .guideChat:
+            NavigationStack { GuideView(model: GuideChatViewModel.sample()) }
+        case .guideChatLoading:
+            NavigationStack { GuideView(model: GuideChatViewModel.sample(loading: true)) }
         }
     }
 

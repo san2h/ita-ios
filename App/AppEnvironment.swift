@@ -12,7 +12,12 @@ final class AppEnvironment {
     let session: SessionStore
     let merchants: MerchantRepository
     let location: LocationService
+    let aiConsent: AIConsentStore
+    let guideChat: GuideChatViewModel
+    let guideSpeech: GuideSpeechOutput
     var selectedTab: AppTab
+    /// Categoria que o Guia IA pediu para o Mapa filtrar (`[MAP:categoria|…]`). O mapa consome e zera.
+    var pendingMapCategory: String?
     /// Folha de login aberta (disparada por telas que exigem conta).
     var isPresentingLogin = false
 
@@ -22,6 +27,9 @@ final class AppEnvironment {
         session: SessionStore,
         merchants: MerchantRepository,
         location: LocationService,
+        aiConsent: AIConsentStore = AIConsentStore(),
+        guideChat: GuideChatViewModel,
+        guideSpeech: GuideSpeechOutput = GuideSpeechOutput(),
         selectedTab: AppTab = .home
     ) {
         self.supabase = supabase
@@ -29,6 +37,9 @@ final class AppEnvironment {
         self.session = session
         self.merchants = merchants
         self.location = location
+        self.aiConsent = aiConsent
+        self.guideChat = guideChat
+        self.guideSpeech = guideSpeech
         self.selectedTab = selectedTab
     }
 
@@ -53,12 +64,18 @@ final class AppEnvironment {
         #else
         session = SessionStore(client: client)
         #endif
+        let weather = OpenMeteoWeatherService()
+        let guideChat = GuideChatViewModel(
+            llm: SupabaseGuideLLMService(),
+            context: GuideContextBuilder(client: client, weather: weather)
+        )
         return AppEnvironment(
             supabase: client,
             auth: SupabaseAuthService(client: client),
             session: session,
             merchants: SupabaseMerchantRepository(client: client),
             location: LocationService(),
+            guideChat: guideChat,
             selectedTab: DebugLaunch.initialTab ?? .home
         )
     }

@@ -20,6 +20,28 @@ struct ProfileView: View {
             }
         }
         .navigationTitle("Perfil")
+        .safeAreaInset(edge: .bottom) {
+            if session.state == .signedOut, environment.aiConsent.isGranted {
+                Button("Revogar consentimento do Guia IA") { environment.aiConsent.revoke() }
+                    .font(.play(.footnote))
+                    .padding(.vertical, 10)
+            }
+        }
+    }
+
+    /// Permite desfazer o consentimento de IA de terceiros dado no Guia IA (a aba volta a pedir o aceite).
+    @ViewBuilder
+    private var privacySection: some View {
+        if environment.aiConsent.isGranted {
+            Section {
+                Button("Revogar consentimento do Guia IA") { environment.aiConsent.revoke() }
+                    .font(.play(.body))
+            } header: {
+                Text("Privacidade")
+            } footer: {
+                Text("O Guia IA envia suas mensagens a provedores de IA de terceiros. Ao revogar, ele volta a pedir sua permissão antes de funcionar.")
+            }
+        }
     }
 
     private var signedOut: some View {
@@ -51,6 +73,8 @@ struct ProfileView: View {
                 }
                 .padding(.vertical, 4)
             }
+
+            privacySection
 
             Section {
                 Button(role: .destructive) {
