@@ -137,7 +137,14 @@ private final class MockProfileRepository: ProfileRepository, @unchecked Sendabl
     func save(userID: String, edits: ProfileEdits) async throws {}
     func uploadAvatar(userID: String, jpeg: Data) async throws -> String { "https://x/avatar.jpg" }
     func requestVerification(userID: String) async throws { verificationRequests += 1 }
-    func setInviteCode(userID: String, code: String) async throws { inviteCodes.append(code) }
+    func setInviteCode(userID: String, code: String) async throws {
+        inviteCodes.append(code)
+        // Como o banco: o código gravado volta nas próximas leituras do perfil.
+        if case var .success(stored?) = profileResult {
+            stored.inviteCode = code
+            profileResult = .success(stored)
+        }
+    }
     func respond(toRequest id: String, accept: Bool) async throws { responded.append((id, accept)) }
     func connect(scannerID: String, ownerID: String) async throws -> NetworkingResult {
         connected.append((scannerID, ownerID))
