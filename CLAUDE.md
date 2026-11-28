@@ -12,6 +12,8 @@ e continuam existindo em paralelo; este repo é só o iOS. Backend compartilhado
 - Telas isoladas (login, cadastro, onboarding, perfil, mapa…): launch argument `-screenshotScreen <nome>`
   (ver `DebugLaunch.Screen`); as de mapa usam `SampleMerchants` (dados fictícios, só DEBUG).
 - Telas do Guia IA nos prints: `guideConsent`, `guideChat`, `guideChatLoading` (conversa fictícia em `Core/Guide/SampleGuide.swift`, só DEBUG).
+- Telas da Home nos prints: `homeSample`, `homeSampleBottom` (rolada até o fim) e `homeEmpty` (dados fictícios em `Core/Home/SampleHome.swift`, só DEBUG).
+- Home: maré calculada localmente (`Core/Tides`; tábua estática só 25/07–21/08/2026, fora disso é estimativa harmônica — mostrar como estimativa). Atalhos só dos recursos nativos; pagamento em Itacoins NÃO portado (`PromoRedeeming` é só o gancho); contagem de cliques precisa de RPC no servidor (`PromoClickTracking`).
 - Prints por aba: o app aceita o launch argument `-screenshotTab <home|map|guide|premium|profile>` (só em DEBUG).
 
 ## Arquitetura
