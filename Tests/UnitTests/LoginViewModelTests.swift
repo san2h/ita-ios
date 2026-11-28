@@ -26,7 +26,8 @@ final class MockAuthService: AuthServicing {
     func signInWithGoogle() async throws { try record("google") }
     func completeOnboarding() async throws { try record("onboarding") }
     func signOut() async throws { try record("signOut") }
-    func deleteAccount() async throws { try record("deleteAccount") }
+    var usesAppleSignIn: Bool { false }
+    func deleteAccount(appleAuthorizationCode: String?) async throws { try record("deleteAccount") }
 }
 
 @MainActor

@@ -1,3 +1,4 @@
+import AuthenticationServices
 import SwiftUI
 
 /// "Conta e privacidade": usuários bloqueados, páginas legais, suporte e exclusão da conta (App Store 1.2, 5.1.1).
@@ -139,11 +140,26 @@ struct DeleteAccountSheet: View {
                     Section { Text(errorMessage).foregroundStyle(.red).font(.play(.footnote)) }
                 }
                 Section {
-                    Button(role: .destructive) { Task { await delete() } } label: {
-                        Group { if isDeleting { ProgressView() } else { Text("Excluir conta definitivamente") } }
-                            .frame(maxWidth: .infinity)
+                    if environment.auth.usesAppleSignIn {
+                        // A Apple pede uma nova confirmação para revogar o acesso do app à conta Apple.
+                        Text("Sua conta usa Entrar com Apple. Confirme com a Apple para concluir a exclusão.")
+                            .font(.play(.footnote)).foregroundStyle(.secondary)
+                        SignInWithAppleButton(.continue) { request in
+                            request.requestedScopes = []
+                        } onCompletion: { result in
+                            handleApple(result)
+                        }
+                        .signInWithAppleButtonStyle(.black)
+                        .frame(height: 48)
+                        .disabled(!canDelete)
+                        .opacity(canDelete ? 1 : 0.4)
+                    } else {
+                        Button(role: .destructive) { Task { await delete(appleCode: nil) } } label: {
+                            Group { if isDeleting { ProgressView() } else { Text("Excluir conta definitivamente") } }
+                                .frame(maxWidth: .infinity)
+                        }
+                        .disabled(!canDelete)
                     }
-                    .disabled(!canDelete)
                 }
             }
             .navigationTitle("Excluir conta")
@@ -153,11 +169,24 @@ struct DeleteAccountSheet: View {
         }
     }
 
-    private func delete() async {
+    private func handleApple(_ result: Result<ASAuthorization, Error>) {
+        switch result {
+        case .success(let authorization):
+            guard canDelete, let credential = authorization.credential as? ASAuthorizationAppleIDCredential else { return }
+            let code = credential.authorizationCode.flatMap { String(data: $0, encoding: .utf8) }
+            Task { await delete(appleCode: code) }
+        case .failure(let error):
+            if (error as? ASAuthorizationError)?.code != .canceled {
+                errorMessage = "Não foi possível confirmar com a Apple. Tente de novo."
+            }
+        }
+    }
+
+    private func delete(appleCode: String?) async {
         isDeleting = true
         defer { isDeleting = false }
         do {
-            try await environment.auth.deleteAccount()
+            try await environment.auth.deleteAccount(appleAuthorizationCode: appleCode)
             dismiss()
         } catch {
             errorMessage = "Não foi possível excluir agora. Tente de novo ou escreva para \(AppConfig.supportEmail)."

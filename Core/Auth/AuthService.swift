@@ -22,8 +22,11 @@ protocol AuthServicing: AnyObject {
     func signInWithGoogle() async throws
     func completeOnboarding() async throws
     func signOut() async throws
-    /// Exclui a conta e os dados (exigência da App Store 5.1.1(v)). Chama a RPC `delete_my_account` e encerra a sessão local.
-    func deleteAccount() async throws
+    /// A conta entrou com Apple: a exclusão precisa revogar o token da Apple (App Store 5.1.1(v)).
+    var usesAppleSignIn: Bool { get }
+    /// Exclui a conta e os dados (exigência da App Store 5.1.1(v)). Se vier o código de autorização da Apple, revoga o token
+    /// na Apple (função `apple-revoke`, melhor esforço) e depois chama a RPC `delete_my_account` e encerra a sessão local.
+    func deleteAccount(appleAuthorizationCode: String?) async throws
 }
 
 final class SupabaseAuthService: AuthServicing {
@@ -82,7 +85,18 @@ final class SupabaseAuthService: AuthServicing {
         _ = try await client.auth.update(user: UserAttributes(data: ["onboarded": .bool(true)]))
     }
 
-    func deleteAccount() async throws {
+    var usesAppleSignIn: Bool {
+        client.auth.currentUser?.identities?.contains { $0.provider == "apple" } ?? false
+    }
+
+    private struct RevokeBody: Encodable { let authorizationCode: String }
+
+    func deleteAccount(appleAuthorizationCode: String?) async throws {
+        if let code = appleAuthorizationCode, !code.isEmpty {
+            // Melhor esforço: se a função não estiver configurada, a conta ainda é apagada (e o usuário pode
+            // remover o app em Ajustes > Apple Account > Entrar com Apple).
+            try? await client.functions.invoke("apple-revoke", options: FunctionInvokeOptions(body: RevokeBody(authorizationCode: code)))
+        }
         try await client.rpc("delete_my_account").execute()
         // O usuário já não existe no servidor: só limpa a sessão do aparelho.
         try? await client.auth.signOut(scope: .local)
