@@ -1,0 +1,92 @@
+name: iOS CI
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-test-screenshots:
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Selecionar Xcode mais recente
+        run: |
+          XCODE=$(ls -d /Applications/Xcode_*.app | grep -v beta | sort -V | tail -1)
+          sudo xcode-select -s "$XCODE"
+          xcodebuild -version
+
+      - name: Gerar projeto (XcodeGen)
+        run: |
+          brew install xcodegen
+          xcodegen generate
+
+      - name: Escolher simulador
+        id: sim
+        run: |
+          UDID=$(xcrun simctl list devices available -j | python3 scripts/pick_simulator.py)
+          echo "udid=$UDID" >> "$GITHUB_OUTPUT"
+
+      - name: Compilar
+        id: build
+        run: |
+          set -o pipefail
+          xcodebuild build-for-testing \
+            -project Itacare.xcodeproj -scheme Itacare \
+            -destination "id=${{ steps.sim.outputs.udid }}" \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO 2>&1 | tee build.log
+
+      - name: Testes unitários
+        id: test
+        if: steps.build.outcome == 'success'
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          xcodebuild test-without-building \
+            -project Itacare.xcodeproj -scheme Itacare \
+            -destination "id=${{ steps.sim.outputs.udid }}" \
+            -derivedDataPath build 2>&1 | tee test.log
+
+      - name: Prints das telas
+        id: shots
+        if: steps.build.outcome == 'success'
+        continue-on-error: true
+        run: |
+          APP=$(find build/Build/Products -maxdepth 2 -path "*iphonesimulator*" -name "Itacare.app" | head -1)
+          bash scripts/screenshots.sh "${{ steps.sim.outputs.udid }}" "$APP" out/screenshots
+
+      # Publica resultado + erros + prints num branch órfão `ci-results`,
+      # para que o diagnóstico possa ser lido com um simples `git fetch`.
+      - name: Publicar resultados (branch ci-results)
+        if: always()
+        run: |
+          mkdir -p out
+          {
+            echo "commit: ${GITHUB_SHA}"
+            echo "run: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+            echo "build: ${{ steps.build.outcome }}"
+            echo "test: ${{ steps.test.outcome }}"
+            echo "screenshots: ${{ steps.shots.outcome }}"
+            xcodebuild -version | head -1
+          } > out/status.txt
+          [ -f build.log ] && { grep -E "error:|warning:|\*\* BUILD" build.log | sort -u | head -300 > out/build-issues.txt || true; tail -150 build.log > out/build-tail.txt; }
+          [ -f test.log ] && { grep -E "error:|failed|passed|Executed|\*\* TEST" test.log | head -300 > out/test-summary.txt || true; }
+          cd out
+          git init -q -b ci-results
+          git add -A
+          git -c user.name="ci" -c user.email="ci@users.noreply.github.com" commit -q -m "CI ${GITHUB_SHA::7}"
+          git push -q -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" ci-results
+
+      - name: Falhar se não compilou
+        if: steps.build.outcome != 'success'
+        run: exit 1

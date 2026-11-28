@@ -1,0 +1,38 @@
+# +iTACARÉ iOS — contexto para o agente
+
+App iOS nativo (SwiftUI, iOS 17+) do +iTACARÉ. Web/PWA e Android (Capacitor) vivem em `san2h/-iTACARE`
+e continuam existindo em paralelo; este repo é só o iOS. Backend compartilhado: Supabase `jjdrudvqkfqbvayhyfrh`.
+
+## Como compila
+- Não há Mac local. O `.xcodeproj` é gerado pelo **XcodeGen** a partir de `project.yml` (não commitar o .xcodeproj).
+- Todo push em `main` roda `.github/workflows/ios.yml` num runner macOS: build → testes → prints das telas.
+- O resultado vai para o branch órfão **`ci-results`** (`status.txt`, `build-issues.txt`, `test-summary.txt`, `screenshots/`).
+  Para diagnosticar: `git fetch origin ci-results && git show origin/ci-results:status.txt`.
+- Prints por aba: o app aceita o launch argument `-screenshotTab <home|map|guide|premium|profile>` (só em DEBUG).
+
+## Arquitetura
+- MVVM com `@Observable`. Serviços atrás de protocolos, injetados por `AppEnvironment` (`.environment()`).
+- Pastas: `App/` (entrada, abas, rotas), `Core/` (Supabase, localização, voz, áudio, push, compras),
+  `Models/`, `Features/<Tela>/`, `DesignSystem/`, `Resources/`, `Tests/`.
+- Único pacote externo: `supabase-swift`. Preferir APIs Apple (MapKit, Swift Charts, Speech, VisionKit, StoreKit 2).
+- Swift 5 language mode (evita fricção de concorrência estrita no ciclo via CI).
+
+## Regras herdadas do app web (NÃO QUEBRAR)
+1. **Parser de ações do Guia IA**: sanitizar `[\u200B-\u200D\uFEFF]` e usar exatamente o padrão
+   `\[(PREVIEW|NAV|MAP):([^|\]｜]+)[|｜]([^\]]+)\]` (aceita `|` e `｜`). Não simplificar.
+2. **Voz**: ao parar o reconhecimento, atualizar a UI e enviar a mensagem primeiro; encerrar
+   `AVAudioEngine`/`SFSpeechRecognitionTask` depois, sem bloquear o envio.
+3. **Tábua de marés**: dados do gráfico são opcionais enquanto carregam — sempre `if let`/`guard let`, nunca force-unwrap.
+4. **GPS**: fallback para `AppConfig.itacareCenter` (-14.2784, -38.9957).
+5. **Rotas sugeridas pelo LLM**: só as da whitelist em `AppRoute.llmAllowedPaths` (espelho de `ROTAS_PERMITIDAS`).
+6. **Pinos do mapa**: pino grande se `is_partner` ou categoria em praias/cultura/polícia/postos; senão ponto pequeno + nome.
+   Logo: `image_url ‖ logo_url ‖ logo ‖ avatar_url ‖ imagem`, prefixar o bucket público se não começar com `http`,
+   fallback para o emoji da categoria.
+
+## Escopo do MVP
+Login (e-mail/senha, SMS OTP, Google, Sign in with Apple), Início, Mapa, Guia IA, Surf, Check-in (QR real),
+Perfil/XP, Premium via StoreKit 2. Admin e painel do lojista ficam só na web.
+Push (notificações, chat, alertas, SOS): base no app desde já; backend (`device_tokens`, `push-send`) depois.
+
+## Fluxo de trabalho
+Explicar a lógica antes do código, passos pequenos, uma tela por vez, aguardar OK do usuário entre etapas grandes.

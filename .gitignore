@@ -1,0 +1,23 @@
+# Projeto gerado pelo XcodeGen a partir do project.yml
+*.xcodeproj/
+*.xcworkspace/
+Resources/Info.plist
+
+# Build
+build/
+DerivedData/
+out/
+*.ipa
+*.dSYM.zip
+
+# Xcode / macOS
+xcuserdata/
+.DS_Store
+.swiftpm/
+.build/
+
+# Segredos
+*.p8
+*.p12
+*.mobileprovision
+.env

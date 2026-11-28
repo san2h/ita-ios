@@ -1,0 +1,83 @@
+name: Itacare
+
+options:
+  bundleIdPrefix: com.itacare
+  deploymentTarget:
+    iOS: "17.0"
+  createIntermediateGroups: true
+  developmentLanguage: pt-BR
+
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    TARGETED_DEVICE_FAMILY: "1"          # só iPhone no MVP
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+
+packages:
+  Supabase:
+    url: https://github.com/supabase/supabase-swift
+    from: "2.5.1"
+
+targets:
+  Itacare:
+    type: application
+    platform: iOS
+    sources:
+      - App
+      - Core
+      - Models
+      - Features
+      - DesignSystem
+      - path: Resources
+        excludes:
+          - Info.plist
+    dependencies:
+      - package: Supabase
+        product: Supabase
+    info:
+      path: Resources/Info.plist
+      properties:
+        CFBundleDisplayName: "+iTACARÉ"
+        CFBundleDevelopmentRegion: pt-BR
+        UILaunchScreen:
+          UIColorName: LaunchBackground
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+        UIApplicationSupportsIndirectInputEvents: true
+        ITSAppUsesNonExemptEncryption: false
+        NSLocationWhenInUseUsageDescription: "Usamos sua localização para mostrar o que está perto de você em Itacaré e validar check-ins nos comércios."
+        NSMicrophoneUsageDescription: "O microfone é usado para você conversar por voz com o Guia IA."
+        NSSpeechRecognitionUsageDescription: "Transformamos sua fala em texto para enviar ao Guia IA."
+        NSCameraUsageDescription: "A câmera é usada para ler o QR Code de check-in e para enviar reportes do mar."
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.itacare.app
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+
+  ItacareTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - Tests/UnitTests
+    dependencies:
+      - target: Itacare
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+
+schemes:
+  Itacare:
+    build:
+      targets:
+        Itacare: all
+        ItacareTests: [test]
+    test:
+      targets:
+        - ItacareTests
+      gatherCoverageData: true
+    run:
+      config: Debug
+    archive:
+      config: Release
