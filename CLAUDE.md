@@ -22,6 +22,10 @@ e continuam existindo em paralelo; este repo é só o iOS. Backend compartilhado
 - Telas do +iTA nos prints: `premiumSurf`, `premiumSurfBottom`, `premiumSoon` (seção sem tela) e `premiumLocked` (conta gratuita). Dados fictícios em `Core/Surf/SampleSurf.swift` (25/07/2026, dia com tábua de maré).
 - +iTA (`Features/Premium`): `PremiumSection` (ids = abas do web = `premiumTab` dos atalhos). Só `isAvailable` (hoje Surf) tem tela; ao criar outra seção, marcar `isAvailable` e ligar no `switch` do `PremiumView.content`. Exige login + plano Premium; a assinatura (StoreKit 2) entra no lugar do aviso de `locked`.
 - Surf: previsão baixada uma vez por pico (Open-Meteo marine+forecast, fuso America/Bahia); dado ausente = "—", nunca valor inventado. Reportes com foto NÃO portados (no web são simulados) — card "Em breve".
+- Clubes (`Features/Clubs`, sub-aba do +iTA, `PremiumSection.clubs`): lista + detalhe (Info/Chat/Membros/Galeria; não-membro só vê Info). Dois tipos: aberto e pago. Pago fica BLOQUEADO ("chegam em breve") até existir pagamento real (`ClubPaying`; o web simulava). `member_limit` é aplicado no app. XP de entrar via RPC `award_xp("JOIN_CLUB")` (`XPAwarding`, nunca lança). Chat atualiza a cada 5 s com a aba aberta (sem Realtime).
+- Moderação (App Store 1.2): denunciar mensagem/foto/usuário e bloquear (`ModerationRepository`, tabelas `content_reports` e `user_blocks`). O SQL está em `Backend/clubs_moderation.sql` e PRECISA ser rodado no Supabase pelo dono. Conteúdo de bloqueados é filtrado no `ClubDetailViewModel`. Falta tela para desbloquear. Corrida (GPS/histórico/ranking) adiada.
+- Prints dos Clubes: `premiumClubs`, `clubInfoPaid`, `clubChat` (dados em `Core/Clubs/SampleClubs.swift`, só DEBUG). Arquivos saem como `screenshots/screen-<nome>.png`.
+- Cuidado: não usar `unowned` entre view models (o pai pode ser liberado nos testes); referência forte quando não há ciclo.
 - Prints por aba: o app aceita o launch argument `-screenshotTab <home|map|guide|premium|profile>` (só em DEBUG).
 
 ## Arquitetura
