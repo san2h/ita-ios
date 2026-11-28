@@ -26,6 +26,17 @@ struct DebugScreenHost: View {
             OnboardingView()
         case .profileSignedOut, .profileSignedIn:
             NavigationStack { ProfileView() }
+        case .mapPins:
+            NavigationStack { MapScreen(model: MapViewModel(repository: SampleMerchantRepository())) }
+        case .mapDetail:
+            NavigationStack {
+                MapScreen(model: MapViewModel(repository: SampleMerchantRepository(),
+                                              preselectID: SampleMerchants.preselectID))
+            }
+        case .mapList:
+            NavigationStack {
+                MapScreen(model: MapViewModel(repository: SampleMerchantRepository(), mode: .list))
+            }
         }
     }
 

@@ -23,8 +23,7 @@ struct RootTabView: View {
         case .home:
             HomePlaceholderView()
         case .map:
-            FeaturePlaceholderView(title: "Mapa", systemImage: "map",
-                                   message: "Comércios, praias e pontos de Itacaré no MapKit.")
+            MapScreen(model: MapViewModel(repository: environment.merchants))
         case .guide:
             FeaturePlaceholderView(title: "Guia IA", systemImage: "sparkles",
                                    message: "Converse por texto ou voz com o guia da cidade.")

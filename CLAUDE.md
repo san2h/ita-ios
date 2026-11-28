@@ -9,6 +9,8 @@ e continuam existindo em paralelo; este repo é só o iOS. Backend compartilhado
 - O resultado vai para o branch órfão **`ci-results`** (`status.txt`, `build-issues.txt`, `test-summary.txt`, `screenshots/`).
   Para diagnosticar: `git fetch origin +ci-results:refs/remotes/origin/ci-results && git show origin/ci-results:status.txt`
   (o `+` é obrigatório: o branch é reescrito a cada run). Confira se o `commit:` bate com o seu push.
+- Telas isoladas (login, cadastro, onboarding, perfil, mapa…): launch argument `-screenshotScreen <nome>`
+  (ver `DebugLaunch.Screen`); as de mapa usam `SampleMerchants` (dados fictícios, só DEBUG).
 - Prints por aba: o app aceita o launch argument `-screenshotTab <home|map|guide|premium|profile>` (só em DEBUG).
 
 ## Arquitetura

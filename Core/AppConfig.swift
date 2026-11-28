@@ -18,6 +18,9 @@ enum AppConfig {
     /// Página web onde o usuário redefine a senha (mesmo fluxo do app web).
     static let passwordResetURL = URL(string: "https://itacare.app/reset-password")!
 
+    /// Site do +iTACARÉ (páginas completas de comércios e locais).
+    static let webBaseURL = URL(string: "https://itacare.app")!
+
     /// Fallback de GPS (mesmo valor de ITACARE_CENTRO no app web).
     static let itacareCenter = CLLocationCoordinate2D(latitude: -14.2784, longitude: -38.9957)
 }

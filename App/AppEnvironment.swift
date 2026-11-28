@@ -10,14 +10,25 @@ final class AppEnvironment {
     let supabase: SupabaseClient
     let auth: AuthServicing
     let session: SessionStore
+    let merchants: MerchantRepository
+    let location: LocationService
     var selectedTab: AppTab
     /// Folha de login aberta (disparada por telas que exigem conta).
     var isPresentingLogin = false
 
-    init(supabase: SupabaseClient, auth: AuthServicing, session: SessionStore, selectedTab: AppTab = .home) {
+    init(
+        supabase: SupabaseClient,
+        auth: AuthServicing,
+        session: SessionStore,
+        merchants: MerchantRepository,
+        location: LocationService,
+        selectedTab: AppTab = .home
+    ) {
         self.supabase = supabase
         self.auth = auth
         self.session = session
+        self.merchants = merchants
+        self.location = location
         self.selectedTab = selectedTab
     }
 
@@ -46,6 +57,8 @@ final class AppEnvironment {
             supabase: client,
             auth: SupabaseAuthService(client: client),
             session: session,
+            merchants: SupabaseMerchantRepository(client: client),
+            location: LocationService(),
             selectedTab: DebugLaunch.initialTab ?? .home
         )
     }

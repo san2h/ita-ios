@@ -8,12 +8,15 @@ APP="$2"
 OUT="$3"
 BUNDLE_ID="com.itacare.app"
 TABS=(home map guide premium profile)
-SCREENS=(login loginPhone loginCode register registerCode forgotPassword onboardingPremium onboardingFree profileSignedOut profileSignedIn)
+SCREENS=(login loginPhone loginCode register registerCode forgotPassword onboardingPremium onboardingFree profileSignedOut profileSignedIn mapPins mapDetail mapList)
 
 mkdir -p "$OUT"
 xcrun simctl boot "$UDID" 2>/dev/null || true
 xcrun simctl bootstatus "$UDID" -b
 xcrun simctl install "$UDID" "$APP"
+# Localização simulada em Itacaré, já autorizada (evita o alerta de permissão no print).
+xcrun simctl privacy "$UDID" grant location "$BUNDLE_ID" || true
+xcrun simctl location "$UDID" set -14.2790,-38.9960 || true
 xcrun simctl status_bar "$UDID" override --time "9:41" --batteryState charged --batteryLevel 100 \
   --cellularMode active --cellularBars 4 --wifiBars 3 || true
 
@@ -22,7 +25,7 @@ for mode in light dark; do
   for tab in "${TABS[@]}"; do
     xcrun simctl terminate "$UDID" "$BUNDLE_ID" 2>/dev/null || true
     xcrun simctl launch "$UDID" "$BUNDLE_ID" -screenshotTab "$tab" >/dev/null
-    sleep 4
+    if [ "$tab" = "map" ]; then sleep 9; else sleep 4; fi
     xcrun simctl io "$UDID" screenshot --type=png "$OUT/${tab}-${mode}.png"
     echo "📸 ${tab}-${mode}.png"
   done
@@ -33,7 +36,7 @@ xcrun simctl ui "$UDID" appearance light
 for screen in "${SCREENS[@]}"; do
   xcrun simctl terminate "$UDID" "$BUNDLE_ID" 2>/dev/null || true
   xcrun simctl launch "$UDID" "$BUNDLE_ID" -screenshotScreen "$screen" >/dev/null
-  sleep 4
+  case "$screen" in map*) sleep 8 ;; *) sleep 4 ;; esac
   xcrun simctl io "$UDID" screenshot --type=png "$OUT/screen-${screen}.png"
   echo "📸 screen-${screen}.png"
 done

@@ -17,6 +17,9 @@ enum DebugLaunch {
         case onboardingFree
         case profileSignedOut
         case profileSignedIn
+        case mapPins
+        case mapDetail
+        case mapList
     }
 
     static var initialTab: AppTab? {
