@@ -102,12 +102,13 @@ final class SessionStore {
 
     #if DEBUG
     /// Estado fixo para prints e previews.
-    static func preview(signedIn: Bool, userType: String? = "free", needsOnboarding: Bool = false) -> SessionStore {
+    static func preview(signedIn: Bool, userType: String? = "free", needsOnboarding: Bool = false, userID: UUID? = nil) -> SessionStore {
         let store = SessionStore(client: nil)
         store.state = signedIn ? .signedIn : .signedOut
         store.email = signedIn ? "visitante@itacare.app" : nil
         store.userType = signedIn ? userType : nil
         store.needsOnboarding = needsOnboarding
+        store.userID = signedIn ? userID : nil
         return store
     }
     #endif

@@ -19,6 +19,7 @@ final class AppEnvironment {
     let profile: ProfileViewModel
     let surf: SurfViewModel
     let clubs: ClubsViewModel
+    let community: CommunityHub
     let promoClicks: PromoClickTracking
     let promoRedeemer: PromoRedeeming
     var selectedTab: AppTab
@@ -42,6 +43,7 @@ final class AppEnvironment {
         profile: ProfileViewModel,
         surf: SurfViewModel,
         clubs: ClubsViewModel,
+        community: CommunityHub,
         promoClicks: PromoClickTracking = NoopPromoClickTracker(),
         promoRedeemer: PromoRedeeming = UnavailablePromoRedeemer(),
         selectedTab: AppTab = .home
@@ -58,6 +60,7 @@ final class AppEnvironment {
         self.profile = profile
         self.surf = surf
         self.clubs = clubs
+        self.community = community
         self.promoClicks = promoClicks
         self.promoRedeemer = promoRedeemer
         self.selectedTab = selectedTab
@@ -104,6 +107,7 @@ final class AppEnvironment {
             clubs: ClubsViewModel(repository: SupabaseClubRepository(client: client),
                                   moderation: SupabaseModerationRepository(client: client),
                                   xp: SupabaseXPService(client: client)),
+            community: CommunityHub.live(client: client),
             selectedTab: DebugLaunch.initialTab ?? .home
         )
     }

@@ -12,7 +12,7 @@ create table if not exists public.user_blocks (
 create table if not exists public.content_reports (
   id uuid primary key default gen_random_uuid(),
   reporter_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
-  content_type text not null check (content_type in ('club_message', 'club_photo', 'user')),
+  content_type text not null,
   content_id text not null,
   reported_user_id uuid not null references auth.users(id) on delete cascade,
   club_id text,
@@ -20,6 +20,14 @@ create table if not exists public.content_reports (
   status text not null default 'open' check (status in ('open', 'reviewed', 'dismissed')),
   created_at timestamptz not null default now()
 );
+
+-- Tipos aceitos (Clubes + Serviços, Caronas, Mercado e BnB). Recriada a cada execução para aceitar tipos novos.
+alter table public.content_reports drop constraint if exists content_reports_content_type_check;
+alter table public.content_reports add constraint content_reports_content_type_check check (content_type in (
+  'club_message', 'club_photo', 'user',
+  'service', 'ride', 'product', 'rental', 'alert',
+  'service_message', 'ride_message', 'product_message', 'rental_message'
+));
 
 create index if not exists content_reports_status_idx on public.content_reports (status, created_at desc);
 

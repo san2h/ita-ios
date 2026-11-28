@@ -146,12 +146,21 @@ enum ReportTarget: Equatable {
     case clubMessage(id: String, authorID: String, clubID: String)
     case clubPhoto(id: String, authorID: String, clubID: String)
     case user(id: String)
+    /// Anúncio de Serviços, Caronas, Mercado ou BnB.
+    case listing(ListingKind, id: String, ownerID: String)
+    /// Mensagem de chat de um anúncio.
+    case threadMessage(ListingKind, id: String, authorID: String)
+    /// Alerta da Central de Ajuda (Salve!).
+    case alert(id: String, ownerID: String)
 
     var type: String {
         switch self {
         case .clubMessage: "club_message"
         case .clubPhoto: "club_photo"
         case .user: "user"
+        case let .listing(kind, _, _): kind.rawValue
+        case let .threadMessage(kind, _, _): "\(kind.rawValue)_message"
+        case .alert: "alert"
         }
     }
 
@@ -159,6 +168,8 @@ enum ReportTarget: Equatable {
         switch self {
         case let .clubMessage(id, _, _), let .clubPhoto(id, _, _): id
         case let .user(id): id
+        case let .listing(_, id, _), let .threadMessage(_, id, _): id
+        case let .alert(id, _): id
         }
     }
 
@@ -166,15 +177,44 @@ enum ReportTarget: Equatable {
         switch self {
         case let .clubMessage(_, author, _), let .clubPhoto(_, author, _): author
         case let .user(id): id
+        case let .listing(_, _, owner): owner
+        case let .threadMessage(_, _, author): author
+        case let .alert(_, owner): owner
         }
     }
 
     var clubID: String? {
         switch self {
         case let .clubMessage(_, _, club), let .clubPhoto(_, _, club): club
-        case .user: nil
+        case .user, .listing, .threadMessage, .alert: nil
         }
     }
+}
+
+/// Tipos de anúncio com chat próprio (cada um tem sua tabela de mensagens).
+enum ListingKind: String, CaseIterable {
+    case service, ride, product, rental
+
+    var messagesTable: String {
+        switch self {
+        case .service: "service_messages"
+        case .ride: "rides_messages"
+        case .product: "marketplace_messages"
+        case .rental: "rental_messages"
+        }
+    }
+
+    var threadColumn: String {
+        switch self {
+        case .service: "provider_id"
+        case .ride: "ride_id"
+        case .product: "product_id"
+        case .rental: "rental_id"
+        }
+    }
+
+    /// Só `service_messages` tem a coluna `image_url`.
+    var supportsImages: Bool { self == .service }
 }
 
 enum ReportReason: String, CaseIterable, Identifiable {

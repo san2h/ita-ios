@@ -33,7 +33,7 @@ enum PremiumSection: String, CaseIterable, Identifiable {
     }
 
     /// Seções com tela nativa. As demais mostram "Em breve" (as telas entram uma a uma).
-    var isAvailable: Bool { self == .surf || self == .clubs }
+    var isAvailable: Bool { self != .delivery }
 }
 
 /// Aba +iTA: exige login e plano Premium; troca de sub-aba por chips e recebe o atalho vindo da Home.
@@ -44,13 +44,15 @@ struct PremiumView: View {
     /// Injetáveis para os prints do CI.
     var injectedSurf: SurfViewModel?
     var injectedClubs: ClubsViewModel?
+    var injectedCommunity: CommunityHub?
     var surfStartsAtBottom = false
 
     init(initial: PremiumSection = .surf, injectedSurf: SurfViewModel? = nil, injectedClubs: ClubsViewModel? = nil,
-         surfStartsAtBottom: Bool = false) {
+         injectedCommunity: CommunityHub? = nil, surfStartsAtBottom: Bool = false) {
         _selected = State(initialValue: initial)
         self.injectedSurf = injectedSurf
         self.injectedClubs = injectedClubs
+        self.injectedCommunity = injectedCommunity
         self.surfStartsAtBottom = surfStartsAtBottom
     }
 
@@ -89,6 +91,16 @@ struct PremiumView: View {
                 SurfView(model: injectedSurf ?? environment.surf, startsAtBottom: surfStartsAtBottom)
             case .clubs:
                 ClubsView(model: injectedClubs ?? environment.clubs)
+            case .services:
+                ServicesView(model: (injectedCommunity ?? environment.community).services)
+            case .rides:
+                RidesView(model: (injectedCommunity ?? environment.community).rides)
+            case .marketplace:
+                MarketView(model: (injectedCommunity ?? environment.community).market)
+            case .rentals:
+                RentalsView(model: (injectedCommunity ?? environment.community).rentals)
+            case .salve:
+                SalveView(model: (injectedCommunity ?? environment.community).salve)
             default:
                 FeatureSoonView(section: selected)
             }

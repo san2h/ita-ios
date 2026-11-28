@@ -65,6 +65,21 @@ struct DebugScreenHost: View {
             NavigationStack { DebugClubDetail(clubID: "c2", tab: .info) }
         case .clubChat:
             NavigationStack { DebugClubDetail(clubID: "c1", tab: .chat) }
+        case .premiumServices:
+            NavigationStack { PremiumView(initial: .services, injectedCommunity: CommunityHub.sample()) }
+        case .premiumRides:
+            NavigationStack { PremiumView(initial: .rides, injectedCommunity: CommunityHub.sample()) }
+        case .premiumMarket:
+            NavigationStack { PremiumView(initial: .marketplace, injectedCommunity: CommunityHub.sample()) }
+        case .premiumRentals:
+            NavigationStack { PremiumView(initial: .rentals, injectedCommunity: CommunityHub.sample()) }
+        case .premiumSalve:
+            NavigationStack { PremiumView(initial: .salve, injectedCommunity: CommunityHub.sample()) }
+        case .threadChat:
+            NavigationStack {
+                ThreadChatView(model: CommunityHub.sample().chat(
+                    for: ChatRoute(kind: .service, threadID: "s1", ownerID: "u2", title: "Aulas de surf com Beto"), userID: SampleClubRepository.me))
+            }
         case .homeEmpty:
             NavigationStack { HomeView(model: sampleHome(empty: true)) }
         }

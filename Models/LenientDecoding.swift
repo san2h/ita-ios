@@ -18,6 +18,18 @@ extension KeyedDecodingContainer {
         return nil
     }
 
+    func lenientDouble(_ key: Key) -> Double? {
+        if let number = (try? decodeIfPresent(Double.self, forKey: key)) ?? nil { return number }
+        if let text = (try? decodeIfPresent(String.self, forKey: key)) ?? nil { return Double(text.replacingOccurrences(of: ",", with: ".")) }
+        return nil
+    }
+
+    /// Lista de textos (coluna `text[]` ou `jsonb`); ausente ou inválido vira lista vazia.
+    func lenientStrings(_ key: Key) -> [String] {
+        if let list = (try? decodeIfPresent([String].self, forKey: key)) ?? nil { return list }
+        return []
+    }
+
     func lenientBool(_ key: Key) -> Bool? {
         if let flag = (try? decodeIfPresent(Bool.self, forKey: key)) ?? nil { return flag }
         if let text = (try? decodeIfPresent(String.self, forKey: key)) ?? nil { return text == "true" }
