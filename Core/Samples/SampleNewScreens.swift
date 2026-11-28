@@ -93,6 +93,28 @@ enum SampleNewScreens {
         func addPollOption(pollID: String, text: String) async throws {}
     }
 
+    struct AdminContentRepo: AdminContentRepository {
+        func places() async throws -> [AdminPlace] {
+            [AdminPlace(id: "m1", name: "Restaurante Mar Aberto", category: "restaurantes", isPartner: true),
+             AdminPlace(id: "m2", name: "Praia da Tiririca", category: "praias"),
+             AdminPlace(id: "m3", name: "Pousada Tororomba", category: "hospedagem")]
+        }
+        func savePlace(_ draft: PlaceDraft, editingID: String?) async throws {}
+        func claims() async throws -> [AdminClaim] {
+            [AdminClaim(id: "c1", notes: "Sou o dono, tenho CNPJ.", createdAt: now.addingTimeInterval(-7200), merchantName: "Restaurante Mar Aberto", category: "restaurantes"),
+             AdminClaim(id: "c2", merchantName: "Pousada Tororomba", category: "hospedagem")]
+        }
+        func decideClaim(id: String, approve: Bool) async throws {}
+        func promotions() async throws -> [AdminPromotion] { [AdminPromotion(id: "p1", title: "Happy hour 2x1", status: "active", clicks: 37)] }
+        func updatePromotion(_ promotion: AdminPromotion) async throws {}
+        func deletePromotion(id: String) async throws {}
+        func clubs() async throws -> [Club] { [Club(id: "k1", name: "Surf Itacaré", category: "Esporte")] }
+        func saveClub(_ draft: ClubDraft, editingID: String?) async throws {}
+        func deleteClub(id: String) async throws {}
+    }
+
+    static var adminContentModel: AdminContentViewModel { AdminContentViewModel(repository: AdminContentRepo()) }
+
     static var adminModel: AdminViewModel { AdminViewModel(repository: AdminRepo()) }
 }
 #endif

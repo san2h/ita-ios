@@ -96,7 +96,11 @@ struct DebugScreenHost: View {
         case .atitudeLeague:
             NavigationStack { AtitudeDetailView(model: SampleNewScreens.leagueDetailModel) }
         case .adminSample:
-            AdminView(model: SampleNewScreens.adminModel, events: SampleNewScreens.eventsModel, atitude: SampleNewScreens.atitudeModel)
+            AdminView(model: SampleNewScreens.adminModel, events: SampleNewScreens.eventsModel, atitude: SampleNewScreens.atitudeModel, content: SampleNewScreens.adminContentModel)
+        case .adminPlaces:
+            NavigationStack { AdminPlacesView(model: SampleNewScreens.adminContentModel) }
+        case .adminClaims:
+            NavigationStack { AdminClaimsView(model: SampleNewScreens.adminContentModel) }
         case .friendWeb:
             FriendWebView(model: FriendWebViewModel.sample(), meName: "Você", meAvatar: nil, meXP: 420)
         case .checkInSuccess:

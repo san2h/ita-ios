@@ -6,9 +6,10 @@ struct AdminView: View {
     @State private var model: AdminViewModel
     let events: EventsViewModel
     let atitude: AtitudeViewModel
+    let content: AdminContentViewModel
 
-    init(model: AdminViewModel, events: EventsViewModel, atitude: AtitudeViewModel) {
-        _model = State(initialValue: model); self.events = events; self.atitude = atitude
+    init(model: AdminViewModel, events: EventsViewModel, atitude: AtitudeViewModel, content: AdminContentViewModel) {
+        _model = State(initialValue: model); self.events = events; self.atitude = atitude; self.content = content
     }
 
     var body: some View {
@@ -28,9 +29,13 @@ struct AdminView: View {
                     }
                     NavigationLink { AdminEventsView(model: model, events: events) } label: { Label("Eventos", systemImage: "calendar.badge.plus") }
                     NavigationLink { AdminAtitudeView(model: model, atitude: atitude) } label: { Label("Atitude Positiva", systemImage: "peacesign") }
+                    NavigationLink { AdminPlacesView(model: content) } label: { Label("Locais e QR de check-in", systemImage: "storefront.fill") }
+                    NavigationLink { AdminClaimsView(model: content) } label: { Label("Reivindicações", systemImage: "checkmark.seal.fill") }
+                    NavigationLink { AdminPromotionsView(model: content) } label: { Label("Promoções", systemImage: "tag.fill") }
+                    NavigationLink { AdminClubsView(model: content) } label: { Label("Clubes", systemImage: "person.3.fill") }
                 }
                 Section {
-                    Text("Pagamentos, finanças, locais e promoções continuam no painel web.").font(.play(.footnote)).foregroundStyle(.secondary)
+                    Text("Pagamentos, finanças e fidelidade continuam no painel web.").font(.play(.footnote)).foregroundStyle(.secondary)
                 }
             }
             .navigationTitle("Painel admin")
@@ -181,6 +186,9 @@ struct EventFormSheet: View {
                     Toggle("Entrada gratuita", isOn: $draft.isFree)
                     if !draft.isFree { TextField("Valor (R$)", text: $draft.priceText).keyboardType(.decimalPad) }
                     Stepper("XP da presença: \(draft.rewardXP)", value: $draft.rewardXP, in: 0...1000, step: 10)
+                }
+                if let event {
+                    Section("QR de presença") { AdminQRCard(title: event.title, payload: AdminQR.eventURL(eventID: event.id)) }
                 }
             }
             .navigationTitle(event == nil ? "Novo evento" : "Editar evento")
