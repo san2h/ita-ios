@@ -43,7 +43,7 @@ final class ActionParserTests: XCTestCase {
     func testPatternsAreExactlyTheWebOnes() {
         // Regra intocável do CLAUDE.md: qualquer mudança aqui quebra o contrato com o app web.
         XCTAssertEqual(ActionParser.tagPattern, #"\[(PREVIEW|NAV|MAP):([^|\]｜]+)[|｜]([^\]]+)\]"#)
-        XCTAssertEqual(ActionParser.invisibleCharactersPattern, #"[​-‍﻿]"#)
+        XCTAssertEqual(ActionParser.invisibleCharactersPattern, #"[\u200B-\u200D\uFEFF]"#)
     }
 }
 
