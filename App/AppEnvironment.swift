@@ -27,9 +27,9 @@ final class AppEnvironment {
         session: SessionStore,
         merchants: MerchantRepository,
         location: LocationService,
-        aiConsent: AIConsentStore = AIConsentStore(),
+        aiConsent: AIConsentStore? = nil,
         guideChat: GuideChatViewModel,
-        guideSpeech: GuideSpeechOutput = GuideSpeechOutput(),
+        guideSpeech: GuideSpeechOutput? = nil,
         selectedTab: AppTab = .home
     ) {
         self.supabase = supabase
@@ -37,9 +37,9 @@ final class AppEnvironment {
         self.session = session
         self.merchants = merchants
         self.location = location
-        self.aiConsent = aiConsent
+        self.aiConsent = aiConsent ?? AIConsentStore()
         self.guideChat = guideChat
-        self.guideSpeech = guideSpeech
+        self.guideSpeech = guideSpeech ?? GuideSpeechOutput()
         self.selectedTab = selectedTab
     }
 
