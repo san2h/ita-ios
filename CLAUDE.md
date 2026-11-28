@@ -11,6 +11,7 @@ e continuam existindo em paralelo; este repo é só o iOS. Backend compartilhado
   (o `+` é obrigatório: o branch é reescrito a cada run). Confira se o `commit:` bate com o seu push.
 - Telas isoladas (login, cadastro, onboarding, perfil, mapa…): launch argument `-screenshotScreen <nome>`
   (ver `DebugLaunch.Screen`); as de mapa usam `SampleMerchants` (dados fictícios, só DEBUG).
+- Telas do Guia IA nos prints: `guideConsent`, `guideChat`, `guideChatLoading` (conversa fictícia em `Core/Guide/SampleGuide.swift`, só DEBUG).
 - Prints por aba: o app aceita o launch argument `-screenshotTab <home|map|guide|premium|profile>` (só em DEBUG).
 
 ## Arquitetura
@@ -31,6 +32,15 @@ e continuam existindo em paralelo; este repo é só o iOS. Backend compartilhado
 6. **Pinos do mapa**: pino grande se `is_partner` ou categoria em praias/cultura/polícia/postos; senão ponto pequeno + nome.
    Logo: `image_url ‖ logo_url ‖ logo ‖ avatar_url ‖ imagem`, prefixar o bucket público se não começar com `http`,
    fallback para o emoji da categoria.
+
+## Guia IA (como funciona no iOS)
+- Fluxo: `GuideChatViewModel` → `AgentRouter` (regex local; sem JEV, que exige chave de API) → `GuideContextBuilder`
+  (Supabase + Open-Meteo) → Edge Function `llm-chat` (servidor escolhe Gemini→Groq→NVIDIA) → `ActionParser`.
+- Prompt em `GuideSystemPrompt` (cópia do `guiaIAConfig.js` do web; ASCII puro). Se mudar no web, atualizar aqui.
+- TTS: `gemini-tts` (voz Kore). Entrada de voz: `SFSpeechRecognizer` pt-BR, silêncio de 2 s, `onEnd` antes de parar o hardware.
+- Consentimento de IA de terceiros (App Review 5.1.2(i)): `AIConsentStore`; a aba só abre o chat após o aceite.
+  Se mudar o que é enviado ou para quem, subir `AIConsentStore.currentVersion` e revisar `AIConsentView`.
+- Cuidado ao escrever literais com `\u200B…`: usar texto escapado, nunca os caracteres invisíveis reais.
 
 ## Escopo do MVP
 Login (e-mail/senha, SMS OTP, Google, Sign in with Apple), Início, Mapa, Guia IA, Surf, Check-in (QR real),
