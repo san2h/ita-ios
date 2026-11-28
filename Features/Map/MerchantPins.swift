@@ -31,12 +31,14 @@ struct MerchantLogo: View {
 /// postos) ganha o pino grande; os demais viram um ponto pequeno com o nome embaixo.
 struct MerchantPin: View {
     let merchant: Merchant
+    /// Nome dos pontos pequenos: escondido quando o mapa está afastado (em áreas densas vira um borrão).
+    var showsName = true
 
     var body: some View {
         if merchant.usesLargePin {
             LargePin(merchant: merchant)
         } else {
-            SmallDot(merchant: merchant)
+            SmallDot(merchant: merchant, showsName: showsName)
         }
     }
 }
@@ -70,6 +72,7 @@ private struct LargePin: View {
 /// Ponto de 14 pt na cor da categoria, com o nome logo abaixo.
 private struct SmallDot: View {
     let merchant: Merchant
+    let showsName: Bool
 
     var body: some View {
         VStack(spacing: 2) {
@@ -78,13 +81,15 @@ private struct SmallDot: View {
                 .frame(width: 14, height: 14)
                 .overlay(Circle().strokeBorder(.white, lineWidth: 2))
                 .shadow(color: .black.opacity(0.3), radius: 2, y: 1)
-            Text(merchant.name)
-                .font(.custom(PlayFont.bold, size: 9, relativeTo: .caption2))
-                .foregroundStyle(Color(.label))
-                .shadow(color: Color(.systemBackground), radius: 2)
-                .shadow(color: Color(.systemBackground), radius: 2)
-                .lineLimit(1)
-                .frame(maxWidth: 84)
+            if showsName {
+                Text(merchant.name)
+                    .font(.custom(PlayFont.bold, size: 9, relativeTo: .caption2))
+                    .foregroundStyle(Color(.label))
+                    .shadow(color: Color(.systemBackground), radius: 2)
+                    .shadow(color: Color(.systemBackground), radius: 2)
+                    .lineLimit(1)
+                    .frame(maxWidth: 84)
+            }
         }
         .padding(8) // área de toque maior que o ponto
         .accessibilityElement(children: .ignore)

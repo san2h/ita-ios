@@ -78,11 +78,8 @@ struct MerchantDetailSheet: View {
                 openDirections()
             } label: {
                 Label("Rota", systemImage: "location.north.line.fill")
-                    .font(.play(.headline))
-                    .frame(maxWidth: .infinity, minHeight: 50)
             }
-            .buttonStyle(.bordered)
-            .controlSize(.large)
+            .buttonStyle(.brandTinted)
             .disabled(merchant.coordinate == nil)
 
             Button {

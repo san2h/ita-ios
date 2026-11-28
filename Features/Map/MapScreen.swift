@@ -8,6 +8,11 @@ struct MapScreen: View {
     @State private var model: MapViewModel
     @State private var position: MapCameraPosition = .region(Self.region(around: AppConfig.itacareCenter, span: 0.06))
     @State private var didCenterOnUser = false
+    /// Extensão vertical visível do mapa (graus). Define se os nomes dos pontos pequenos aparecem.
+    @State private var visibleSpan = 0.06
+
+    /// Abaixo disso (≈ 2,7 km de altura de tela) os nomes aparecem; acima, só os pontos.
+    private static let nameSpanThreshold = 0.025
 
     init(model: MapViewModel) {
         _model = State(initialValue: model)
@@ -56,12 +61,15 @@ struct MapScreen: View {
                     Button {
                         select(pin)
                     } label: {
-                        MerchantPin(merchant: pin.merchant)
+                        MerchantPin(merchant: pin.merchant, showsName: visibleSpan < Self.nameSpanThreshold)
                     }
                     .buttonStyle(.plain)
                 }
                 .annotationTitles(.hidden)
             }
+        }
+        .onMapCameraChange(frequency: .onEnd) { context in
+            visibleSpan = context.region.span.latitudeDelta
         }
         .mapStyle(model.layer == .standard
                   ? .standard(pointsOfInterest: .excludingAll)

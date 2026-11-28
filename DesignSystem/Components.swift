@@ -17,6 +17,21 @@ struct PrimaryButtonStyle: ButtonStyle {
     }
 }
 
+/// Botão secundário: mesma forma do principal, com fundo verde translúcido (ex.: "Rota").
+struct TintedButtonStyle: ButtonStyle {
+    @Environment(\.isEnabled) private var isEnabled
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(.play(.headline))
+            .padding(.horizontal, 20)
+            .frame(maxWidth: .infinity, minHeight: 50)
+            .foregroundStyle(Color.brand)
+            .background(Color.brand.opacity(0.14), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .opacity(isEnabled ? (configuration.isPressed ? 0.7 : 1) : 0.45)
+    }
+}
+
 /// Botão secundário claro (ex.: "Continuar com o Google").
 struct LightButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
@@ -31,6 +46,10 @@ struct LightButtonStyle: ButtonStyle {
 
 extension ButtonStyle where Self == PrimaryButtonStyle {
     static var brandPrimary: PrimaryButtonStyle { PrimaryButtonStyle() }
+}
+
+extension ButtonStyle where Self == TintedButtonStyle {
+    static var brandTinted: TintedButtonStyle { TintedButtonStyle() }
 }
 
 extension ButtonStyle where Self == LightButtonStyle {
