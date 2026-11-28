@@ -20,7 +20,7 @@ struct LiveRidesView: View {
             ZStack(alignment: .bottom) {
                 map
                 VStack(spacing: 10) {
-                    if let banner = model.banner { bannerView(banner) }
+                    if let banner = model.banner { bannerView(banner).padding(.top, 44) }
                     Spacer()
                     if let xp = model.xpEarned { xpView(xp) }
                     controls
@@ -38,7 +38,7 @@ struct LiveRidesView: View {
         .onChange(of: location.location) { _, new in
             guard let new else { return }
             let coordinate = new.coordinate
-            if model.isActive { camera = .region(MKCoordinateRegion(center: coordinate, span: MKCoordinateSpan(latitudeDelta: 0.01, longitudeDelta: 0.01))) }
+            if model.isActive { camera = .region(MKCoordinateRegion(center: coordinate, span: MKCoordinateSpan(latitudeDelta: 0.004, longitudeDelta: 0.004))) }
             Task { await model.locationUpdated(coordinate) }
         }
         .onDisappear {
