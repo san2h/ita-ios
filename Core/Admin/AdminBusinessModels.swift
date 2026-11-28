@@ -94,9 +94,18 @@ enum ReceiptParser {
     }
 
     static func total(in text: String) -> String? {
-        // Nível 1: "TOTAL R$ 12,50" na mesma linha.
-        let inline = #"(?:VALOR TOTAL|TOTAL R\$|TOTAL|A PAGAR|TOTAL PAGAR|SUBTOTAL|VALOR PAGO)\s*[:$-]?\s*R?\$\s*"# + amount
-        if let hit = firstGroup(inline, in: text) { return hit }
+        // Nível 1: "TOTAL R$ 12,50" na mesma linha. SUBTOTAL só vale se não houver outro total.
+        let keywords = #"(VALOR TOTAL|TOTAL R\$|TOTAL|A PAGAR|TOTAL PAGAR|SUBTOTAL|VALOR PAGO)"#
+        let inline = keywords + #"\s*[:$-]?\s*R?\$\s*"# + amount
+        if let regex = try? NSRegularExpression(pattern: inline, options: [.caseInsensitive]) {
+            var subtotal: String?
+            for match in regex.matches(in: text, range: NSRange(text.startIndex..., in: text)) {
+                guard match.numberOfRanges > 2, let k = Range(match.range(at: 1), in: text), let v = Range(match.range(at: 2), in: text) else { continue }
+                if text[k].uppercased() == "SUBTOTAL" { subtotal = subtotal ?? String(text[v]); continue }
+                return String(text[v])
+            }
+            if let subtotal { return subtotal }
+        }
         // Nível 2: o valor vem algumas linhas depois da palavra TOTAL.
         let multiline = #"(?:VALOR TOTAL|TOTAL|VALOR PAGO)[\s\S]{1,120}?(?:\n|\s|^)(\d{1,3}(?:\.\d{3})*,\d{2})(?:\n|\s|$)"#
         if let hit = firstGroup(multiline, in: text) { return hit }

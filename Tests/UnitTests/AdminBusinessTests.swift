@@ -34,6 +34,11 @@ final class AdminBusinessTests: XCTestCase {
         XCTAssertEqual(ReceiptParser.total(in: "LOJA X\nITEM 1  5,00\nTOTAL R$ 1.234,56\nOBRIGADO"), "1.234,56")
     }
 
+    func testTotalPrefersRealTotalOverSubtotal() {
+        XCTAssertEqual(ReceiptParser.total(in: "MERCADO\nSUBTOTAL R$ 140,00\nTOTAL R$ 148,90"), "148,90")
+        XCTAssertEqual(ReceiptParser.total(in: "LOJA\nSUBTOTAL R$ 20,00\nOBRIGADO"), "20,00")
+    }
+
     func testTotalOnFollowingLine() {
         XCTAssertEqual(ReceiptParser.total(in: "MERCADO\nVALOR TOTAL\n\n87,30\nVolte sempre"), "87,30")
     }

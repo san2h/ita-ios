@@ -246,7 +246,7 @@ struct AdminFidelityView: View {
                         .foregroundStyle(item.offset == r.peakHour ? Color.orange : Color.accentColor)
                 }
                 .chartXScale(domain: -1...24)
-                .chartXAxis { AxisMarks(values: [0, 6, 12, 18, 23]) { v in AxisGridLine(); AxisValueLabel { if let h = v.as(Int.self) { Text("\(h)h") } } } }
+                .chartXAxis { AxisMarks(values: [0, 6, 12, 18]) { v in AxisGridLine(); AxisValueLabel { if let h = v.as(Int.self) { Text("\(h)h") } } } }
                 .frame(height: 160)
                 .accessibilityLabel("Gráfico de check-ins por hora do dia")
                 .accessibilityValue(r.peakHour.map { "Pico às \($0) horas" } ?? "")
