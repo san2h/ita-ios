@@ -11,6 +11,7 @@ struct HomeView: View {
 
     @State private var promoDetail: Promotion?
     @State private var merchantDetail: Merchant?
+    @State private var comingSoon: QuickAction?
 
     var body: some View {
         ScrollView {
@@ -19,7 +20,7 @@ struct HomeView: View {
                     TopAdBanner(promotion: ad) { open(ad, countsClick: true) }
                 }
 
-                Button { openQuickAction(QuickAction.all[0]) } label: {
+                Button { openQuickAction(QuickAction.surf) } label: {
                     WeatherCardView(conditions: model.conditions, isLoading: model.isLoadingConditions)
                 }
                 .buttonStyle(.plain)
@@ -28,7 +29,7 @@ struct HomeView: View {
                     DiscountAlertsSection(alerts: alerts) { open($0) }
                 }
 
-                QuickActionsRow(isPremium: environment.session.isPremium, onTap: openQuickAction)
+                QuickActionsGrid(actions: QuickAction.all, isPremium: environment.session.isPremium, onTap: openQuickAction)
 
                 if let partners = model.partners.value, !partners.isEmpty {
                     PartnersSection(partners: partners) { merchantDetail = $0 }
@@ -57,6 +58,11 @@ struct HomeView: View {
         .task { await model.load() }
         .refreshable { await model.load() }
         .sheet(item: $promoDetail) { PromoDetailSheet(promotion: $0) }
+        .alert(comingSoon?.title ?? "", isPresented: Binding(get: { comingSoon != nil }, set: { if !$0 { comingSoon = nil } })) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text("Essa seção ainda está sendo criada no app do iPhone. Em breve ela aparece aqui!")
+        }
         .sheet(item: $merchantDetail) { merchant in
             MerchantDetailSheet(
                 merchant: merchant,
@@ -98,13 +104,16 @@ struct HomeView: View {
 
     /// Atalhos do +iTA: Premium abre a sub-aba; quem não é Premium cai no +iTA (ou no login, se visitante).
     private func openQuickAction(_ action: QuickAction) {
-        if environment.session.isPremium {
-            environment.pendingPremiumTab = action.premiumTab
-            environment.selectedTab = .premium
-        } else if environment.session.state == .signedIn {
-            environment.selectedTab = .premium
-        } else {
-            environment.isPresentingLogin = true
+        guard action.isAvailable else {
+            comingSoon = action
+            return
         }
+        if action.isRestricted && !environment.session.isPremium {
+            // Visitante entra; logado sem plano vai para a aba +iTA (onde o Premium é oferecido).
+            if environment.session.state == .signedIn { environment.selectedTab = .premium } else { environment.isPresentingLogin = true }
+            return
+        }
+        if let tab = action.premiumTab { environment.pendingPremiumTab = tab }
+        environment.selectedTab = .premium
     }
 }

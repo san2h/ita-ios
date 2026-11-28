@@ -93,58 +93,111 @@ struct TopAdBanner: View {
     }
 }
 
-/// Atalhos da Home. Os do +iTA têm cadeado para quem não é Premium.
-struct QuickAction: Identifiable {
+/// Atalhos da Home: todas as seções do app, inclusive as que ainda não têm tela nativa
+/// (aparecem com "Em breve" e passam a abrir assim que a tela existir; ver `isAvailable`).
+/// Os do +iTA (`isRestricted`) têm cadeado para quem não é Premium.
+struct QuickAction: Identifiable, Equatable {
     let id: String
     let title: String
     let symbol: String
     let colors: [Color]
-    /// Sub-aba do +iTA que o atalho abre.
-    let premiumTab: String
+    /// Sub-aba do +iTA que o atalho abre (ids iguais às abas do `Premium.jsx`). `nil` = tela própria, fora do +iTA.
+    let premiumTab: String?
+    /// Exige plano Premium (igual a `isRestricted` do `QuickActions.jsx`).
+    let isRestricted: Bool
+    /// `false` enquanto a tela nativa não existe: o atalho aparece, mas mostra "Em breve".
+    let isAvailable: Bool
 
-    /// Só os atalhos que já existem no iOS. Atitude Positiva, Jogos, @+iTAgram e Eventos
-    /// (sem tela nativa ainda) ficam de fora; para voltar, basta incluí-los aqui.
+    private init(_ id: String, _ title: String, _ symbol: String, _ colors: [UInt32], premiumTab: String? = nil,
+                 restricted: Bool = true, available: Bool? = nil) {
+        self.id = id
+        self.title = title
+        self.symbol = symbol
+        self.colors = colors.map { Color(hex: $0) }
+        self.premiumTab = premiumTab
+        self.isRestricted = restricted
+        // Atalhos do +iTA já levam à aba +iTA; os demais só abrem quando a tela própria for criada.
+        self.isAvailable = available ?? (premiumTab != nil)
+    }
+
+    static let surf = QuickAction("surf", "Surf", "water.waves", [0x2563EB, 0x06B6D4], premiumTab: "surf")
+
+    /// Ordem do web (`QuickActions.jsx`) + as demais sub-abas do +iTA (Serviços, Clubes, Salve!, BnB).
     static let all: [QuickAction] = [
-        QuickAction(id: "surf", title: "Surf", symbol: "water.waves", colors: [Color(hex: 0x2563EB), Color(hex: 0x06B6D4)], premiumTab: "surf"),
-        QuickAction(id: "delivery", title: "Delivery", symbol: "fork.knife", colors: [Color(hex: 0xEF4444), Color(hex: 0xF87171)], premiumTab: "delivery"),
-        QuickAction(id: "marketplace", title: "Mercado", symbol: "bag.fill", colors: [Color(hex: 0x14B8A6), Color(hex: 0x2DD4BF)], premiumTab: "marketplace"),
-        QuickAction(id: "rides", title: "Caronas", symbol: "car.fill", colors: [Color(hex: 0x3B82F6), Color(hex: 0x60A5FA)], premiumTab: "rides"),
+        QuickAction("atitude", "Atitude Positiva", "peacesign", [0x10B981, 0x34D399], restricted: false),
+        QuickAction("events", "Eventos", "calendar", [0x0EA5E9, 0x38BDF8], restricted: false),
+        QuickAction("games", "Jogos", "gamecontroller.fill", [0xF59E0B, 0xFBBF24], restricted: false),
+        surf,
+        QuickAction("delivery", "Delivery", "fork.knife", [0xEF4444, 0xF87171], premiumTab: "delivery"),
+        QuickAction("marketplace", "Mercado", "bag.fill", [0x14B8A6, 0x2DD4BF], premiumTab: "marketplace"),
+        QuickAction("rides", "Caronas", "car.fill", [0x3B82F6, 0x60A5FA], premiumTab: "rides"),
+        QuickAction("community", "@+iTAgram", "camera.fill", [0xEC4899, 0xF472B6]),
+        QuickAction("services", "Serviços", "wrench.and.screwdriver.fill", [0x8B5CF6, 0xA78BFA], premiumTab: "services"),
+        QuickAction("clubs", "Clubes", "crown.fill", [0xD97706, 0xFBBF24], premiumTab: "clubs"),
+        QuickAction("salve", "Salve!", "light.beacon.max.fill", [0xDC2626, 0xF87171], premiumTab: "salve"),
+        QuickAction("rentals", "BnB", "house.fill", [0x0D9488, 0x5EEAD4], premiumTab: "rentals"),
     ]
 }
 
-struct QuickActionsRow: View {
+/// Grade de atalhos (4 por linha, quebra em várias linhas).
+struct QuickActionsGrid: View {
+    let actions: [QuickAction]
     let isPremium: Bool
     let onTap: (QuickAction) -> Void
 
+    private let columns = Array(repeating: GridItem(.flexible(), spacing: 8, alignment: .top), count: 4)
+
     var body: some View {
-        HStack(alignment: .top, spacing: 12) {
-            ForEach(QuickAction.all) { action in
-                Button { onTap(action) } label: {
-                    VStack(spacing: 6) {
-                        Image(systemName: action.symbol)
-                            .font(.system(size: 22, weight: .semibold))
-                            .foregroundStyle(.white)
-                            .frame(width: 56, height: 56)
-                            .background(LinearGradient(colors: action.colors, startPoint: .topLeading, endPoint: .bottomTrailing),
-                                        in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-                            .overlay(alignment: .topTrailing) {
-                                if !isPremium {
-                                    Image(systemName: "lock.fill")
-                                        .font(.system(size: 10))
-                                        .foregroundStyle(Color.partnerGold)
-                                        .padding(4)
-                                        .background(Color(hex: 0x050B14), in: Circle())
-                                        .offset(x: 4, y: -4)
-                                }
-                            }
-                        Text(action.title).font(.play(.caption, bold: true)).foregroundStyle(.primary)
-                    }
-                    .frame(maxWidth: .infinity)
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(isPremium ? action.title : "\(action.title), exclusivo Premium")
+        LazyVGrid(columns: columns, spacing: 14) {
+            ForEach(actions) { action in
+                Button { onTap(action) } label: { tile(action) }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(label(for: action))
             }
         }
+    }
+
+    private func label(for action: QuickAction) -> String {
+        if !action.isAvailable { return "\(action.title), em breve" }
+        return action.isRestricted && !isPremium ? "\(action.title), exclusivo Premium" : action.title
+    }
+
+    private func tile(_ action: QuickAction) -> some View {
+        VStack(spacing: 6) {
+            Image(systemName: action.symbol)
+                .font(.system(size: 22, weight: .semibold))
+                .foregroundStyle(.white)
+                .frame(width: 56, height: 56)
+                .background(LinearGradient(colors: action.colors, startPoint: .topLeading, endPoint: .bottomTrailing),
+                            in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                .opacity(action.isAvailable ? 1 : 0.55)
+                .overlay(alignment: .topTrailing) {
+                    if action.isRestricted && !isPremium && action.isAvailable {
+                        Image(systemName: "lock.fill")
+                            .font(.system(size: 10))
+                            .foregroundStyle(Color.partnerGold)
+                            .padding(4)
+                            .background(Color(hex: 0x050B14), in: Circle())
+                            .offset(x: 4, y: -4)
+                    }
+                }
+                .overlay(alignment: .bottom) {
+                    if !action.isAvailable {
+                        Text("Em breve")
+                            .font(.system(size: 9, weight: .bold))
+                            .padding(.horizontal, 6).padding(.vertical, 2)
+                            .background(Color(hex: 0x050B14), in: Capsule())
+                            .foregroundStyle(.white)
+                            .offset(y: 6)
+                    }
+                }
+            Text(action.title)
+                .font(.play(.caption, bold: true))
+                .foregroundStyle(.primary)
+                .lineLimit(1)
+                .minimumScaleFactor(0.75)
+        }
+        .frame(maxWidth: .infinity)
     }
 }
 

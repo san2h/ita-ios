@@ -1,25 +1,34 @@
+import PhotosUI
 import SwiftUI
 
-/// Perfil provisório: convida o visitante a entrar; logado, mostra conta, plano e sair.
-/// (A tela completa de Perfil/XP vem numa etapa própria.)
+/// Painel do usuário (aba Perfil): identidade + QR "Meu ID", Itacoins, XP, convites e "Baixe o App".
+/// Equivale ao `Dashboard.jsx` do web. Admin e painel do lojista continuam só na web.
 struct ProfileView: View {
     @Environment(AppEnvironment.self) private var environment
     @State private var isSigningOut = false
+    @State private var isEditing = false
+    @State private var isShowingHistory = false
+    @State private var isScanning = false
+    @State private var avatarItem: PhotosPickerItem?
+
+    /// Injetável para os prints; por padrão usa o do `AppEnvironment`.
+    var injectedModel: ProfileViewModel?
+    /// Só para os prints do CI: abre rolado até o fim, para fotografar o "Baixe o App".
+    var startsAtBottom = false
 
     private var session: SessionStore { environment.session }
+    private var model: ProfileViewModel { injectedModel ?? environment.profile }
 
     var body: some View {
         Group {
             switch session.state {
-            case .loading:
-                ProgressView()
-            case .signedOut:
-                signedOut
-            case .signedIn:
-                signedIn
+            case .loading: ProgressView()
+            case .signedOut: signedOut
+            case .signedIn: signedIn
             }
         }
         .navigationTitle("Perfil")
+        .navigationBarTitleDisplayMode(.inline)
         .safeAreaInset(edge: .bottom) {
             if session.state == .signedOut, environment.aiConsent.isGranted {
                 Button("Revogar consentimento do Guia IA") { environment.aiConsent.revoke() }
@@ -29,20 +38,7 @@ struct ProfileView: View {
         }
     }
 
-    /// Permite desfazer o consentimento de IA de terceiros dado no Guia IA (a aba volta a pedir o aceite).
-    @ViewBuilder
-    private var privacySection: some View {
-        if environment.aiConsent.isGranted {
-            Section {
-                Button("Revogar consentimento do Guia IA") { environment.aiConsent.revoke() }
-                    .font(.play(.body))
-            } header: {
-                Text("Privacidade")
-            } footer: {
-                Text("O Guia IA envia suas mensagens a provedores de IA de terceiros. Ao revogar, ele volta a pedir sua permissão antes de funcionar.")
-            }
-        }
-    }
+    // MARK: Visitante
 
     private var signedOut: some View {
         ContentUnavailableView {
@@ -58,46 +54,154 @@ struct ProfileView: View {
         }
     }
 
+    // MARK: Logado
+
     private var signedIn: some View {
-        List {
-            Section {
-                HStack(spacing: 14) {
-                    Image(systemName: "person.crop.circle.fill")
-                        .font(.system(size: 48))
-                        .foregroundStyle(Color.brand)
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(session.displayName)
-                            .font(.play(.headline))
-                        planBadge
+        @Bindable var model = model
+        return ScrollView {
+            VStack(spacing: 16) {
+                IdentityCard(model: model, isPremium: session.isPremium, role: session.userType,
+                             onEdit: { isEditing = true }, avatarItem: $avatarItem)
+
+                if !session.isPremium { premiumBanner }
+
+                FriendQRCard(model: model) { isScanning = true }
+
+                if !model.requests.isEmpty {
+                    FriendRequestsCard(requests: model.requests) { request, accept in
+                        Task { await model.respond(to: request, accept: accept) }
                     }
                 }
-                .padding(.vertical, 4)
-            }
 
-            privacySection
+                ItacoinCard(balance: model.balance, hasHistory: !model.transactions.isEmpty) { isShowingHistory = true }
 
-            Section {
+                LevelJourneyCard(xp: model.xp)
+
+                actionsRow
+
+                DownloadAppCard()
+
+                privacySection
+
                 Button(role: .destructive) {
                     Task { await signOut() }
                 } label: {
-                    if isSigningOut { ProgressView() } else { Text("Sair da conta").font(.play(.body)) }
+                    Group {
+                        if isSigningOut { ProgressView() } else { Text("Sair da conta") }
+                    }
+                    .font(.play(.body, bold: true))
+                    .frame(maxWidth: .infinity, minHeight: 44)
                 }
+                .buttonStyle(.bordered)
+                .tint(.red)
+            }
+            .padding(.horizontal, 16)
+            .padding(.top, 8)
+            .padding(.bottom, 24)
+        }
+        .defaultScrollAnchor(startsAtBottom ? .bottom : .top)
+        .task(id: session.userID) {
+            guard let id = session.userID else { return }
+            await model.load(userID: id.uuidString.lowercased(), fallbackName: session.accountName)
+        }
+        .refreshable {
+            if let id = session.userID { await model.load(userID: id.uuidString.lowercased()) }
+        }
+        .sheet(isPresented: $isEditing) { EditProfileSheet(model: model) }
+        .sheet(isPresented: $isShowingHistory) { ItacoinHistorySheet(transactions: model.transactions, balance: model.balance) }
+        .fullScreenCover(isPresented: $isScanning) {
+            FriendQRScannerSheet { value in
+                isScanning = false
+                Task { await model.connect(scanned: value) }
+            }
+        }
+        .alert("+iTA", isPresented: Binding(get: { model.notice != nil }, set: { if !$0 { model.notice = nil } })) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text(model.notice ?? "")
+        }
+        .onChange(of: avatarItem) { _, item in
+            guard let item else { return }
+            Task {
+                if let data = try? await item.loadTransferable(type: Data.self), let jpeg = AvatarImage.jpeg(from: data) {
+                    await model.setAvatar(jpeg: jpeg)
+                }
+                avatarItem = nil
             }
         }
     }
 
-    private var planBadge: some View {
-        Text(session.isPremium ? "Premium" : "Gratuito")
-            .font(.play(.caption, bold: true))
-            .padding(.horizontal, 8)
-            .padding(.vertical, 3)
-            .background((session.isPremium ? Color.partnerGold : Color.secondary).opacity(0.2), in: Capsule())
-            .foregroundStyle(session.isPremium ? Color.partnerGold : Color.secondary)
+    private var premiumBanner: some View {
+        Button { environment.selectedTab = .premium } label: {
+            HStack(spacing: 12) {
+                Image(systemName: "crown.fill").font(.title2)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Seja +iTA Premium").font(.play(.headline, bold: true))
+                    Text("Libere o bônus de convites e o dobro de XP!").font(.play(.caption))
+                }
+                Spacer()
+                Image(systemName: "chevron.right")
+            }
+            .foregroundStyle(Color(hex: 0x050B14))
+            .padding(16)
+            .background(LinearGradient(colors: [Color.partnerGold, Color(hex: 0xF59E0B)], startPoint: .leading, endPoint: .trailing),
+                        in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        }
+        .buttonStyle(.plain)
+    }
+
+    private var actionsRow: some View {
+        @Bindable var model = model
+        return HStack(spacing: 12) {
+            Button {
+                Task { await model.requestVerification() }
+            } label: {
+                ActionTile(symbol: model.isVerified ? "checkmark.seal.fill" : "checkmark.seal",
+                           title: model.isVerified ? "Verificado" : (model.verificationRequested ? "Em análise" : "Verificar perfil"),
+                           colors: [Color.brandSecondary, Color.brandSecondary.opacity(0.7)])
+            }
+            .buttonStyle(.plain)
+            .disabled(!model.canRequestVerification)
+
+            ShareLink(item: model.inviteMessage) {
+                ActionTile(symbol: "person.badge.plus", title: "Convidar amigos",
+                           colors: [Color(hex: 0x25D366), Color(hex: 0x128C7E)])
+            }
+            .buttonStyle(.plain)
+        }
+    }
+
+    /// Permite desfazer o consentimento de IA de terceiros dado no Guia IA (a aba volta a pedir o aceite).
+    @ViewBuilder
+    private var privacySection: some View {
+        if environment.aiConsent.isGranted {
+            VStack(alignment: .leading, spacing: 8) {
+                Button("Revogar consentimento do Guia IA") { environment.aiConsent.revoke() }
+                    .font(.play(.body))
+                Text("O Guia IA envia suas mensagens a provedores de IA de terceiros. Ao revogar, ele volta a pedir sua permissão antes de funcionar.")
+                    .font(.play(.footnote))
+                    .foregroundStyle(.secondary)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .cardStyle()
+        }
     }
 
     private func signOut() async {
         isSigningOut = true
         defer { isSigningOut = false }
         try? await environment.auth.signOut()
+    }
+}
+
+/// Reduz e comprime a foto escolhida antes do envio (avatar quadrado de até 1024 px).
+enum AvatarImage {
+    static func jpeg(from data: Data, maxSide: CGFloat = 1024) -> Data? {
+        guard let image = UIImage(data: data) else { return nil }
+        let longest = max(image.size.width, image.size.height)
+        let ratio = longest > maxSide ? maxSide / longest : 1
+        let size = CGSize(width: image.size.width * ratio, height: image.size.height * ratio)
+        let renderer = UIGraphicsImageRenderer(size: size)
+        return renderer.jpegData(withCompressionQuality: 0.8) { _ in image.draw(in: CGRect(origin: .zero, size: size)) }
     }
 }

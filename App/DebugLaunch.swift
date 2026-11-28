@@ -26,6 +26,8 @@ enum DebugLaunch {
         case homeSample
         case homeEmpty
         case homeSampleBottom
+        case profileDashboard
+        case profileDashboardBottom
     }
 
     static var initialTab: AppTab? {
@@ -53,7 +55,7 @@ enum DebugLaunch {
         switch screen {
         case .onboardingPremium: .preview(signedIn: true, userType: "premium_user", needsOnboarding: true)
         case .onboardingFree: .preview(signedIn: true, userType: "free", needsOnboarding: true)
-        case .profileSignedIn: .preview(signedIn: true, userType: "premium_user")
+        case .profileSignedIn, .profileDashboard, .profileDashboardBottom: .preview(signedIn: true, userType: "premium_user")
         case .none: nil
         default: .preview(signedIn: false)
         }

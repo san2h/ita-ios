@@ -23,6 +23,11 @@ final class SessionStore {
 
     var isPremium: Bool { Plan.isPremium(userType) }
     var displayName: String { email ?? phone ?? "Usuário" }
+    /// Nome provisório para o Perfil enquanto `profiles.full_name` está vazio (parte local do e-mail, como no web).
+    var accountName: String? {
+        if let email, let local = email.split(separator: "@").first, !local.isEmpty { return String(local) }
+        return nil
+    }
 
     private let client: SupabaseClient?
     private var listenTask: Task<Void, Never>?

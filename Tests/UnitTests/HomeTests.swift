@@ -165,9 +165,27 @@ final class NewsAndEventsTests: XCTestCase {
 }
 
 final class QuickActionsTests: XCTestCase {
-    func testOnlyNativeShortcutsAreShown() {
-        XCTAssertEqual(QuickAction.all.map(\.id), ["surf", "delivery", "marketplace", "rides"])
-        XCTAssertEqual(QuickAction.all.map(\.premiumTab), ["surf", "delivery", "marketplace", "rides"])
+    func testAllSectionsAppearInWebOrderPlusPremiumExtras() {
+        XCTAssertEqual(QuickAction.all.map(\.id), [
+            "atitude", "events", "games", "surf", "delivery", "marketplace", "rides", "community",
+            "services", "clubs", "salve", "rentals",
+        ])
+    }
+
+    func testPremiumTabsMatchTheWebTabs() {
+        let tabs = QuickAction.all.compactMap(\.premiumTab)
+        XCTAssertEqual(Set(tabs), ["marketplace", "rides", "delivery", "services", "clubs", "surf", "salve", "rentals"])
+    }
+
+    func testSectionsWithoutScreenAreComingSoon() {
+        let comingSoon = QuickAction.all.filter { !$0.isAvailable }.map(\.id)
+        XCTAssertEqual(comingSoon, ["atitude", "events", "games", "community"])
+        XCTAssertTrue(QuickAction.surf.isAvailable)
+    }
+
+    func testRestrictionMatchesWeb() {
+        let open = QuickAction.all.filter { !$0.isRestricted }.map(\.id)
+        XCTAssertEqual(open, ["atitude", "events", "games"])
     }
 }
 

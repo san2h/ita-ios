@@ -21,6 +21,11 @@ enum AppConfig {
     /// Site do +iTACARÉ (páginas completas de comércios e locais).
     static let webBaseURL = URL(string: "https://itacare.app")!
 
+    /// Link único de download do app, usado no QR e no compartilhamento ("Baixe o App +iTA").
+    /// A página precisa redirecionar pelo aparelho: iPhone → App Store/TestFlight, Android → APK.
+    /// Enquanto o app não está na App Store, trocar o destino do redirecionamento no site (sem novo build).
+    static let appDownloadURL = URL(string: "https://itacare.app/baixar")!
+
     /// Fallback de GPS (mesmo valor de ITACARE_CENTRO no app web).
     static let itacareCenter = CLLocationCoordinate2D(latitude: -14.2784, longitude: -38.9957)
 }

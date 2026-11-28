@@ -47,6 +47,10 @@ struct DebugScreenHost: View {
             NavigationStack { HomeView(model: sampleHome(empty: false)) }
         case .homeSampleBottom:
             NavigationStack { HomeView(model: sampleHome(empty: false), startsAtBottom: true) }
+        case .profileDashboard:
+            NavigationStack { ProfileView(injectedModel: ProfileViewModel.sample()) }
+        case .profileDashboardBottom:
+            NavigationStack { ProfileView(injectedModel: ProfileViewModel.sample(), startsAtBottom: true) }
         case .homeEmpty:
             NavigationStack { HomeView(model: sampleHome(empty: true)) }
         }

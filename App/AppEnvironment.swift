@@ -16,6 +16,7 @@ final class AppEnvironment {
     let guideChat: GuideChatViewModel
     let guideSpeech: GuideSpeechOutput
     let home: HomeViewModel
+    let profile: ProfileViewModel
     let promoClicks: PromoClickTracking
     let promoRedeemer: PromoRedeeming
     var selectedTab: AppTab
@@ -36,6 +37,7 @@ final class AppEnvironment {
         guideChat: GuideChatViewModel,
         guideSpeech: GuideSpeechOutput? = nil,
         home: HomeViewModel,
+        profile: ProfileViewModel,
         promoClicks: PromoClickTracking = NoopPromoClickTracker(),
         promoRedeemer: PromoRedeeming = UnavailablePromoRedeemer(),
         selectedTab: AppTab = .home
@@ -49,6 +51,7 @@ final class AppEnvironment {
         self.guideChat = guideChat
         self.guideSpeech = guideSpeech ?? GuideSpeechOutput()
         self.home = home
+        self.profile = profile
         self.promoClicks = promoClicks
         self.promoRedeemer = promoRedeemer
         self.selectedTab = selectedTab
@@ -90,6 +93,7 @@ final class AppEnvironment {
             location: LocationService(),
             guideChat: guideChat,
             home: home,
+            profile: ProfileViewModel(repository: SupabaseProfileRepository(client: client)),
             selectedTab: DebugLaunch.initialTab ?? .home
         )
     }
