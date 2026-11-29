@@ -103,6 +103,10 @@ struct DebugScreenHost: View {
             NavigationStack { AdminFidelityView(content: SampleNewScreens.adminContentModel, model: SampleNewScreens.adminBusinessModel, initialPlace: AdminPlace(id: "m1", name: "Restaurante Mar Aberto", category: "restaurantes")) }
         case .adminReceipts:
             NavigationStack { AdminReceiptsView(model: SampleNewScreens.adminReceiptsModel) }
+        case .notificationsBell:
+            NotificationsDebugHost(showPanel: false)
+        case .notificationsPanel:
+            NotificationsDebugHost(showPanel: true)
         case .adminClaims:
             NavigationStack { AdminClaimsView(model: SampleNewScreens.adminContentModel) }
         case .friendWeb:

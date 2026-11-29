@@ -25,6 +25,7 @@ final class AppEnvironment {
     let admin: AdminViewModel
     let adminContent: AdminContentViewModel
     let adminBusiness: AdminBusinessViewModel
+    let notifications: NotificationsViewModel
     let promoClicks: PromoClickTracking
     let promoRedeemer: PromoRedeeming
     var selectedTab: AppTab
@@ -54,6 +55,7 @@ final class AppEnvironment {
         admin: AdminViewModel? = nil,
         adminContent: AdminContentViewModel? = nil,
         adminBusiness: AdminBusinessViewModel? = nil,
+        notifications: NotificationsViewModel? = nil,
         promoClicks: PromoClickTracking = NoopPromoClickTracker(),
         promoRedeemer: PromoRedeeming = UnavailablePromoRedeemer(),
         selectedTab: AppTab = .home
@@ -74,6 +76,8 @@ final class AppEnvironment {
         self.admin = admin ?? AdminViewModel(repository: SupabaseAdminRepository(client: supabase))
         self.adminContent = adminContent ?? AdminContentViewModel(repository: SupabaseAdminContentRepository(client: supabase))
         self.adminBusiness = adminBusiness ?? AdminBusinessViewModel(repository: SupabaseAdminBusinessRepository(client: supabase))
+        self.notifications = notifications ?? NotificationsViewModel(repository: SupabaseNotificationRepository(
+            client: supabase, salve: SupabaseSalveRepository(client: supabase), moderation: SupabaseModerationRepository(client: supabase)))
         self.atitude = atitude ?? AtitudeViewModel(repository: SupabaseAtitudeRepository(client: supabase))
         self.events = events ?? EventsViewModel(repository: SupabaseEventRepository(client: supabase), xp: SupabaseXPService(client: supabase))
         self.promoClicks = promoClicks
@@ -125,6 +129,18 @@ final class AppEnvironment {
             community: CommunityHub.live(client: client),
             selectedTab: DebugLaunch.initialTab ?? .home
         )
+    }
+
+    /// Atualiza o sino (só com conta). Chamado ao abrir o app, a cada minuto e ao puxar o painel.
+    func refreshNotifications() async {
+        guard let id = session.userID else { notifications.reset(); return }
+        await notifications.refresh(userID: id.uuidString, isAdmin: session.userType == "admin")
+    }
+
+    /// Leva ao destino de um aviso (aba e, no +iTA, sub-aba).
+    func open(_ destination: NotificationDestination) {
+        pendingPremiumTab = destination.premiumSection
+        selectedTab = destination.tab
     }
 
     /// Pede login quando a ação exige conta. Retorna `true` se já está logado.
