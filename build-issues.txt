@@ -1,0 +1,14 @@
+/Users/runner/work/ita-ios/ita-ios/Core/Community/LiveRidesChannel.swift:43:23: warning: 'subscribe()' is deprecated: Use `subscribeWithError` instead
+/Users/runner/work/ita-ios/ita-ios/Core/Profile/FriendWebRepository.swift:53:104: warning: reference to captured var 'contactIDs' in concurrently-executing code; this is an error in the Swift 6 language mode
+/Users/runner/work/ita-ios/ita-ios/Core/Profile/FriendWebRepository.swift:53:68: warning: reference to captured var 'contactIDs' in concurrently-executing code; this is an error in the Swift 6 language mode
+/Users/runner/work/ita-ios/ita-ios/Core/Samples/SampleNewScreens.swift:104:80: warning: main actor-isolated static property 'now' cannot be accessed from outside of the actor; this is an error in the Swift 6 language mode
+/Users/runner/work/ita-ios/ita-ios/Core/Samples/SampleNewScreens.swift:20:69: warning: main actor-isolated static property 'events' cannot be accessed from outside of the actor; this is an error in the Swift 6 language mode
+/Users/runner/work/ita-ios/ita-ios/Core/Samples/SampleNewScreens.swift:49:90: warning: main actor-isolated static property 'atitudeItems' cannot be accessed from outside of the actor; this is an error in the Swift 6 language mode
+/Users/runner/work/ita-ios/ita-ios/Core/Samples/SampleNewScreens.swift:80:13: warning: expression is 'async' but is not marked with 'await'; this is an error in the Swift 6 language mode
+/Users/runner/work/ita-ios/ita-ios/Features/Admin/AdminBusinessViews.swift:114:33: warning: main actor-isolated property 'previewData' can not be referenced from a Sendable closure
+/Users/runner/work/ita-ios/ita-ios/Features/Community/ThreadChatView.swift:61:45: warning: main actor-isolated property 'isUploading' can not be referenced from a Sendable closure
+/Users/runner/work/ita-ios/ita-ios/Features/Premium/PremiumView.swift:106:13: warning: default will never be executed
+/Users/runner/work/ita-ios/ita-ios/Tests/UnitTests/LiveRidesTests.swift:25:14: warning: instance method 'lock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+/Users/runner/work/ita-ios/ita-ios/Tests/UnitTests/LiveRidesTests.swift:25:63: warning: instance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+2026-11-29 02:34:40.362 appintentsmetadataprocessor[5530:19693] warning: Metadata extraction skipped. No AppIntents.framework dependency found.
+2026-11-29 02:34:43.578 appintentsmetadataprocessor[5660:20064] warning: Metadata extraction skipped. No AppIntents.framework dependency found.

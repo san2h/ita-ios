@@ -1,0 +1,6 @@
+commit: bb9a3dabf78744572448cca2d406818a11144c6b
+run: https://github.com/san2h/ita-ios/actions/runs/46216209431
+build: success
+test: success
+screenshots: success
+Xcode 26.3
