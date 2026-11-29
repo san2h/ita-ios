@@ -14,9 +14,7 @@ struct NotificationBellButton: View {
             model.openPanel()
             isOpen = true
         } label: {
-            Image(systemName: model.unreadCount > 0 ? "bell.badge.fill" : "bell.fill")
-                .symbolRenderingMode(.palette)
-                .foregroundStyle(model.unreadCount > 0 ? Color.red : Color.primary, Color.primary)
+            Image(systemName: "bell.fill")
                 .overlay(alignment: .topTrailing) {
                     if let text = NotificationRules.badgeText(model.unreadCount) {
                         Text(text)
@@ -25,7 +23,7 @@ struct NotificationBellButton: View {
                             .padding(.horizontal, 4)
                             .frame(minWidth: 16, minHeight: 16)
                             .background(Color.red, in: Capsule())
-                            .offset(x: 10, y: -8)
+                            .offset(x: 9, y: -7)
                     }
                 }
         }
