@@ -4,6 +4,7 @@ import Observation
 @MainActor
 @Observable
 final class RentalsViewModel {
+    private(set) var errorDetail: String?
     private(set) var state: ListState = .idle
     private(set) var all: [Rental] = []
     private(set) var isSaving = false
@@ -27,8 +28,10 @@ final class RentalsViewModel {
         await moderation.load(userID: userID)
         do {
             all = try await repository.rentals()
+            errorDetail = nil
             state = .loaded
         } catch {
+            errorDetail = ErrorDetail.text(error)
             state = all.isEmpty ? .failed : .loaded
         }
     }

@@ -8,6 +8,8 @@ final class SalveViewModel {
     private(set) var contacts: [SOSContact] = []
     private(set) var allAlerts: [SafetyAlert] = []
     private(set) var isSending = false
+    /// Causa da última falha de carregamento (rede S.O.S e/ou alertas); `nil` quando tudo carregou.
+    private(set) var errorDetail: String?
     var notice: String?
 
     /// Alertas mais antigos que isso saem da lista (no web ficam "ativos" para sempre até alguém encerrar).
@@ -33,14 +35,24 @@ final class SalveViewModel {
         }
     }
 
+    private static func capture<T>(_ work: @escaping () async throws -> T) async -> Result<T, Error> {
+        do { return .success(try await work()) } catch { return .failure(error) }
+    }
+
     func load(userID: String) async {
         if contacts.isEmpty && allAlerts.isEmpty { state = .loading }
         await moderation.load(userID: userID)
-        async let people = try? repository.contacts(userID: userID)
-        async let list = try? repository.alerts()
-        let (loadedContacts, loadedAlerts) = await (people, list)
+        async let people = Self.capture { try await self.repository.contacts(userID: userID) }
+        async let list = Self.capture { try await self.repository.alerts() }
+        let (peopleResult, listResult) = await (people, list)
+        let loadedContacts = try? peopleResult.get()
+        let loadedAlerts = try? listResult.get()
         if let loadedContacts { contacts = loadedContacts }
         if let loadedAlerts { allAlerts = loadedAlerts }
+        var failures: [String] = []
+        if case let .failure(error) = peopleResult { failures.append("Rede S.O.S: " + ErrorDetail.text(error)) }
+        if case let .failure(error) = listResult { failures.append("Alertas: " + ErrorDetail.text(error)) }
+        errorDetail = failures.isEmpty ? nil : failures.joined(separator: "\n")
         state = (loadedContacts == nil && loadedAlerts == nil && contacts.isEmpty && allAlerts.isEmpty) ? .failed : .loaded
     }
 

@@ -6,6 +6,7 @@ import Observation
 @Observable
 final class ClubsViewModel {
     enum LoadState: Equatable { case idle, loading, loaded, failed }
+    private(set) var errorDetail: String?
 
     private(set) var clubs: [Club] = []
     private(set) var myClubIDs: Set<String> = []
@@ -43,8 +44,10 @@ final class ClubsViewModel {
         switch loadedClubs {
         case let .success(value):
             clubs = value
+            errorDetail = nil
             state = .loaded
-        case .failure:
+        case let .failure(error):
+            errorDetail = ErrorDetail.text(error)
             state = clubs.isEmpty ? .failed : .loaded
         }
         if case let .success(value) = loadedMine { myClubIDs = value }

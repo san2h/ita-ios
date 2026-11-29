@@ -17,7 +17,7 @@ struct ClubsView: View {
                 ContentUnavailableView {
                     Label("Sem conexão", systemImage: "wifi.exclamationmark")
                 } description: {
-                    Text("Não foi possível carregar os clubes.")
+                    Text(model.errorDetail.map { "Não foi possível carregar os clubes.\n\($0)" } ?? "Não foi possível carregar os clubes.")
                 } actions: {
                     Button("Tentar de novo") { Task { await model.load(userID: userID) } }
                 }

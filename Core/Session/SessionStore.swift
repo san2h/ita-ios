@@ -18,6 +18,8 @@ final class SessionStore {
     private(set) var email: String?
     private(set) var phone: String?
     private(set) var userType: String?
+    /// Causa de a leitura de `profiles` ter falhado (para o usuário entender por que está sem Premium).
+    private(set) var profileError: String?
     /// Mesma regra do ProtectedRoute.jsx: logado e `user_metadata.onboarded !== true`.
     private(set) var needsOnboarding = false
 
@@ -62,18 +64,25 @@ final class SessionStore {
 
     func refreshProfile() async {
         guard let client, let userID else { return }
-        do {
-            let rows: [ProfileRow] = try await client
-                .from("profiles")
-                .select("user_type")
-                .eq("id", value: userID.uuidString.lowercased())
-                .limit(1)
-                .execute()
-                .value
-            userType = rows.first?.userType ?? "free"
-        } catch {
-            userType = "free"
+        for attempt in 0..<2 {
+            do {
+                let rows: [ProfileRow] = try await client
+                    .from("profiles")
+                    .select("user_type")
+                    .eq("id", value: userID.uuidString.lowercased())
+                    .limit(1)
+                    .execute()
+                    .value
+                userType = rows.first?.userType ?? "free"
+                profileError = nil
+                return
+            } catch {
+                profileError = ErrorDetail.text(error)
+                if attempt == 0 { try? await Task.sleep(nanoseconds: 1_000_000_000) }
+            }
         }
+        // Falhou duas vezes: mantém o tipo já conhecido (não rebaixa um Premium por uma falha de rede).
+        if userType == nil { userType = "free" }
     }
 
     func markOnboarded() {
@@ -97,6 +106,7 @@ final class SessionStore {
         email = nil
         phone = nil
         userType = nil
+        profileError = nil
         needsOnboarding = false
     }
 

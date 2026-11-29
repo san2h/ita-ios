@@ -69,6 +69,7 @@ struct ListStateView<Content: View>: View {
     let emptyTitle: String
     let emptyText: String
     let symbol: String
+    var detail: String? = nil
     let retry: () -> Void
     @ViewBuilder var content: () -> Content
 
@@ -80,7 +81,7 @@ struct ListStateView<Content: View>: View {
             ContentUnavailableView {
                 Label("Sem conexão", systemImage: "wifi.exclamationmark")
             } description: {
-                Text("Não foi possível carregar.")
+                Text(detail.map { "Não foi possível carregar.\n\($0)" } ?? "Não foi possível carregar.")
             } actions: {
                 Button("Tentar de novo", action: retry)
             }

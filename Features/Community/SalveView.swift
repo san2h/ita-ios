@@ -104,7 +104,14 @@ struct SalveView: View {
         let alerts = userID.map(model.alerts(for:)) ?? []
         VStack(alignment: .leading, spacing: 10) {
             CardTitle(text: "Alertas ativos", symbol: "exclamationmark.triangle.fill", tint: .red)
-            if alerts.isEmpty {
+            if let detail = model.errorDetail {
+                VStack(alignment: .leading, spacing: 6) {
+                    Label("Não foi possível carregar tudo", systemImage: "wifi.exclamationmark").font(.play(.footnote, bold: true))
+                    Text(detail).font(.play(.caption)).foregroundStyle(.secondary).textSelection(.enabled)
+                    Button("Tentar de novo") { if let userID { Task { await model.load(userID: userID) } } }.font(.play(.footnote, bold: true))
+                }
+            }
+            if alerts.isEmpty && model.errorDetail == nil {
                 Text(model.state == .loading ? "Carregando…" : "Nenhum alerta ativo. Tudo tranquilo por aqui.")
                     .font(.play(.footnote)).foregroundStyle(.secondary)
             }

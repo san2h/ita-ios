@@ -142,8 +142,17 @@ struct PremiumView: View {
             Label("Exclusivo Premium", systemImage: "lock.fill")
                 .font(.play(.title2, bold: true))
         } description: {
-            Text("Surf, Mercado, Caronas, Delivery, Serviços, Clubes, Salve! e BnB são recursos das contas +iTA Premium.")
-                .font(.play(.body))
+            VStack(spacing: 6) {
+                Text("Surf, Mercado, Caronas, Delivery, Serviços, Clubes, Salve! e BnB são recursos das contas +iTA Premium.")
+                    .font(.play(.body))
+                Text("Conta: \(session.email ?? session.phone ?? "—") · tipo: \(session.userType ?? "—")")
+                    .font(.play(.caption)).foregroundStyle(.secondary).textSelection(.enabled)
+                if let error = session.profileError {
+                    Text("Não consegui ler o seu perfil: \(error)").font(.play(.caption)).foregroundStyle(.red).textSelection(.enabled)
+                }
+            }
+        } actions: {
+            Button("Atualizar minha conta") { Task { await environment.session.refreshProfile() } }
         }
     }
 

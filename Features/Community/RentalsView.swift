@@ -20,7 +20,7 @@ struct RentalsView: View {
                     showForm = true
                 }
                 ListStateView(state: model.state, isEmpty: model.rentals.isEmpty, emptyTitle: "Nenhuma hospedagem ainda",
-                              emptyText: "Anuncie o seu espaço para quem vem curtir Itacaré.", symbol: "house",
+                              emptyText: "Anuncie o seu espaço para quem vem curtir Itacaré.", symbol: "house", detail: model.errorDetail,
                               retry: { Task { await model.load(userID: userID) } }) {
                     LazyVStack(spacing: 14) {
                         ForEach(model.rentals) { rental in
