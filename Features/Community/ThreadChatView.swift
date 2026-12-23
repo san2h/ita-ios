@@ -28,6 +28,7 @@ struct ThreadChatView: View {
                 }
                 .onAppear { if let id = model.messages.last?.id { proxy.scrollTo(id, anchor: .bottom) } }
             }
+            completionBar
             composer
         }
         .navigationTitle(model.route.title)
@@ -51,6 +52,36 @@ struct ThreadChatView: View {
                 }
                 photoItem = nil
             }
+        }
+    }
+
+    @ViewBuilder private var completionBar: some View {
+        let state = model.completionState
+        if state != .hidden {
+            HStack(spacing: 10) {
+                Text(completionText(state)).font(.play(.footnote)).foregroundStyle(.secondary)
+                Spacer(minLength: 0)
+                if state != .waitingOther {
+                    Button { Task { await model.markDone() } } label: {
+                        Text(state == .needsMyConfirmation ? "Confirmar" : (state == .done ? "Novo serviço feito" : "Serviço realizado"))
+                            .font(.play(.footnote, bold: true))
+                    }
+                    .buttonStyle(.bordered)
+                    .disabled(model.isMarking)
+                }
+            }
+            .padding(.horizontal, 14).padding(.vertical, 8)
+            .background(Color(.secondarySystemBackground))
+        }
+    }
+
+    private func completionText(_ state: ThreadChatViewModel.CompletionState) -> String {
+        switch state {
+        case .hidden: ""
+        case .canMark: "O serviço foi feito? Os dois confirmam para liberar a avaliação."
+        case .waitingOther: "Aguardando \(model.isOwner ? "o cliente" : "o prestador") confirmar o serviço."
+        case .needsMyConfirmation: "\(model.isOwner ? "O cliente" : "O prestador") marcou o serviço como realizado."
+        case .done: model.isOwner ? "Serviço confirmado pelos dois." : "Serviço confirmado. Você já pode avaliar em Serviços."
         }
     }
 

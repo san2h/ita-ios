@@ -8,11 +8,17 @@ enum CheckInOutcome: Equatable {
     case tooFar(merchant: Merchant, meters: Int)
     case noLocation(weak: Bool)
     case invalidQR
+    /// QR antigo, sem o código do local.
+    case outdatedQR
+    /// QR de fidelidade lido no check-in.
+    case loyaltyQR
+    /// Recusado pelo servidor, com o motivo escrito para o usuário.
+    case rejected(String)
     case notFound
     case failed
 }
 
-/// Check-in por QR Code do comércio: confere QR, presença (GPS) e 1 por local por dia; XP pelo servidor.
+/// Check-in por QR Code do comércio. O servidor confere o código do QR, a distância e 1 por local por dia; XP também é dele.
 @MainActor
 @Observable
 final class CheckInViewModel {
@@ -21,24 +27,18 @@ final class CheckInViewModel {
 
     private let repository: CheckInRepository
     private let xp: XPAwarding
-    private let now: () -> Date
 
-    init(repository: CheckInRepository, xp: XPAwarding, now: @escaping () -> Date = Date.init) {
-        self.repository = repository; self.xp = xp; self.now = now
+    init(repository: CheckInRepository, xp: XPAwarding) {
+        self.repository = repository; self.xp = xp
     }
 
     func reset() { outcome = nil }
 
-    /// Início do dia em Itacaré (America/Bahia), igual ao "hoje" do usuário.
-    func startOfToday() -> Date {
-        var calendar = Calendar(identifier: .gregorian)
-        calendar.timeZone = TideCalculator.timeZone
-        return calendar.startOfDay(for: now())
-    }
-
-    func process(qr: String, userID: String, location: CLLocation?) async {
+    func process(qr: String, location: CLLocation?) async {
         guard !isWorking else { return }
-        guard let merchantID = CheckInRules.merchantID(fromQR: qr) else { outcome = .invalidQR; return }
+        guard let scanned = ScannedQR(qr) else { outcome = .invalidQR; return }
+        guard case let .checkIn(merchantID, code) = scanned else { outcome = .loyaltyQR; return }
+        guard let token = code else { outcome = .outdatedQR; return }
         isWorking = true
         defer { isWorking = false }
         do {
@@ -50,16 +50,15 @@ final class CheckInViewModel {
             case .tooFar(let meters): outcome = .tooFar(merchant: merchant, meters: meters); return
             case .ok: break
             }
-            if try await repository.hasCheckedIn(userID: userID, merchantID: merchant.id, since: startOfToday()) {
-                outcome = .alreadyToday(merchant: merchant)
-                return
-            }
-            let checkInID = try await repository.create(userID: userID, merchantID: merchant.id)
+            guard let location else { outcome = .noLocation(weak: false); return }
+            let receipt = try await repository.register(merchantID: merchant.id, token: token, latitude: location.coordinate.latitude,
+                                                        longitude: location.coordinate.longitude, accuracy: location.horizontalAccuracy)
+            if receipt.alreadyToday { outcome = .alreadyToday(merchant: merchant); return }
             // O servidor confere que o check-in é seu e o primeiro do dia no local.
-            let award = await xp.award(action: "CHECK_IN_FISICO", reference: checkInID)
+            let award = await xp.award(action: "CHECK_IN_FISICO", reference: receipt.id)
             outcome = .success(merchant: merchant, xp: award.awarded ? award.amount : 0)
         } catch {
-            outcome = .failed
+            outcome = ServerMessage.text(from: error).map(CheckInOutcome.rejected) ?? .failed
         }
     }
 }

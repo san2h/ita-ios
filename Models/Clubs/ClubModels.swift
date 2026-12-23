@@ -222,14 +222,34 @@ enum ListingKind: String, CaseIterable {
     var supportsImages: Bool { self == .service }
 }
 
+/// Motivos aceitos por `reportar_conteudo` (iguais aos do Android).
 enum ReportReason: String, CaseIterable, Identifiable {
-    case offensive = "Conteúdo ofensivo"
+    case spam = "Spam ou propaganda"
+    case offensive = "Ofensivo ou discriminatório"
     case harassment = "Assédio ou ameaça"
-    case spam = "Spam ou golpe"
-    case inappropriate = "Imagem imprópria"
+    case sexual = "Conteúdo sexual ou nudez"
+    case fraud = "Golpe ou fraude"
+    case falseInfo = "Informação falsa"
+    case danger = "Perigo ou risco à segurança"
     case other = "Outro motivo"
 
     var id: String { rawValue }
+
+    /// Código gravado em `content_reports.reason`.
+    var code: String {
+        switch self {
+        case .spam: "spam"
+        case .offensive: "ofensivo"
+        case .harassment: "assedio"
+        case .sexual: "sexual"
+        case .fraud: "golpe"
+        case .falseInfo: "falso"
+        case .danger: "perigo"
+        case .other: "outro"
+        }
+    }
+
+    static func title(forCode code: String) -> String { allCases.first { $0.code == code }?.rawValue ?? code }
 }
 
 struct XPAward: Decodable, Equatable {

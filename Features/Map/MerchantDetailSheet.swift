@@ -121,12 +121,12 @@ struct MerchantDetailSheet: View {
     }
 
     private func runCheckIn(qr: String) {
-        guard let userID = environment.session.userID?.uuidString.lowercased() else { return }
+        guard environment.session.userID != nil else { return }
         let model = checkIn ?? CheckInViewModel(repository: SupabaseCheckInRepository(client: environment.supabase),
                                                 xp: SupabaseXPService(client: environment.supabase))
         checkIn = model
         Task {
-            await model.process(qr: qr, userID: userID, location: environment.location.location)
+            await model.process(qr: qr, location: environment.location.location)
             showResult = model.outcome != nil
         }
     }

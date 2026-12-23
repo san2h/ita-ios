@@ -7,17 +7,22 @@ struct AdminReport: Identifiable, Equatable, Decodable {
     let contentID: String
     let reason: String
     let status: String
-    let reportedName: String?
-    let reporterName: String?
+    let details: String?
+    let reportedID: String?
+    let reporterID: String?
+    var reportedName: String?
+    var reporterName: String?
 
     enum CodingKeys: String, CodingKey {
         case id, reason, status
-        case createdAt = "created_at", contentType = "content_type", contentID = "content_id"
-        case reportedName = "reported_name", reporterName = "reporter_name"
+        case details
+        case createdAt = "created_at", contentType = "target_type", contentID = "target_id"
+        case reportedID = "target_user_id", reporterID = "reporter_id"
     }
 
     init(id: String, createdAt: Date? = nil, contentType: String, contentID: String = "", reason: String, status: String = "open",
-         reportedName: String? = nil, reporterName: String? = nil) {
+         details: String? = nil, reportedID: String? = nil, reporterID: String? = nil, reportedName: String? = nil, reporterName: String? = nil) {
+        self.details = details; self.reportedID = reportedID; self.reporterID = reporterID
         self.id = id; self.createdAt = createdAt; self.contentType = contentType; self.contentID = contentID
         self.reason = reason; self.status = status; self.reportedName = reportedName; self.reporterName = reporterName
     }
@@ -31,8 +36,9 @@ struct AdminReport: Identifiable, Equatable, Decodable {
         contentID = c.lenientString(.contentID) ?? ""
         reason = c.lenientString(.reason) ?? ""
         status = c.lenientString(.status) ?? "open"
-        reportedName = c.lenientString(.reportedName)
-        reporterName = c.lenientString(.reporterName)
+        details = c.lenientString(.details)
+        reportedID = c.lenientString(.reportedID)?.lowercased()
+        reporterID = c.lenientString(.reporterID)?.lowercased()
     }
 
     static func parseDate(_ text: String) -> Date? {
@@ -43,12 +49,18 @@ struct AdminReport: Identifiable, Equatable, Decodable {
     }
 
     var isOpen: Bool { status == "open" }
+    var reasonTitle: String { ReportReason.title(forCode: reason) }
 
     /// Nome em português do tipo de conteúdo denunciado.
     var typeTitle: String { AdminReport.typeNames[contentType] ?? contentType }
 
     /// Denúncia de usuário não tem conteúdo para remover.
-    var canRemoveContent: Bool { contentType != "user" }
+    var canRemoveContent: Bool { !contentID.isEmpty && Self.removable.contains(contentType) }
+
+    /// Tipos que a RPC `admin_remove_reported_content` sabe apagar.
+    static let removable: Set<String> = ["club_message", "club_photo", "service", "servico", "vaga", "ride", "carona", "product", "anuncio",
+                                         "rental", "aluguel", "alert", "alerta", "sos", "service_message", "ride_message", "product_message",
+                                         "rental_message", "delivery", "delivery_message", "post"]
 
     static let typeNames: [String: String] = [
         "club_message": "Mensagem de clube", "club_photo": "Foto de clube", "user": "Usuário",
@@ -56,6 +68,10 @@ struct AdminReport: Identifiable, Equatable, Decodable {
         "service_message": "Mensagem (serviço)", "ride_message": "Mensagem (carona)",
         "product_message": "Mensagem (mercado)", "rental_message": "Mensagem (BnB)",
         "delivery": "Entrega", "delivery_message": "Mensagem (entrega)",
+        // Nomes usados pelo Android.
+        "servico": "Serviço", "vaga": "Vaga", "carona": "Carona", "anuncio": "Produto", "aluguel": "Hospedagem", "alerta": "Alerta", "sos": "S.O.S",
+        "post": "Publicação", "comentario": "Comentário", "mensagem": "Mensagem", "chat": "Conversa", "perfil": "Usuário",
+        "passeio_foto": "Foto de passeio", "achado": "Achados e Perdidos",
     ]
 }
 

@@ -12,6 +12,7 @@ private final class FakeContent: AdminContentRepository, @unchecked Sendable {
         if failSave { throw URLError(.badServerResponse) }
         savedPlaces.append((draft, editingID))
     }
+    func qrToken(_ kind: AdminQR.Kind, merchantID: String, renew: Bool) async throws -> String { "t" }
     func claims() async throws -> [AdminClaim] { claimList }
     func decideClaim(id: String, approve: Bool) async throws { decided.append((id, approve)) }
     func promotions() async throws -> [AdminPromotion] { [] }
@@ -27,9 +28,10 @@ private final class FakeContent: AdminContentRepository, @unchecked Sendable {
 @MainActor
 final class AdminContentTests: XCTestCase {
     func testQRFormatsMatchScanners() {
-        XCTAssertEqual(AdminQR.checkInURL(merchantID: "abc"), "https://itacare.app/checkin/abc")
-        XCTAssertEqual(AdminQR.eventURL(eventID: "e1"), "https://itacare.app/event/e1")
-        XCTAssertEqual(CheckInRules.merchantID(fromQR: AdminQR.checkInURL(merchantID: "abc")), "abc")
+        let code = "abcdef0123456789"
+        XCTAssertEqual(ScannedQR(AdminQR.url(.checkIn, merchantID: "abc", token: code)), .checkIn(merchantID: "abc", token: code))
+        XCTAssertEqual(EventCheckInRules.eventID(fromQR: AdminQR.eventCode(eventID: "e1")), "e1")
+        XCTAssertEqual(ScannedQR(AdminQR.url(.loyalty, merchantID: "abc", token: code)), .loyalty(merchantID: "abc", token: code))
     }
 
     func testPlaceValidation() {

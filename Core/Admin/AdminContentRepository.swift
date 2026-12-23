@@ -5,6 +5,9 @@ protocol AdminContentRepository: Sendable {
     func places() async throws -> [AdminPlace]
     func savePlace(_ draft: PlaceDraft, editingID: String?) async throws
 
+    /// Código secreto do QR do local (`renew` gera outro e invalida o anterior).
+    func qrToken(_ kind: AdminQR.Kind, merchantID: String, renew: Bool) async throws -> String
+
     func claims() async throws -> [AdminClaim]
     func decideClaim(id: String, approve: Bool) async throws
 
@@ -49,6 +52,7 @@ private struct PlacePayload: Encodable {
 }
 
 private struct ClaimParams: Encodable { let claim_id: String }
+private struct QRTokenParams: Encodable { let p_merchant: String; let p_novo: Bool }
 private struct PromotionNoticePayload: Encodable {
     let merchant_id: String
     let title: String
@@ -88,6 +92,10 @@ private struct ClubPayload: Encodable {
 
 struct SupabaseAdminContentRepository: AdminContentRepository {
     let client: SupabaseClient
+
+    func qrToken(_ kind: AdminQR.Kind, merchantID: String, renew: Bool) async throws -> String {
+        try await client.rpc(kind.rpc, params: QRTokenParams(p_merchant: merchantID, p_novo: renew)).execute().value
+    }
 
     func places() async throws -> [AdminPlace] {
         let rows: [Lossy<AdminPlace>] = try await client.from("merchants").select().order("name", ascending: true).limit(1000).execute().value

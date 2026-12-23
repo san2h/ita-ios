@@ -198,10 +198,10 @@ struct AdminFidelityView: View {
             } else if let report = model.report {
                 summary(report)
                 hours(report)
-                customers(report)
+                customers()
             }
             Section {
-                Text("Dados reais dos check-ins por QR (1 por pessoa por dia). Gasto e indicações de amigos ainda não são medidos, por isso não aparecem.")
+                Text("Visitas do programa de fidelidade (1 por pessoa por dia). Criar o programa, promoções e avisos continua no painel web e na Gestão.")
                     .font(.play(.footnote)).foregroundStyle(.secondary)
             }
         }
@@ -218,10 +218,12 @@ struct AdminFidelityView: View {
     @ViewBuilder private func summary(_ r: FidelityReport) -> some View {
         Section("Resumo") {
             LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 10) {
-                tile("Clientes únicos", "\(r.uniqueCustomers)", "person.2.fill")
-                tile("Visitas (check-ins)", "\(r.totalCheckIns)", "qrcode.viewfinder")
-                tile("Voltaram (2+ visitas)", r.returnRate.map { "\(r.returningCustomers) (\($0)%)" } ?? "—", "arrow.triangle.2.circlepath")
+                tile("Clientes no programa", "\(r.members)", "person.2.fill")
+                tile("Visitas no período", "\(r.visits)", "qrcode.viewfinder")
+                tile("Voltaram (2+ visitas)", r.members == 0 ? "—" : "\(r.returning) (\(Int(r.returnRate.rounded()))%)", "arrow.triangle.2.circlepath")
                 tile("Horário de pico", r.peakHour.map { String(format: "%02dh", $0) } ?? "—", "clock.fill")
+                tile("Novos no período", "\(r.newMembers)", "person.badge.plus")
+                tile("Brindes entregues", "\(r.redeemed)", "gift.fill")
             }
         }
     }
@@ -237,32 +239,32 @@ struct AdminFidelityView: View {
     }
 
     @ViewBuilder private func hours(_ r: FidelityReport) -> some View {
-        Section("Check-ins por horário") {
-            if r.totalCheckIns == 0 {
-                Text("Nenhum check-in neste período.").foregroundStyle(.secondary)
+        Section("Visitas por horário") {
+            if r.visits == 0 {
+                Text("Nenhuma visita neste período.").foregroundStyle(.secondary)
             } else {
                 Chart(Array(r.byHour.enumerated()), id: \.offset) { item in
-                    BarMark(x: .value("Hora", item.offset), y: .value("Check-ins", item.element))
+                    BarMark(x: .value("Hora", item.offset), y: .value("Visitas", item.element))
                         .foregroundStyle(item.offset == r.peakHour ? Color.orange : Color.accentColor)
                 }
                 .chartXScale(domain: -1...24)
                 .chartXAxis { AxisMarks(values: [0, 6, 12, 18]) { v in AxisGridLine(); AxisValueLabel { if let h = v.as(Int.self) { Text("\(h)h") } } } }
                 .frame(height: 160)
-                .accessibilityLabel("Gráfico de check-ins por hora do dia")
+                .accessibilityLabel("Gráfico de visitas por hora do dia")
                 .accessibilityValue(r.peakHour.map { "Pico às \($0) horas" } ?? "")
             }
         }
     }
 
-    @ViewBuilder private func customers(_ r: FidelityReport) -> some View {
+    @ViewBuilder private func customers() -> some View {
         Section("Clientes mais frequentes") {
-            if r.topCustomers.isEmpty { Text("Sem clientes no período.").foregroundStyle(.secondary) }
-            ForEach(Array(r.topCustomers.enumerated()), id: \.element.id) { index, c in
+            if model.customers.isEmpty { Text("Ninguém entrou no programa ainda.").foregroundStyle(.secondary) }
+            ForEach(Array(model.customers.enumerated()), id: \.element.id) { index, c in
                 HStack {
                     Text("\(index + 1)º").font(.play(.caption, bold: true)).frame(width: 28, alignment: .leading)
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(c.name ?? "Cliente").font(.play(.body, bold: true))
-                        Text("Última visita: \(c.lastVisit.formatted(date: .abbreviated, time: .omitted))").font(.play(.caption)).foregroundStyle(.secondary)
+                        Text("\(c.level.emoji) \(c.name)").font(.play(.body, bold: true))
+                        Text(c.isCardFull ? "Cartão cheio: tem brinde para retirar" : (c.lastVisit.map { "Última visita: \($0.formatted(date: .abbreviated, time: .omitted))" } ?? "Sem visitas ainda")).font(.play(.caption)).foregroundStyle(.secondary)
                     }
                     Spacer()
                     Text("\(c.visits) visita\(c.visits == 1 ? "" : "s")").font(.play(.footnote, bold: true))

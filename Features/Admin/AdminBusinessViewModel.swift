@@ -15,6 +15,7 @@ final class AdminBusinessViewModel {
 
     // Fidelidade
     private(set) var report: FidelityReport?
+    private(set) var customers: [FidelityCustomer] = []
     private(set) var isLoadingReport = false
 
     // Portaria
@@ -104,20 +105,19 @@ final class AdminBusinessViewModel {
     func loadReport(merchantID: String, period: FidelityPeriod) async {
         isLoadingReport = true; defer { isLoadingReport = false }
         do {
-            let rows = try await repository.checkIns(merchantID: merchantID, since: period.since(now: now()))
-            var built = FidelityReport.make(from: rows)
-            let names = await repository.names(for: built.topCustomers.map(\.userID))
-            let named = built.topCustomers.map { c -> FidelityCustomer in var c = c; c.name = names[c.userID.lowercased()]; return c }
-            built = FidelityReport(totalCheckIns: built.totalCheckIns, uniqueCustomers: built.uniqueCustomers,
-                                   returningCustomers: built.returningCustomers, byHour: built.byHour, topCustomers: named)
-            report = built
+            async let metrics = repository.fidelityReport(merchantID: merchantID, days: period.days)
+            async let members = repository.fidelityCustomers(merchantID: merchantID)
+            let (report, list) = try await (metrics, members)
+            self.report = report
+            customers = Array(list.sorted { $0.visits > $1.visits }.prefix(10))
+        } catch is CancellationError {
         } catch {
-            report = nil
-            notice = "Não foi possível carregar os check-ins deste comércio."
+            clearReport()
+            notice = ServerMessage.text(from: error) ?? "Não foi possível carregar a fidelidade deste comércio."
         }
     }
 
-    func clearReport() { report = nil }
+    func clearReport() { report = nil; customers = [] }
 
     // MARK: Portaria
 
@@ -133,13 +133,9 @@ final class AdminBusinessViewModel {
         guard !isValidating else { return }
         isValidating = true; defer { isValidating = false }
         do {
-            guard try await repository.ticketBelongs(code: code, eventID: eventID) else {
-                doorResult = DoorResult(success: false, message: "Este ingresso não é deste evento.")
-                return
-            }
-            doorResult = try await repository.validateTicket(code: code)
+            doorResult = try await repository.validateTicket(code: code, eventID: eventID)
         }
-        catch { doorResult = DoorResult(success: false, message: "Erro na leitura ou ingresso inválido.") }
+        catch { doorResult = DoorResult(success: false, message: "Não foi possível conferir agora. Tente de novo antes de liberar.") }
         await loadTicketStats(eventID: eventID)
     }
 }

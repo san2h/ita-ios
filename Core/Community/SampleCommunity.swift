@@ -13,6 +13,8 @@ enum SampleCommunity {
                         priceRange: "R$ 150 a R$ 250", pixKey: "beto@surf.com", rating: 4.8, reviewsCount: 23),
         ServiceProvider(id: "s2", userID: "u3", name: "Passeio de barco pelo rio de Contas", description: "Saída às 9h e às 14h, até 8 pessoas, com guia local.",
                         priceRange: "R$ 90 por pessoa", rating: 0, reviewsCount: 0),
+        ServiceProvider(id: "s3", userID: "u4", name: "Garçom para a temporada", description: "Restaurante na Pituba, de terça a domingo, das 16h às 23h.",
+                        priceRange: "R$ 1.900 + caixinha", isJob: true, jobType: .temporada),
     ]
     static let rides = [
         Ride(id: "r1", driverID: "u2", driverName: "Marina", origin: "Itacaré", destination: "Ilhéus", date: rideDay, time: "14:30", seats: 3, pricePerSeat: 35),
@@ -50,7 +52,14 @@ struct SampleServicesRepository: ServicesRepository {
     func providers() async throws -> [ServiceProvider] { SampleCommunity.providers }
     func save(_ draft: ServiceDraft, photoURLs: [String], userID: String, editingID: String?) async throws {}
     func delete(id: String) async throws {}
-    func review(providerID: String, userID: String, userName: String, rating: Int, comment: String) async throws {}
+    func review(providerID: String, userID: String, userName: String, rating: Int, comment: String, editingID: String?) async throws {}
+    func myReviews(userID: String) async throws -> [ServiceReview] { [] }
+    func completedProviderIDs(userID: String) async throws -> Set<String> { ["s1"] }
+}
+
+struct SampleServiceCompletion: ServiceCompleting {
+    func latest(providerID: String, clientID: String) async throws -> ServiceAttendance? { ServiceAttendance(clientConfirmed: false, providerConfirmed: true) }
+    func markDone(providerID: String, clientID: String?) async throws {}
 }
 
 struct SampleRidesRepository: RidesRepository {
@@ -121,7 +130,7 @@ extension CommunityHub {
             salve: SalveViewModel(repository: SampleSalveRepository(), xp: xp, moderation: moderation),
             live: LiveRidesViewModel(channel: SampleLiveRidesChannel(), xp: xp, moderation: moderation),
             delivery: delivery ?? DeliveryViewModel(repository: SampleDeliveryRepository(), xp: xp),
-            moderation: moderation, threads: threads, uploader: uploader)
+            moderation: moderation, threads: threads, uploader: uploader, completion: SampleServiceCompletion())
     }
 }
 #endif

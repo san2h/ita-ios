@@ -28,17 +28,19 @@ private final class FakeAdmin: AdminRepository, @unchecked Sendable {
 
 final class AdminModelTests: XCTestCase {
     func testReportDecoding() throws {
-        let json = #"{"id":"r1","created_at":"2026-11-28T16:30:00.123456+00:00","content_type":"club_message","content_id":"9","reason":"Spam","status":"open","reported_name":"Ana","reporter_name":null}"#
+        let json = #"{"id":"r1","created_at":"2026-11-28T16:30:00.123456+00:00","target_type":"club_message","target_id":"9","reason":"golpe","status":"open","target_user_id":"U1","details":"pediu Pix"}"#
         let r = try JSONDecoder().decode(AdminReport.self, from: Data(json.utf8))
         XCTAssertNotNil(r.createdAt)
         XCTAssertEqual(r.typeTitle, "Mensagem de clube")
+        XCTAssertEqual(r.reasonTitle, "Golpe ou fraude")
+        XCTAssertEqual(r.reportedID, "u1")
         XCTAssertTrue(r.isOpen)
         XCTAssertTrue(r.canRemoveContent)
         XCTAssertFalse(AdminReport(id: "x", contentType: "user", reason: "r").canRemoveContent)
     }
 
     func testEveryReportTypeHasATitle() {
-        for type in ["club_message", "club_photo", "user", "service", "ride", "product", "rental", "alert",
+        for type in ["servico", "vaga", "carona", "perfil", "club_message", "club_photo", "user", "service", "ride", "product", "rental", "alert",
                      "service_message", "ride_message", "product_message", "rental_message", "delivery", "delivery_message"] {
             XCTAssertNotNil(AdminReport.typeNames[type], type)
         }
@@ -76,7 +78,7 @@ final class AdminModelTests: XCTestCase {
 final class AdminViewModelTests: XCTestCase {
     func testLoadAndReview() async {
         let repo = FakeAdmin()
-        repo.reportList = [AdminReport(id: "a", contentType: "ride", reason: "x"), AdminReport(id: "b", contentType: "user", reason: "y", status: "reviewed")]
+        repo.reportList = [AdminReport(id: "a", contentType: "ride", contentID: "9", reason: "x"), AdminReport(id: "b", contentType: "user", reason: "y", status: "resolved")]
         let model = AdminViewModel(repository: repo)
         await model.load()
         XCTAssertEqual(model.openReports.map(\.id), ["a"])
@@ -92,7 +94,7 @@ final class AdminViewModelTests: XCTestCase {
         let model = AdminViewModel(repository: repo)
         await model.removeContent(of: AdminReport(id: "u", contentType: "user", reason: "r"))
         XCTAssertTrue(repo.removed.isEmpty)
-        await model.removeContent(of: AdminReport(id: "p", contentType: "product", reason: "r"))
+        await model.removeContent(of: AdminReport(id: "p", contentType: "product", contentID: "9", reason: "r"))
         XCTAssertEqual(repo.removed, ["p"])
         XCTAssertEqual(model.notice, "Conteúdo removido")
     }

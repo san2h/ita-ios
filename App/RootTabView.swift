@@ -27,6 +27,7 @@ struct RootTabView: View {
                 try? await Task.sleep(for: .seconds(60))
             }
         }
+        .onChange(of: environment.session.userID) { _, _ in environment.loyalty.reset() }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { Task { await environment.refreshNotifications() } }
         }

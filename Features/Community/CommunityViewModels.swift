@@ -64,6 +64,8 @@ struct ChatRoute: Hashable {
     let title: String
     /// Quando a conversa é entre duas partes fixas (Delivery), quem recebe as mensagens.
     var counterpartID: String? = nil
+    /// Serviço (não vaga): mostra "Serviço realizado" no chat.
+    var allowsCompletion = false
 }
 
 @MainActor
@@ -76,14 +78,19 @@ final class ThreadChatViewModel {
     private(set) var isSending = false
     private(set) var isUploading = false
     private(set) var allMessages: [ThreadMessage] = []
+    private(set) var attendance: ServiceAttendance?
+    private(set) var isMarking = false
 
     static let maxLength = 1000
 
     private let repository: ThreadRepository
     private let uploader: MediaUploading?
+    private let completion: ServiceCompleting?
     let moderation: CommunityModeration
 
-    init(route: ChatRoute, userID: String, repository: ThreadRepository, uploader: MediaUploading?, moderation: CommunityModeration) {
+    init(route: ChatRoute, userID: String, repository: ThreadRepository, uploader: MediaUploading?, moderation: CommunityModeration,
+         completion: ServiceCompleting? = nil) {
+        self.completion = completion
         self.route = route
         self.userID = userID.lowercased()
         self.repository = repository
@@ -114,6 +121,42 @@ final class ThreadChatViewModel {
 
     func reload() async {
         if let value = try? await repository.messages(kind: route.kind, threadID: route.threadID, userID: userID) { allMessages = value }
+        await reloadAttendance()
+    }
+
+    // MARK: Serviço realizado
+
+    enum CompletionState: Equatable { case hidden, canMark, waitingOther, needsMyConfirmation, done }
+
+    /// Cliente da conversa: eu, ou (se sou o prestador) o último que escreveu.
+    var clientID: String? { isOwner ? allMessages.last { $0.senderID != userID }?.senderID : userID }
+
+    var completionState: CompletionState {
+        guard completion != nil, route.kind == .service, route.allowsCompletion, clientID != nil, !allMessages.isEmpty else { return .hidden }
+        guard let attendance else { return .canMark }
+        if attendance.isDone { return .done }
+        return (isOwner ? attendance.providerConfirmed : attendance.clientConfirmed) ? .waitingOther : .needsMyConfirmation
+    }
+
+    private func reloadAttendance() async {
+        guard let completion, route.kind == .service, route.allowsCompletion, let clientID else { return }
+        // Falha de rede mantém o que já estava na tela.
+        if let value = try? await completion.latest(providerID: route.threadID, clientID: clientID) { attendance = value }
+    }
+
+    func markDone() async {
+        guard let completion, let clientID, !isMarking else { return }
+        isMarking = true
+        defer { isMarking = false }
+        do {
+            try await completion.markDone(providerID: route.threadID, clientID: isOwner ? clientID : nil)
+            await reload()
+            notice = attendance?.isDone == true
+                ? (isOwner ? "Serviço confirmado pelos dois." : "Serviço confirmado pelos dois. Você já pode avaliar.")
+                : "Marcado como realizado. Falta a outra parte confirmar."
+        } catch {
+            notice = ServerMessage.text(from: error) ?? "Não foi possível marcar o serviço."
+        }
     }
 
     func send() async {

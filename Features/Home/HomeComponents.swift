@@ -127,6 +127,7 @@ struct QuickAction: Identifiable, Equatable {
         QuickAction("atitude", "Atitude Positiva", "peacesign", [0x10B981, 0x34D399], restricted: false, available: true),
         QuickAction("events", "Eventos", "calendar", [0x0EA5E9, 0x38BDF8], restricted: false, available: true),
         QuickAction("games", "Quiz", "questionmark.bubble.fill", [0xF59E0B, 0xFBBF24], restricted: false, available: true),
+        QuickAction("loyalty", "Fidelidade", "giftcard.fill", [0xD97706, 0xF59E0B], restricted: false, available: true),
         surf,
         QuickAction("delivery", "Delivery", "fork.knife", [0xEF4444, 0xF87171], premiumTab: "delivery"),
         QuickAction("marketplace", "Mercado", "bag.fill", [0x14B8A6, 0x2DD4BF], premiumTab: "marketplace"),

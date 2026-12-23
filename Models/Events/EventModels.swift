@@ -96,16 +96,12 @@ enum EventCalendar {
 
 /// Regras de presença (evento gratuito): QR da placa no local, só no dia do evento.
 enum EventCheckInRules {
-    /// Aceita o id puro ou `https://itacare.app/event/<id>`.
+    /// Aceita o id puro (formato da placa, igual ao web) ou `https://app.maisitacare.io/event/<id>`.
     static func eventID(fromQR raw: String) -> String? {
         let text = raw.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !text.isEmpty, text.count <= 200 else { return nil }
         if text.contains("/") || text.contains(".") {
-            let withScheme = text.contains("://") ? text : "https://\(text)"
-            guard let url = URL(string: withScheme), let host = url.host?.lowercased(),
-                  host == "itacare.app" || host == "www.itacare.app" else { return nil }
-            let parts = url.pathComponents.filter { $0 != "/" }
-            guard parts.count == 2, ["event", "evento"].contains(parts[0].lowercased()) else { return nil }
+            guard let parts = ScannedQR.pathParts(text)?.path, parts.count == 2, ["event", "evento"].contains(parts[0].lowercased()) else { return nil }
             return valid(parts[1])
         }
         return valid(text)

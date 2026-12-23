@@ -2,8 +2,20 @@ import Foundation
 
 /// QR Codes que o admin imprime para os locais e eventos (mesmos formatos aceitos pelos leitores do app e do web).
 enum AdminQR {
-    static func checkInURL(merchantID: String) -> String { "https://itacare.app/checkin/\(merchantID)" }
-    static func eventURL(eventID: String) -> String { "https://itacare.app/event/\(eventID)" }
+    /// Tipos de QR do local que levam um código secreto, gerado pelo banco. Gerar outro invalida o impresso.
+    enum Kind: String, CaseIterable, Identifiable {
+        case checkIn = "Check-in", loyalty = "Fidelidade"
+        var id: String { rawValue }
+        var path: String { self == .checkIn ? "checkin" : "fiel" }
+        var rpc: String { self == .checkIn ? "qr_checkin_local" : "fidelidade_qr_local" }
+    }
+
+    static func url(_ kind: Kind, merchantID: String, token: String) -> String {
+        "\(AppConfig.webBaseURL.absoluteString)/\(kind.path)/\(merchantID)?t=\(token)"
+    }
+
+    /// A placa do evento leva só o id: é o que o leitor do Android aceita.
+    static func eventCode(eventID: String) -> String { eventID }
 }
 
 /// Linha de `merchants` para edição (campos extras além dos do mapa).

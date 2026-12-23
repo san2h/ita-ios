@@ -12,7 +12,18 @@ protocol ServicesRepository: Sendable {
     func providers() async throws -> [ServiceProvider]
     func save(_ draft: ServiceDraft, photoURLs: [String], userID: String, editingID: String?) async throws
     func delete(id: String) async throws
-    func review(providerID: String, userID: String, userName: String, rating: Int, comment: String) async throws
+    /// Cria a avaliação, ou edita a minha (`editingID`). A média é calculada pelo banco.
+    func review(providerID: String, userID: String, userName: String, rating: Int, comment: String, editingID: String?) async throws
+    func myReviews(userID: String) async throws -> [ServiceReview]
+    /// Serviços que o usuário contratou e os dois lados confirmaram (liberam a avaliação).
+    func completedProviderIDs(userID: String) async throws -> Set<String>
+}
+
+/// "Serviço realizado" no chat (RPC `servico_marcar_realizado`).
+protocol ServiceCompleting: Sendable {
+    func latest(providerID: String, clientID: String) async throws -> ServiceAttendance?
+    /// `clientID` só é usado quando quem marca é o prestador.
+    func markDone(providerID: String, clientID: String?) async throws
 }
 
 protocol RidesRepository: Sendable {
@@ -62,7 +73,9 @@ struct SupabaseMediaUploader: MediaUploading {
     let client: SupabaseClient
 
     func upload(jpeg: Data, folder: String) async throws -> String {
-        let name = "\(Int(Date().timeIntervalSince1970 * 1000))-\(UUID().uuidString.prefix(8).lowercased()).jpg"
+        // O id na frente é o que a exclusão de conta (`delete-account`) usa para achar e apagar os arquivos da pessoa.
+        let owner = client.auth.currentUser.map { "\($0.id.uuidString.lowercased())-" } ?? ""
+        let name = "\(owner)\(Int(Date().timeIntervalSince1970 * 1000))-\(UUID().uuidString.prefix(8).lowercased()).jpg"
         let path = "\(folder)/\(name)"
         _ = try await client.storage.from("images").upload(path, data: jpeg, options: FileOptions(contentType: "image/jpeg"))
         return publicURL(path)
@@ -73,9 +86,30 @@ private struct ServicePayload: Encodable {
     let name: String
     let description: String
     let price_range: String
-    let pix_key: String
+    let pix_key: String?
     let photo_urls: [String]
     let user_id: String?
+    let isJob: Bool
+    let job_type: String?
+
+    enum CodingKeys: String, CodingKey { case name, description, price_range, pix_key, photo_urls, user_id, kind, job_type }
+
+    /// `kind`/`job_type` só vão no envio de vaga (que não tem Pix), como no web.
+    func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(name, forKey: .name)
+        try c.encode(description, forKey: .description)
+        try c.encode(price_range, forKey: .price_range)
+        try c.encode(photo_urls, forKey: .photo_urls)
+        try c.encodeIfPresent(user_id, forKey: .user_id)
+        if isJob {
+            try c.encodeNil(forKey: .pix_key)
+            try c.encode("job", forKey: .kind)
+            try c.encode(job_type, forKey: .job_type)
+        } else {
+            try c.encode(pix_key, forKey: .pix_key)
+        }
+    }
 }
 
 private struct ReviewPayload: Encodable {
@@ -86,8 +120,36 @@ private struct ReviewPayload: Encodable {
     let comment: String
 }
 
-private struct RatingRow: Decodable { let rating: Int? }
-private struct RatingUpdate: Encodable { let rating: Double; let reviews_count: Int }
+private struct ReviewUpdate: Encodable { let rating: Int; let comment: String }
+
+private struct CompletedRow: Decodable {
+    let providerID: String?
+    let isDone: Bool
+    enum CodingKeys: String, CodingKey { case providerID = "provider_id", done = "concluido_em" }
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        providerID = c.lenientString(.providerID)
+        isDone = c.lenientString(.done) != nil
+    }
+}
+
+struct SupabaseServiceCompletion: ServiceCompleting {
+    let client: SupabaseClient
+
+    private struct Params: Encodable { let p_provider: String; let p_cliente: String? }
+
+    func latest(providerID: String, clientID: String) async throws -> ServiceAttendance? {
+        let rows: [ServiceAttendance] = try await client.from("service_atendimentos")
+            .select("cliente_confirmou_em, prestador_confirmou_em, concluido_em")
+            .eq("provider_id", value: providerID).eq("cliente_id", value: clientID)
+            .order("created_at", ascending: false).limit(1).execute().value
+        return rows.first
+    }
+
+    func markDone(providerID: String, clientID: String?) async throws {
+        try await client.rpc("servico_marcar_realizado", params: Params(p_provider: providerID, p_cliente: clientID)).execute()
+    }
+}
 
 struct SupabaseServicesRepository: ServicesRepository {
     let client: SupabaseClient
@@ -100,7 +162,8 @@ struct SupabaseServicesRepository: ServicesRepository {
 
     func save(_ draft: ServiceDraft, photoURLs: [String], userID: String, editingID: String?) async throws {
         let payload = ServicePayload(name: draft.name.trimmed, description: draft.description.trimmed, price_range: draft.priceRange.trimmed,
-                                     pix_key: draft.pixKey.trimmed, photo_urls: photoURLs, user_id: editingID == nil ? userID : nil)
+                                     pix_key: draft.pixKey.trimmed, photo_urls: photoURLs, user_id: editingID == nil ? userID : nil,
+                                     isJob: draft.isJob, job_type: draft.jobType?.rawValue)
         if let editingID {
             try await client.from("service_providers").update(payload).eq("id", value: editingID).execute()
         } else {
@@ -112,17 +175,25 @@ struct SupabaseServicesRepository: ServicesRepository {
         try await client.from("service_providers").delete().eq("id", value: id).execute()
     }
 
-    /// Grava a avaliação e recalcula a média do prestador (o web faz igual, no cliente).
-    func review(providerID: String, userID: String, userName: String, rating: Int, comment: String) async throws {
-        try await client.from("service_reviews").insert(ReviewPayload(
-            provider_id: providerID, user_id: userID, user_name: userName, rating: rating, comment: comment)).execute()
-        let rows: [RatingRow] = try await client.from("service_reviews").select("rating").eq("provider_id", value: providerID).execute().value
-        let ratings = rows.compactMap(\.rating)
-        guard !ratings.isEmpty else { return }
-        let average = Double(ratings.reduce(0, +)) / Double(ratings.count)
-        // A média é só um cache; se a atualização falhar, a avaliação já foi salva.
-        _ = try? await client.from("service_providers")
-            .update(RatingUpdate(rating: average, reviews_count: ratings.count)).eq("id", value: providerID).execute()
+    func review(providerID: String, userID: String, userName: String, rating: Int, comment: String, editingID: String?) async throws {
+        if let editingID {
+            try await client.from("service_reviews").update(ReviewUpdate(rating: rating, comment: comment)).eq("id", value: editingID).execute()
+        } else {
+            try await client.from("service_reviews").insert(ReviewPayload(
+                provider_id: providerID, user_id: userID, user_name: userName, rating: rating, comment: comment)).execute()
+        }
+    }
+
+    func myReviews(userID: String) async throws -> [ServiceReview] {
+        let rows: [Lossy<ServiceReview>] = try await client.from("service_reviews").select("id, provider_id, rating, comment")
+            .eq("user_id", value: userID).execute().value
+        return rows.compactMap(\.value)
+    }
+
+    func completedProviderIDs(userID: String) async throws -> Set<String> {
+        let rows: [CompletedRow] = try await client.from("service_atendimentos").select("provider_id, concluido_em")
+            .eq("cliente_id", value: userID).execute().value
+        return Set(rows.filter(\.isDone).compactMap(\.providerID))
     }
 }
 

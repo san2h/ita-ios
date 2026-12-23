@@ -41,13 +41,13 @@ protocol AdminBusinessRepository: Sendable {
     func receipts() async throws -> [FinancialReceipt]
     func saveReceipt(merchantName: String, total: Double, rawText: String, jpeg: Data?) async throws
 
-    func checkIns(merchantID: String, since: Date?) async throws -> [CheckInRow]
-    func names(for ids: [String]) async -> [String: String]
+    /// Só admin ou dono do comércio (conferido no banco).
+    func fidelityReport(merchantID: String, days: Int) async throws -> FidelityReport
+    func fidelityCustomers(merchantID: String) async throws -> [FidelityCustomer]
 
     func ticketStats(eventID: String) async throws -> TicketStats
-    /// `true` se o ingresso é deste evento (a RPC só recebe o id do ingresso).
-    func ticketBelongs(code: String, eventID: String) async throws -> Bool
-    func validateTicket(code: String) async throws -> DoorResult
+    /// Confere permissão, evento, pagamento e uso anterior, e marca a entrada, tudo no banco.
+    func validateTicket(code: String, eventID: String) async throws -> DoorResult
 }
 
 private struct ReceiptPayload: Encodable {
@@ -60,7 +60,9 @@ private struct ReceiptPayload: Encodable {
     enum CodingKeys: String, CodingKey { case merchant_name, total_value, raw_text, image_url, status }
 }
 
-private struct TicketParams: Encodable { let p_ticket_id: String }
+private struct TicketParams: Encodable { let p_codigo: String; let p_event_id: String }
+private struct ReportParams: Encodable { let p_merchant: String; let p_dias: Int }
+private struct MembersParams: Encodable { let p_merchant: String; let p_limite = 100 }
 private struct TicketRow: Decodable { let status: String? }
 
 struct SupabaseAdminBusinessRepository: AdminBusinessRepository {
@@ -77,7 +79,7 @@ struct SupabaseAdminBusinessRepository: AdminBusinessRepository {
         if let jpeg {
             let path = "receipt-\(Int(Date().timeIntervalSince1970 * 1000))-\(UUID().uuidString.prefix(6).lowercased()).jpg"
             _ = try await client.storage.from("receipts").upload(path, data: jpeg, options: FileOptions(contentType: "image/jpeg"))
-            imageURL = AppConfig.supabaseURL.appendingPathComponent("storage/v1/object/public/receipts").appendingPathComponent(path).absoluteString
+            imageURL = path   // bucket privado: o banco guarda só o caminho (igual ao web)
         }
         let name = merchantName.trimmingCharacters(in: .whitespacesAndNewlines)
         try await client.from("financial_receipts").insert(
@@ -85,15 +87,13 @@ struct SupabaseAdminBusinessRepository: AdminBusinessRepository {
                            total_value: total, raw_text: rawText, image_url: imageURL)).execute()
     }
 
-    func checkIns(merchantID: String, since: Date?) async throws -> [CheckInRow] {
-        var query = client.from("merchant_checkins").select("user_id, created_at").eq("merchant_id", value: merchantID)
-        if let since { query = query.gte("created_at", value: ISO8601DateFormatter().string(from: since)) }
-        let rows: [Lossy<CheckInRow>] = try await query.order("created_at", ascending: false).limit(5000).execute().value
-        return rows.compactMap(\.value)
+    func fidelityReport(merchantID: String, days: Int) async throws -> FidelityReport {
+        try await client.rpc("fidelidade_metricas", params: ReportParams(p_merchant: merchantID, p_dias: days)).execute().value
     }
 
-    func names(for ids: [String]) async -> [String: String] {
-        await SupabaseProfileNames(client: client).names(for: ids)
+    func fidelityCustomers(merchantID: String) async throws -> [FidelityCustomer] {
+        let rows: [Lossy<FidelityCustomer>] = try await client.rpc("fidelidade_membros_lista", params: MembersParams(p_merchant: merchantID)).execute().value
+        return rows.compactMap(\.value)
     }
 
     func ticketStats(eventID: String) async throws -> TicketStats {
@@ -101,13 +101,7 @@ struct SupabaseAdminBusinessRepository: AdminBusinessRepository {
         return TicketStats(total: rows.count, used: rows.filter { $0.status == "used" }.count)
     }
 
-    func ticketBelongs(code: String, eventID: String) async throws -> Bool {
-        let rows: [TicketRow] = try await client.from("tickets").select("status")
-            .eq("id", value: code).eq("event_id", value: eventID).limit(1).execute().value
-        return !rows.isEmpty
-    }
-
-    func validateTicket(code: String) async throws -> DoorResult {
-        try await client.rpc("validate_event_ticket", params: TicketParams(p_ticket_id: code)).execute().value
+    func validateTicket(code: String, eventID: String) async throws -> DoorResult {
+        try await client.rpc("validar_ingresso", params: TicketParams(p_codigo: code, p_event_id: eventID)).execute().value
     }
 }

@@ -43,7 +43,8 @@ struct SupabaseEventRepository: EventRepository {
 
     func myTicket(eventID: String, userID: String) async throws -> EventTicket? {
         let rows: [TicketRow] = try await client.from("tickets").select("id,status,price")
-            .eq("event_id", value: eventID).eq("user_id", value: userID).limit(1).execute().value
+            .eq("event_id", value: eventID).eq("user_id", value: userID).neq("status", value: "cancelled")
+            .order("created_at", ascending: true).limit(1).execute().value
         return rows.first?.ticket
     }
 

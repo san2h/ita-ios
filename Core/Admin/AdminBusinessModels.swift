@@ -168,77 +168,79 @@ enum ReceiptCSV {
 // MARK: Fidelidade (métricas reais de check-in)
 
 enum FidelityPeriod: String, CaseIterable, Identifiable {
-    case week, month, all
+    case week, month, year
     var id: String { rawValue }
-    var title: String { switch self { case .week: "7 dias"; case .month: "30 dias"; case .all: "Tudo" } }
-
-    func since(now: Date) -> Date? {
-        switch self {
-        case .week: now.addingTimeInterval(-7 * 86_400)
-        case .month: now.addingTimeInterval(-30 * 86_400)
-        case .all: nil
-        }
-    }
+    var title: String { switch self { case .week: "7 dias"; case .month: "30 dias"; case .year: "1 ano" } }
+    var days: Int { switch self { case .week: 7; case .month: 30; case .year: 365 } }
 }
 
-struct CheckInRow: Equatable, Decodable {
+struct FidelityCustomer: Identifiable, Equatable, Decodable {
     let userID: String
-    let createdAt: Date
+    /// O servidor só entrega o primeiro nome e a inicial do sobrenome.
+    let name: String
+    let visits: Int
+    let stamps: Int
+    let level: LoyaltyLevel
+    let isCardFull: Bool
+    let lastVisit: Date?
+    var id: String { userID }
 
-    enum CodingKeys: String, CodingKey { case userID = "user_id", createdAt = "created_at" }
+    enum CodingKeys: String, CodingKey {
+        case userID = "user_id", name = "nome", visits = "visitas", stamps = "selos", level = "nivel", isCardFull = "completo", lastVisit = "ultima_visita"
+    }
 
-    init(userID: String, createdAt: Date) { self.userID = userID; self.createdAt = createdAt }
+    init(userID: String, name: String, visits: Int, stamps: Int = 0, level: LoyaltyLevel = .bronze, isCardFull: Bool = false, lastVisit: Date? = nil) {
+        self.userID = userID; self.name = name; self.visits = visits; self.stamps = stamps; self.level = level
+        self.isCardFull = isCardFull; self.lastVisit = lastVisit
+    }
 
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
-        guard let user = c.lenientString(.userID), let date = DateParsing.parse(c.lenientString(.createdAt)) else {
-            throw DecodingError.dataCorruptedError(forKey: .userID, in: c, debugDescription: "check-in incompleto")
-        }
-        userID = user; createdAt = date
+        guard let id = c.lenientString(.userID) else { throw DecodingError.dataCorruptedError(forKey: .userID, in: c, debugDescription: "cliente sem id") }
+        userID = id
+        name = c.lenientString(.name) ?? "Cliente"
+        visits = c.lenientInt(.visits) ?? 0
+        stamps = c.lenientInt(.stamps) ?? 0
+        level = LoyaltyLevel(code: c.lenientString(.level))
+        isCardFull = c.lenientBool(.isCardFull) ?? false
+        lastVisit = DateParsing.parse(c.lenientString(.lastVisit))
     }
 }
 
-struct FidelityCustomer: Identifiable, Equatable {
-    let userID: String
-    let visits: Int
-    let lastVisit: Date
-    var name: String?
-    var id: String { userID }
-}
+/// Resposta de `fidelidade_metricas` (contas feitas no banco).
+struct FidelityReport: Equatable, Decodable {
+    var members = 0
+    var newMembers = 0
+    var visits = 0
+    var returning = 0
+    var returnRate: Double = 0
+    var redeemed = 0
+    /// 24 posições: visitas por hora do dia (America/Bahia).
+    var byHour = Array(repeating: 0, count: 24)
 
-struct FidelityReport: Equatable {
-    let totalCheckIns: Int
-    let uniqueCustomers: Int
-    let returningCustomers: Int
-    /// 24 posições: check-ins por hora do dia (America/Bahia).
-    let byHour: [Int]
-    let topCustomers: [FidelityCustomer]
+    private struct Hour: Decodable { let hora: Int; let visitas: Int }
+
+    enum CodingKeys: String, CodingKey {
+        case members = "membros", newMembers = "novos", visits = "visitas", returning = "recorrentes", returnRate = "taxa_retorno"
+        case redeemed = "resgates", byHour = "por_hora"
+    }
+
+    init() {}
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        members = c.lenientInt(.members) ?? 0
+        newMembers = c.lenientInt(.newMembers) ?? 0
+        visits = c.lenientInt(.visits) ?? 0
+        returning = c.lenientInt(.returning) ?? 0
+        returnRate = c.lenientDouble(.returnRate) ?? 0
+        redeemed = c.lenientInt(.redeemed) ?? 0
+        for item in (try? c.decode([Hour].self, forKey: .byHour)) ?? [] where byHour.indices.contains(item.hora) { byHour[item.hora] = item.visitas }
+    }
 
     var peakHour: Int? {
         guard let max = byHour.max(), max > 0 else { return nil }
         return byHour.firstIndex(of: max)
-    }
-
-    var returnRate: Int? {
-        uniqueCustomers == 0 ? nil : Int((Double(returningCustomers) / Double(uniqueCustomers) * 100).rounded())
-    }
-
-    static func make(from rows: [CheckInRow], topLimit: Int = 10) -> FidelityReport {
-        var calendar = EventCalendar.calendar
-        calendar.timeZone = EventCalendar.timeZone
-        var byHour = Array(repeating: 0, count: 24)
-        var perUser: [String: (count: Int, last: Date)] = [:]
-        for row in rows {
-            byHour[calendar.component(.hour, from: row.createdAt)] += 1
-            let key = row.userID.lowercased()
-            let current = perUser[key]
-            perUser[key] = ((current?.count ?? 0) + 1, max(current?.last ?? .distantPast, row.createdAt))
-        }
-        let ranked = perUser.map { FidelityCustomer(userID: $0.key, visits: $0.value.count, lastVisit: $0.value.last) }
-            .sorted { $0.visits != $1.visits ? $0.visits > $1.visits : $0.lastVisit > $1.lastVisit }
-        return FidelityReport(totalCheckIns: rows.count, uniqueCustomers: perUser.count,
-                              returningCustomers: perUser.values.filter { $0.count >= 2 }.count,
-                              byHour: byHour, topCustomers: Array(ranked.prefix(topLimit)))
     }
 }
 
@@ -253,19 +255,22 @@ struct DoorResult: Equatable, Decodable {
     let success: Bool
     let message: String
 
-    enum CodingKeys: String, CodingKey { case success, message }
+    enum CodingKeys: String, CodingKey { case success = "ok", message = "mensagem", buyer = "comprador", tickets = "ingressos_no_pedido" }
 
     init(success: Bool, message: String) { self.success = success; self.message = message }
 
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         success = c.lenientBool(.success) ?? false
-        message = c.lenientString(.message) ?? (success ? "Ingresso validado." : "Ingresso inválido.")
+        var lines = [c.lenientString(.message) ?? (success ? "Ingresso validado." : "Ingresso inválido.")]
+        if let buyer = c.lenientString(.buyer), !buyer.isEmpty { lines.append("Comprador: \(buyer)") }
+        if let count = c.lenientInt(.tickets), count > 1 { lines.append("Pedido com \(count) ingressos") }
+        message = lines.joined(separator: "\n")
     }
 }
 
 enum TicketQR {
-    /// O QR do ingresso traz só o id. Rejeita links e textos soltos antes de chamar o servidor.
+    /// O QR do ingresso traz o código (ou o id, ou `MI-…` do WhatsApp). Rejeita links e textos soltos antes de chamar o servidor.
     static func ticketID(fromQR raw: String) -> String? {
         let text = raw.trimmingCharacters(in: .whitespacesAndNewlines)
         guard (1...64).contains(text.count),

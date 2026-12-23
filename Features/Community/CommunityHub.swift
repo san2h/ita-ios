@@ -15,9 +15,12 @@ final class CommunityHub {
     let moderation: CommunityModeration
     let threads: ThreadRepository
     let uploader: MediaUploading
+    let completion: ServiceCompleting?
 
     init(services: ServicesViewModel, rides: RidesViewModel, market: MarketViewModel, rentals: RentalsViewModel, salve: SalveViewModel,
-         live: LiveRidesViewModel, delivery: DeliveryViewModel, moderation: CommunityModeration, threads: ThreadRepository, uploader: MediaUploading) {
+         live: LiveRidesViewModel, delivery: DeliveryViewModel, moderation: CommunityModeration, threads: ThreadRepository, uploader: MediaUploading,
+         completion: ServiceCompleting? = nil) {
+        self.completion = completion
         self.services = services; self.rides = rides; self.market = market; self.rentals = rentals; self.salve = salve; self.liveRides = live; self.delivery = delivery
         self.moderation = moderation; self.threads = threads; self.uploader = uploader
     }
@@ -35,10 +38,10 @@ final class CommunityHub {
             salve: SalveViewModel(repository: SupabaseSalveRepository(client: client), xp: xp, moderation: moderation),
             live: LiveRidesViewModel(channel: SupabaseLiveRidesChannel(client: client), xp: xp, moderation: moderation),
             delivery: DeliveryViewModel(repository: SupabaseDeliveryRepository(client: client), xp: xp),
-            moderation: moderation, threads: threads, uploader: uploader)
+            moderation: moderation, threads: threads, uploader: uploader, completion: SupabaseServiceCompletion(client: client))
     }
 
     func chat(for route: ChatRoute, userID: String) -> ThreadChatViewModel {
-        ThreadChatViewModel(route: route, userID: userID, repository: threads, uploader: uploader, moderation: moderation)
+        ThreadChatViewModel(route: route, userID: userID, repository: threads, uploader: uploader, moderation: moderation, completion: completion)
     }
 }

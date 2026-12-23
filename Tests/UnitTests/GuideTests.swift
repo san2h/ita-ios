@@ -94,7 +94,7 @@ final class GuideSystemPromptTests: XCTestCase {
 final class GuideActionRouterTests: XCTestCase {
     func testMapCategoryMatchesChipIgnoringAccents() {
         XCTAssertEqual(GuideActionRouter.outcome(for: .map(category: "Acai", label: "")), .showTab(.map, mapCategory: "Açaí"))
-        XCTAssertEqual(GuideActionRouter.outcome(for: .map(category: "cafés", label: "")), .showTab(.map, mapCategory: "Café"))
+        XCTAssertEqual(GuideActionRouter.outcome(for: .map(category: "cafés", label: "")), .showTab(.map, mapCategory: "Cafés"))
         XCTAssertEqual(GuideActionRouter.outcome(for: .map(category: "Inventada", label: "")), .showTab(.map, mapCategory: nil))
     }
 
@@ -107,7 +107,7 @@ final class GuideActionRouterTests: XCTestCase {
         XCTAssertEqual(GuideActionRouter.outcome(for: .nav(path: "/premium", label: "")), .showTab(.premium, mapCategory: nil))
         XCTAssertEqual(GuideActionRouter.outcome(for: .preview(path: "/explore", label: "")), .showTab(.map, mapCategory: nil))
         XCTAssertEqual(GuideActionRouter.outcome(for: .nav(path: "/events", label: "")),
-                       .openWeb(URL(string: "https://itacare.app/events")!))
+                       .openWeb(URL(string: "https://app.maisitacare.io/events")!))
     }
 }
 

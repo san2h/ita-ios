@@ -133,8 +133,8 @@ final class MerchantFilterTests: XCTestCase {
         XCTAssertEqual(MerchantFilter.apply(to: merchants, search: "   ", category: "Todos").count, 4)
     }
 
-    func testFourteenChipsLikeWeb() {
-        XCTAssertEqual(MerchantFilter.chips.count, 14)
+    func testChipsLikeAndroid() {
+        XCTAssertEqual(MerchantFilter.chips.count, 20)
         XCTAssertEqual(MerchantFilter.chips.first?.id, "Todos")
     }
 }

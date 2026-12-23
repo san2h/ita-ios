@@ -90,7 +90,7 @@ final class InviteLinkTests: XCTestCase {
     private let id = "11111111-2222-3333-4444-555555555555"
 
     func testURLUsesWebInviteRoute() {
-        XCTAssertEqual(InviteLink.url(for: id.uppercased()).absoluteString, "https://itacare.app/invite/\(id)")
+        XCTAssertEqual(InviteLink.url(for: id.uppercased()).absoluteString, "https://app.maisitacare.io/invite/\(id)")
     }
 
     func testParsesScannedValues() {
@@ -169,7 +169,7 @@ final class ProfileViewModelTests: XCTestCase {
         XCTAssertEqual(model.requests.count, 1)
         XCTAssertEqual(model.transactions.count, 1)
         XCTAssertEqual(repo.inviteCodes, ["ana+iTA"])
-        XCTAssertEqual(model.friendQRText, "https://itacare.app/invite/\(me)")
+        XCTAssertEqual(model.friendQRText, "https://app.maisitacare.io/invite/\(me)")
         await model.load(userID: me)
         XCTAssertEqual(repo.inviteCodes.count, 1, "não regrava o mesmo código")
     }

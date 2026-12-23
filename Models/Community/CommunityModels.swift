@@ -13,15 +13,20 @@ struct ServiceProvider: Identifiable, Hashable, Decodable {
     var photoURLs: [String]
     var rating: Double
     var reviewsCount: Int
+    /// Vaga de emprego divulgada por um comércio (`kind = 'job'`): sem Pix, sem avaliação e sem atendimento.
+    var isJob = false
+    var jobType: JobType?
 
     init(id: String, userID: String, name: String, description: String = "", priceRange: String? = nil, pixKey: String? = nil,
-         photoURLs: [String] = [], rating: Double = 0, reviewsCount: Int = 0) {
+         photoURLs: [String] = [], rating: Double = 0, reviewsCount: Int = 0, isJob: Bool = false, jobType: JobType? = nil) {
+        self.isJob = isJob; self.jobType = jobType
         self.id = id; self.userID = userID; self.name = name; self.description = description; self.priceRange = priceRange
         self.pixKey = pixKey; self.photoURLs = photoURLs; self.rating = rating; self.reviewsCount = reviewsCount
     }
 
     enum CodingKeys: String, CodingKey {
-        case id, name, description, rating
+        case id, name, description, rating, kind
+        case jobType = "job_type"
         case userID = "user_id", priceRange = "price_range", pixKey = "pix_key", photoURLs = "photo_urls", reviewsCount = "reviews_count"
     }
 
@@ -39,13 +44,81 @@ struct ServiceProvider: Identifiable, Hashable, Decodable {
         photoURLs = c.lenientStrings(.photoURLs)
         rating = c.lenientDouble(.rating) ?? 0
         reviewsCount = c.lenientInt(.reviewsCount) ?? 0
+        isJob = c.lenientString(.kind) == "job"
+        jobType = c.lenientString(.jobType).flatMap(JobType.init)
     }
 
     var ratingText: String { reviewsCount > 0 ? String(format: "%.1f (%d)", rating, reviewsCount).replacingOccurrences(of: ".", with: ",") : "Novo" }
 }
 
+enum JobType: String, CaseIterable, Identifiable {
+    case clt, meio_periodo, temporada, diaria, estagio
+
+    var id: String { rawValue }
+    var title: String {
+        switch self {
+        case .clt: "Tempo integral"
+        case .meio_periodo: "Meio período"
+        case .temporada: "Temporada"
+        case .diaria: "Diária"
+        case .estagio: "Estágio"
+        }
+    }
+
+    /// Só comerciante (e admin) divulga vaga; o banco também confere.
+    static func canPost(userType: String?) -> Bool {
+        ["comerciante", "comerciante_premium", "premium_comercio", "admin"].contains(userType ?? "")
+    }
+}
+
+/// Avaliação que o usuário já fez de um serviço (uma por pessoa; pode editar).
+struct ServiceReview: Identifiable, Equatable, Decodable {
+    let id: String
+    let providerID: String
+    let rating: Int
+    let comment: String
+
+    enum CodingKeys: String, CodingKey { case id, rating, comment, providerID = "provider_id" }
+
+    init(id: String, providerID: String, rating: Int, comment: String = "") {
+        self.id = id; self.providerID = providerID; self.rating = rating; self.comment = comment
+    }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        guard let id = c.lenientString(.id), let provider = c.lenientString(.providerID) else {
+            throw DecodingError.dataCorruptedError(forKey: .id, in: c, debugDescription: "Avaliação inválida")
+        }
+        self.id = id; providerID = provider
+        rating = c.lenientInt(.rating) ?? 5
+        comment = c.lenientString(.comment) ?? ""
+    }
+}
+
+/// Linha de `service_atendimentos`: cliente e prestador confirmam o serviço; só então o cliente pode avaliar.
+struct ServiceAttendance: Equatable, Decodable {
+    var clientConfirmed: Bool
+    var providerConfirmed: Bool
+    var isDone: Bool
+
+    enum CodingKeys: String, CodingKey { case client = "cliente_confirmou_em", provider = "prestador_confirmou_em", done = "concluido_em" }
+
+    init(clientConfirmed: Bool, providerConfirmed: Bool, isDone: Bool = false) {
+        self.clientConfirmed = clientConfirmed; self.providerConfirmed = providerConfirmed; self.isDone = isDone
+    }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        clientConfirmed = c.lenientString(.client) != nil
+        providerConfirmed = c.lenientString(.provider) != nil
+        isDone = c.lenientString(.done) != nil
+    }
+}
+
 /// Dados do formulário de serviço (criar e editar).
 struct ServiceDraft: Equatable {
+    var isJob = false
+    var jobType: JobType?
     var name = ""
     var description = ""
     var priceRange = ""

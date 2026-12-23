@@ -111,6 +111,7 @@ struct HomeView: View {
             return
         }
         if let screen = StandaloneScreen(actionID: action.id) {
+            if screen == .loyalty && environment.session.state != .signedIn { environment.isPresentingLogin = true; return }
             standalone = screen
             return
         }

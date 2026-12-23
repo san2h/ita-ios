@@ -77,9 +77,9 @@ enum SampleNewScreens {
 
     struct AdminRepo: AdminRepository {
         func reports() async throws -> [AdminReport] {
-            [AdminReport(id: "r1", createdAt: now.addingTimeInterval(-3600), contentType: "product_message", reason: "Spam ou propaganda", reportedName: "Carlos", reporterName: "Ana"),
-             AdminReport(id: "r2", createdAt: now.addingTimeInterval(-86400), contentType: "user", reason: "Comportamento inadequado", reportedName: "Joel"),
-             AdminReport(id: "r3", createdAt: now.addingTimeInterval(-172800), contentType: "club_photo", reason: "Conteúdo impróprio", status: "reviewed")]
+            [AdminReport(id: "r1", createdAt: now.addingTimeInterval(-3600), contentType: "product_message", reason: "spam", reportedName: "Carlos", reporterName: "Ana"),
+             AdminReport(id: "r2", createdAt: now.addingTimeInterval(-86400), contentType: "user", reason: "assedio", reportedName: "Joel"),
+             AdminReport(id: "r3", createdAt: now.addingTimeInterval(-172800), contentType: "club_photo", reason: "sexual", status: "resolved")]
         }
         func review(reportID: String, status: String) async throws {}
         func removeContent(reportID: String) async throws -> String { "conteúdo removido" }
@@ -100,6 +100,7 @@ enum SampleNewScreens {
              AdminPlace(id: "m3", name: "Pousada Tororomba", category: "hospedagem")]
         }
         func savePlace(_ draft: PlaceDraft, editingID: String?) async throws {}
+        func qrToken(_ kind: AdminQR.Kind, merchantID: String, renew: Bool) async throws -> String { "exemplo0exemplo0exemplo0" }
         func claims() async throws -> [AdminClaim] {
             [AdminClaim(id: "c1", notes: "Sou o dono, tenho CNPJ.", createdAt: now.addingTimeInterval(-7200), merchantName: "Restaurante Mar Aberto", category: "restaurantes"),
              AdminClaim(id: "c2", merchantName: "Pousada Tororomba", category: "hospedagem")]
@@ -122,19 +123,19 @@ enum SampleNewScreens {
              FinancialReceipt(id: "n3", createdAt: base.addingTimeInterval(-172_800), merchantName: "Posto Itacaré", totalValue: 210)]
         }
         func saveReceipt(merchantName: String, total: Double, rawText: String, jpeg: Data?) async throws {}
-        func checkIns(merchantID: String, since: Date?) async throws -> [CheckInRow] {
-            let hours = [12, 12, 13, 13, 13, 19, 20, 20, 20, 20, 21, 21, 22, 9, 10, 18, 19, 20]
-            var rows: [CheckInRow] = []
-            for (i, hour) in hours.enumerated() {
-                let user = ["u1", "u2", "u3", "u4", "u1", "u2", "u1"][i % 7]
-                rows.append(CheckInRow(userID: user, createdAt: base.addingTimeInterval(Double(i * 86_400 - hour * 3_600 + 40_000))))
-            }
-            return rows
+        func fidelityReport(merchantID: String, days: Int) async throws -> FidelityReport {
+            var r = FidelityReport()
+            r.members = 48; r.newMembers = 12; r.visits = 131; r.returning = 29; r.returnRate = 60.4; r.redeemed = 7
+            for (hour, n) in [9: 4, 10: 6, 12: 18, 13: 15, 18: 12, 19: 22, 20: 31, 21: 17, 22: 6] { r.byHour[hour] = n }
+            return r
         }
-        func names(for ids: [String]) async -> [String: String] { ["u1": "Caio Martins", "u2": "Mariana Luz", "u3": "Lucas Silva"] }
+        func fidelityCustomers(merchantID: String) async throws -> [FidelityCustomer] {
+            [FidelityCustomer(userID: "u1", name: "Caio M.", visits: 17, stamps: 10, level: .ouro, isCardFull: true, lastVisit: base),
+             FidelityCustomer(userID: "u2", name: "Mariana L.", visits: 8, stamps: 8, level: .prata, lastVisit: base),
+             FidelityCustomer(userID: "u3", name: "Lucas S.", visits: 3, stamps: 3, lastVisit: base)]
+        }
         func ticketStats(eventID: String) async throws -> TicketStats { TicketStats(total: 120, used: 47) }
-        func ticketBelongs(code: String, eventID: String) async throws -> Bool { true }
-        func validateTicket(code: String) async throws -> DoorResult { DoorResult(success: true, message: "Ingresso validado.") }
+        func validateTicket(code: String, eventID: String) async throws -> DoorResult { DoorResult(success: true, message: "Ingresso validado.") }
     }
 
     struct NoRecognizer: ReceiptTextRecognizing { func text(from imageData: Data) async throws -> String { "" } }

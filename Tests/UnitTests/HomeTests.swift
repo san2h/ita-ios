@@ -167,7 +167,7 @@ final class NewsAndEventsTests: XCTestCase {
 final class QuickActionsTests: XCTestCase {
     func testAllSectionsAppearInWebOrderPlusPremiumExtras() {
         XCTAssertEqual(QuickAction.all.map(\.id), [
-            "atitude", "events", "games", "surf", "delivery", "marketplace", "rides", "community",
+            "atitude", "events", "games", "loyalty", "surf", "delivery", "marketplace", "rides", "community",
             "services", "clubs", "salve", "rentals",
         ])
     }
@@ -185,7 +185,7 @@ final class QuickActionsTests: XCTestCase {
 
     func testRestrictionMatchesWeb() {
         let open = QuickAction.all.filter { !$0.isRestricted }.map(\.id)
-        XCTAssertEqual(open, ["atitude", "events", "games"])
+        XCTAssertEqual(open, ["atitude", "events", "games", "loyalty"])
     }
 }
 

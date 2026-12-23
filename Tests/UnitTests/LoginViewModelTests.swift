@@ -28,6 +28,8 @@ final class MockAuthService: AuthServicing {
     func signOut() async throws { try record("signOut") }
     var usesAppleSignIn: Bool { false }
     func deleteAccount(appleAuthorizationCode: String?) async throws { try record("deleteAccount") }
+    var hasPassword: Bool { true }
+    func changePassword(current: String?, new: String) async throws { try record("changePassword") }
 }
 
 @MainActor

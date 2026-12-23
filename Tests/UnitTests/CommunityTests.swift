@@ -155,7 +155,24 @@ private final class MockServices: ServicesRepository, @unchecked Sendable {
     func providers() async throws -> [ServiceProvider] { list }
     func save(_ draft: ServiceDraft, photoURLs: [String], userID: String, editingID: String?) async throws { saved.append((draft, photoURLs, editingID)) }
     func delete(id: String) async throws {}
-    func review(providerID: String, userID: String, userName: String, rating: Int, comment: String) async throws { reviews += 1 }
+    var mine: [ServiceReview] = []
+    var done: Set<String> = []
+    var edited: [String] = []
+    func review(providerID: String, userID: String, userName: String, rating: Int, comment: String, editingID: String?) async throws {
+        if let editingID { edited.append(editingID) } else { reviews += 1; mine = [ServiceReview(id: "rv", providerID: providerID, rating: rating)] }
+    }
+    func myReviews(userID: String) async throws -> [ServiceReview] { mine }
+    func completedProviderIDs(userID: String) async throws -> Set<String> { done }
+}
+
+private final class MockCompletion: ServiceCompleting, @unchecked Sendable {
+    var current: ServiceAttendance?
+    var marks: [String?] = []
+    func latest(providerID: String, clientID: String) async throws -> ServiceAttendance? { current }
+    func markDone(providerID: String, clientID: String?) async throws {
+        marks.append(clientID)
+        current = ServiceAttendance(clientConfirmed: true, providerConfirmed: current != nil, isDone: current != nil)
+    }
 }
 
 private final class MockRides: RidesRepository, @unchecked Sendable {
@@ -264,10 +281,61 @@ final class CommunityViewModelTests: XCTestCase {
         XCTAssertFalse(own)
         let invalid = await model.review(provider, rating: 6, comment: "", userID: "client", userName: "C")
         XCTAssertFalse(invalid)
+        // Só avalia depois que os dois confirmam o serviço.
+        let locked = await model.review(provider, rating: 4, comment: "", userID: "client", userName: "C")
+        XCTAssertFalse(locked)
+        XCTAssertEqual(model.notice, ServicesViewModel.reviewLockedText)
+        repo.done = ["p"]
+        await model.load(userID: "client")
         let ok = await model.review(provider, rating: 4, comment: " bom ", userID: "client", userName: "C")
         XCTAssertTrue(ok)
         XCTAssertEqual(repo.reviews, 1)
-        XCTAssertTrue(xp.actions.contains("REVIEW_SERVICE"))
+        // A segunda vez edita a mesma avaliação, sem novo XP.
+        let edit = await model.review(provider, rating: 5, comment: "", userID: "client", userName: "C")
+        XCTAssertTrue(edit)
+        XCTAssertEqual(repo.edited, ["rv"])
+        XCTAssertEqual(xp.actions.filter { $0 == "REVIEW_SERVICE" }.count, 1)
+    }
+
+    func testJobsFilterChatAndNoReview() async {
+        let repo = MockServices(); repo.done = ["j"]
+        repo.list = [ServiceProvider(id: "s", userID: "a", name: "Aulas"), ServiceProvider(id: "j", userID: "b", name: "Garçom", isJob: true)]
+        let threads = MockThreads(); let xp = RecordingXP()
+        let (mod, _) = moderation()
+        let model = ServicesViewModel(repository: repo, threads: threads, uploader: NoUpload(), xp: xp, moderation: mod)
+        await model.load(userID: "me")
+        model.filter = .jobs
+        XCTAssertEqual(model.providers.map(\.id), ["j"])
+        model.filter = .services
+        XCTAssertEqual(model.providers.map(\.id), ["s"])
+        XCTAssertFalse(model.canReview(repo.list[1]))
+        let route = await model.startChat(with: repo.list[1], userID: "me")
+        XCTAssertEqual(route?.allowsCompletion, false)
+        XCTAssertTrue(threads.sent.first?.content.contains("Garçom") == true)
+        XCTAssertTrue(xp.actions.isEmpty)
+        XCTAssertTrue(JobType.canPost(userType: "comerciante"))
+        XCTAssertFalse(JobType.canPost(userType: "premium_user"))
+    }
+
+    func testServiceCompletionInChat() async {
+        let threads = MockThreads()
+        threads.stored = [ThreadMessage(id: "1", senderID: "client", receiverID: "owner", content: "oi")]
+        let (mod, _) = moderation()
+        let done = MockCompletion()
+        let route = ChatRoute(kind: .service, threadID: "p", ownerID: "owner", title: "T", allowsCompletion: true)
+        let client = ThreadChatViewModel(route: route, userID: "client", repository: threads, uploader: nil, moderation: mod, completion: done)
+        XCTAssertEqual(client.completionState, .hidden)
+        await client.reload()
+        XCTAssertEqual(client.completionState, .canMark)
+        await client.markDone()
+        XCTAssertEqual(client.completionState, .waitingOther)
+        let owner = ThreadChatViewModel(route: route, userID: "owner", repository: threads, uploader: nil, moderation: mod, completion: done)
+        await owner.reload()
+        XCTAssertEqual(owner.completionState, .needsMyConfirmation)
+        await owner.markDone()
+        XCTAssertEqual(owner.completionState, .done)
+        // O prestador informa o cliente; o cliente não manda ninguém.
+        XCTAssertEqual(done.marks, [nil, "client"])
     }
 
     func testServicesSaveUploadsNewPhotosAndKeepsOld() async {

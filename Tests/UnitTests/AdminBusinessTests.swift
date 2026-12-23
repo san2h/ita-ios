@@ -3,8 +3,8 @@ import XCTest
 
 private final class FakeBusiness: AdminBusinessRepository, @unchecked Sendable {
     var saved: [(String, Double, String, Data?)] = []
-    var rows: [CheckInRow] = []
-    var belongs = true
+    var customers: [FidelityCustomer] = []
+    var askedDays: Int?
     var validated: [String] = []
     var result = DoorResult(success: true, message: "ok")
     var failSave = false
@@ -14,11 +14,10 @@ private final class FakeBusiness: AdminBusinessRepository, @unchecked Sendable {
         if failSave { throw URLError(.badServerResponse) }
         saved.append((merchantName, total, rawText, jpeg))
     }
-    func checkIns(merchantID: String, since: Date?) async throws -> [CheckInRow] { rows }
-    func names(for ids: [String]) async -> [String: String] { ["u1": "Ana"] }
+    func fidelityReport(merchantID: String, days: Int) async throws -> FidelityReport { askedDays = days; var r = FidelityReport(); r.members = 4; return r }
+    func fidelityCustomers(merchantID: String) async throws -> [FidelityCustomer] { customers }
     func ticketStats(eventID: String) async throws -> TicketStats { TicketStats(total: 3, used: 1) }
-    func ticketBelongs(code: String, eventID: String) async throws -> Bool { belongs }
-    func validateTicket(code: String) async throws -> DoorResult { validated.append(code); return result }
+    func validateTicket(code: String, eventID: String) async throws -> DoorResult { validated.append("\(eventID):\(code)"); return result }
 }
 
 private struct FixedRecognizer: ReceiptTextRecognizing {
@@ -80,34 +79,23 @@ final class AdminBusinessTests: XCTestCase {
 
     // MARK: Fidelidade
 
-    func testFidelityReport() {
-        var cal = EventCalendar.calendar; cal.timeZone = EventCalendar.timeZone
-        func at(_ hour: Int, day: Int) -> Date { cal.date(from: DateComponents(year: 2026, month: 11, day: day, hour: hour, minute: 5))! }
-        let rows = [CheckInRow(userID: "U1", createdAt: at(20, day: 1)), CheckInRow(userID: "u1", createdAt: at(20, day: 2)),
-                    CheckInRow(userID: "u2", createdAt: at(12, day: 2)), CheckInRow(userID: "u3", createdAt: at(20, day: 3))]
-        let report = FidelityReport.make(from: rows)
-        XCTAssertEqual(report.totalCheckIns, 4)
-        XCTAssertEqual(report.uniqueCustomers, 3)
-        XCTAssertEqual(report.returningCustomers, 1)
-        XCTAssertEqual(report.returnRate, 33)
+    func testFidelityReportDecoding() throws {
+        let json = #"{"dias":30,"membros":12,"novos":3,"visitas":20,"recorrentes":5,"taxa_retorno":41.7,"resgates":2,"por_hora":[{"hora":0,"visitas":0},{"hora":20,"visitas":9},{"hora":99,"visitas":50}]}"#
+        let report = try JSONDecoder().decode(FidelityReport.self, from: Data(json.utf8))
+        XCTAssertEqual(report.members, 12)
+        XCTAssertEqual(report.returnRate, 41.7, accuracy: 0.01)
         XCTAssertEqual(report.peakHour, 20)
-        XCTAssertEqual(report.byHour[20], 3)
-        XCTAssertEqual(report.topCustomers.first?.userID, "u1")
-        XCTAssertEqual(report.topCustomers.first?.visits, 2)
+        XCTAssertNil(FidelityReport().peakHour)
     }
 
-    func testEmptyReportHasNoPeakOrRate() {
-        let report = FidelityReport.make(from: [])
-        XCTAssertNil(report.peakHour)
-        XCTAssertNil(report.returnRate)
-        XCTAssertEqual(report.byHour.count, 24)
-    }
-
-    func testLoadReportAttachesNames() async {
-        let repo = FakeBusiness(); repo.rows = [CheckInRow(userID: "u1", createdAt: Date())]
+    func testLoadReportSortsCustomersByVisits() async {
+        let repo = FakeBusiness()
+        repo.customers = [FidelityCustomer(userID: "a", name: "Ana S.", visits: 2), FidelityCustomer(userID: "b", name: "Bia", visits: 9)]
         let model = AdminBusinessViewModel(repository: repo, recognizer: FixedRecognizer(text: ""))
         await model.loadReport(merchantID: "m", period: .week)
-        XCTAssertEqual(model.report?.topCustomers.first?.name, "Ana")
+        XCTAssertEqual(repo.askedDays, 7)
+        XCTAssertEqual(model.report?.members, 4)
+        XCTAssertEqual(model.customers.map(\.name), ["Bia", "Ana S."])
     }
 
     // MARK: Promoção
@@ -129,19 +117,19 @@ final class AdminBusinessTests: XCTestCase {
         XCTAssertNil(TicketQR.ticketID(fromQR: String(repeating: "a", count: 65)))
     }
 
-    func testDoorRejectsTicketFromAnotherEventWithoutCallingRPC() async {
-        let repo = FakeBusiness(); repo.belongs = false
-        let model = AdminBusinessViewModel(repository: repo, recognizer: FixedRecognizer(text: ""))
-        await model.validate(scanned: "abc-123", eventID: "e1")
-        XCTAssertEqual(model.doorResult?.success, false)
-        XCTAssertTrue(repo.validated.isEmpty)
+    func testDoorResultDecodesServerAnswer() throws {
+        let ok = try JSONDecoder().decode(DoorResult.self, from: Data(#"{"ok":true,"resultado":"liberado","mensagem":"Entrada liberada!","comprador":"Ana","ingressos_no_pedido":3}"#.utf8))
+        XCTAssertTrue(ok.success)
+        XCTAssertEqual(ok.message, "Entrada liberada!\nComprador: Ana\nPedido com 3 ingressos")
+        let other = try JSONDecoder().decode(DoorResult.self, from: Data(#"{"ok":false,"resultado":"outro_evento","mensagem":"Este ingresso é de outro evento."}"#.utf8))
+        XCTAssertEqual(other, DoorResult(success: false, message: "Este ingresso é de outro evento."))
     }
 
     func testDoorValidatesAndRefreshesStats() async {
         let repo = FakeBusiness()
         let model = AdminBusinessViewModel(repository: repo, recognizer: FixedRecognizer(text: ""))
         await model.validate(scanned: "abc-123", eventID: "e1")
-        XCTAssertEqual(repo.validated, ["abc-123"])
+        XCTAssertEqual(repo.validated, ["e1:abc-123"])
         XCTAssertEqual(model.doorResult?.success, true)
         XCTAssertEqual(model.ticketStats, TicketStats(total: 3, used: 1))
     }

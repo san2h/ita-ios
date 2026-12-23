@@ -46,7 +46,7 @@ struct AdminView: View {
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Fechar") { dismiss() } } }
             .task { await model.load() }
             .refreshable { await model.load() }
-            .overlay { if model.loadFailed && model.reports.isEmpty { ContentUnavailableView("Sem acesso ao painel", systemImage: "lock.slash", description: Text("Rode o SQL admin_moderation.sql no Supabase e confira se sua conta é admin.")) } }
+            .overlay { if model.loadFailed && model.reports.isEmpty { ContentUnavailableView("Sem acesso ao painel", systemImage: "lock.slash", description: Text("Confira sua conexão e se sua conta é admin.")) } }
         }
     }
 
@@ -104,7 +104,8 @@ struct AdminReportsView: View {
                 Spacer()
                 if let date = report.createdAt { Text(date, style: .relative).font(.play(.caption)).foregroundStyle(.secondary) }
             }
-            Text(report.reason).font(.play(.footnote))
+            Text(report.reasonTitle).font(.play(.footnote))
+            if let details = report.details { Text("“\(details)”").font(.play(.caption)).italic() }
             if let name = report.reportedName { Text("Denunciado: \(name)").font(.play(.caption)).foregroundStyle(.secondary) }
             if let name = report.reporterName { Text("Denunciante: \(name)").font(.play(.caption)).foregroundStyle(.secondary) }
             if report.isOpen {
@@ -112,11 +113,11 @@ struct AdminReportsView: View {
                     if report.canRemoveContent {
                         Button("Remover", role: .destructive) { removing = report }.buttonStyle(.bordered)
                     }
-                    Button("Analisada") { Task { await model.review(report, status: "reviewed") } }.buttonStyle(.bordered)
+                    Button("Resolvida") { Task { await model.review(report, status: "resolved") } }.buttonStyle(.bordered)
                     Button("Descartar") { Task { await model.review(report, status: "dismissed") } }.buttonStyle(.bordered)
                 }.font(.play(.caption, bold: true)).disabled(model.isWorking)
             } else {
-                Text(report.status == "reviewed" ? "Analisada" : "Descartada").font(.play(.caption, bold: true)).foregroundStyle(.secondary)
+                Text(report.status == "dismissed" ? "Descartada" : "Resolvida").font(.play(.caption, bold: true)).foregroundStyle(.secondary)
             }
         }.padding(.vertical, 4)
     }
@@ -193,7 +194,7 @@ struct EventFormSheet: View {
                     Stepper("XP da presença: \(draft.rewardXP)", value: $draft.rewardXP, in: 0...1000, step: 10)
                 }
                 if let event {
-                    Section("QR de presença") { AdminQRCard(title: event.title, payload: AdminQR.eventURL(eventID: event.id)) }
+                    Section("QR de presença") { AdminQRCard(title: event.title, payload: AdminQR.eventCode(eventID: event.id)) }
                     if !event.isFree { AdminDoorSection(model: business, eventID: event.id) }
                 }
             }

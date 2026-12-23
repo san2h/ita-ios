@@ -14,7 +14,8 @@ protocol ClubRepository: Sendable {
     func uploadPhoto(clubID: String, userID: String, jpeg: Data) async throws
 }
 
-/// Denúncias e bloqueios (Guideline 1.2). Tabelas `content_reports` e `user_blocks` (ver `Backend/clubs_moderation.sql`).
+/// Denúncias e bloqueios (Guideline 1.2). Gravação só pelas funções do servidor compartilhadas com o Android
+/// (`reportar_conteudo`, `bloquear_usuario`, `desbloquear_usuario`; ver `20261205140000_conta_moderacao.sql` no repo web).
 protocol ModerationRepository: Sendable {
     func blockedUserIDs(userID: String) async throws -> Set<String>
     func block(userID: String, blockedID: String) async throws
@@ -75,32 +76,14 @@ private struct NewPhoto: Encodable {
     let image_url: String
 }
 
-private struct NewReport: Encodable {
-    let reporter_id: String
-    let content_type: String
-    let content_id: String
-    let reported_user_id: String
-    let club_id: String?
-    let reason: String
-
-    // `club_id` null explícito quando a denúncia é de um usuário.
-    enum CodingKeys: String, CodingKey { case reporter_id, content_type, content_id, reported_user_id, club_id, reason }
-
-    func encode(to encoder: Encoder) throws {
-        var c = encoder.container(keyedBy: CodingKeys.self)
-        try c.encode(reporter_id, forKey: .reporter_id)
-        try c.encode(content_type, forKey: .content_type)
-        try c.encode(content_id, forKey: .content_id)
-        try c.encode(reported_user_id, forKey: .reported_user_id)
-        try c.encode(club_id, forKey: .club_id)
-        try c.encode(reason, forKey: .reason)
-    }
+private struct ReportParams: Encodable {
+    let p_tipo: String
+    let p_alvo_id: String
+    let p_alvo_user: String
+    let p_motivo: String
 }
 
-private struct NewBlock: Encodable {
-    let blocker_id: String
-    let blocked_id: String
-}
+private struct BlockParams: Encodable { let p_user: String }
 
 struct SupabaseClubRepository: ClubRepository {
     let client: SupabaseClient
@@ -184,16 +167,15 @@ struct SupabaseModerationRepository: ModerationRepository {
     }
 
     func block(userID: String, blockedID: String) async throws {
-        try await client.from("user_blocks").insert(NewBlock(blocker_id: userID, blocked_id: blockedID)).execute()
+        try await client.rpc("bloquear_usuario", params: BlockParams(p_user: blockedID)).execute()
     }
 
     func unblock(userID: String, blockedID: String) async throws {
-        try await client.from("user_blocks").delete().eq("blocker_id", value: userID).eq("blocked_id", value: blockedID).execute()
+        try await client.rpc("desbloquear_usuario", params: BlockParams(p_user: blockedID)).execute()
     }
 
     func report(userID: String, target: ReportTarget, reason: ReportReason) async throws {
-        try await client.from("content_reports").insert(NewReport(
-            reporter_id: userID, content_type: target.type, content_id: target.contentID,
-            reported_user_id: target.reportedUserID, club_id: target.clubID, reason: reason.rawValue)).execute()
+        try await client.rpc("reportar_conteudo", params: ReportParams(
+            p_tipo: target.type, p_alvo_id: target.contentID, p_alvo_user: target.reportedUserID, p_motivo: reason.code)).execute()
     }
 }

@@ -48,6 +48,9 @@ struct CheckInResultView: View {
         case .tooFar: "Você está longe"
         case .noLocation: "Precisamos da sua localização"
         case .invalidQR: "QR Code inválido"
+        case .outdatedQR: "QR Code desatualizado"
+        case .loyaltyQR: "Este QR é da fidelidade"
+        case .rejected: "Check-in não aceito"
         case .notFound: "Local não encontrado"
         case .failed: "Não deu certo"
         }
@@ -63,6 +66,9 @@ struct CheckInResultView: View {
             weak ? "O sinal de GPS está fraco. Vá para um lugar aberto e tente de novo."
                  : "Permita a localização do +iTACARÉ em Ajustes e tente de novo. Usamos só para confirmar que você está no local."
         case .invalidQR: "Esse QR Code não é de um check-in do +iTACARÉ."
+        case .outdatedQR: "Este QR é antigo. Peça ao local para mostrar o QR novo do balcão."
+        case .loyaltyQR: "Abra Fidelidade, na tela inicial, e leia este QR por lá para ganhar o selo."
+        case .rejected(let reason): reason
         case .notFound: "Não encontramos esse comércio. Peça para o estabelecimento conferir o QR Code."
         case .failed: "Não foi possível concluir agora. Tente de novo em instantes."
         }

@@ -81,7 +81,7 @@ struct DebugScreenHost: View {
         case .threadChat:
             NavigationStack {
                 ThreadChatView(model: CommunityHub.sample().chat(
-                    for: ChatRoute(kind: .service, threadID: "s1", ownerID: "u2", title: "Aulas de surf com Beto"), userID: SampleClubRepository.me))
+                    for: ChatRoute(kind: .service, threadID: "s1", ownerID: "u2", title: "Aulas de surf com Beto", allowsCompletion: true), userID: SampleClubRepository.me))
             }
         case .quizLevels:
             NavigationStack { QuizView() }
@@ -103,6 +103,8 @@ struct DebugScreenHost: View {
             NavigationStack { AdminFidelityView(content: SampleNewScreens.adminContentModel, model: SampleNewScreens.adminBusinessModel, initialPlace: AdminPlace(id: "m1", name: "Restaurante Mar Aberto", category: "restaurantes")) }
         case .adminReceipts:
             NavigationStack { AdminReceiptsView(model: SampleNewScreens.adminReceiptsModel) }
+        case .loyalty:
+            LoyaltyView(model: LoyaltyViewModel(repository: SampleLoyaltyRepository()))
         case .notificationsBell:
             NotificationsDebugHost(showPanel: false)
         case .notificationsPanel:

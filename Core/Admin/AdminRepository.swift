@@ -17,7 +17,7 @@ protocol AdminRepository: Sendable {
     func addPollOption(pollID: String, text: String) async throws
 }
 
-private struct ReviewParams: Encodable { let p_id: String; let p_status: String }
+private struct ReportStatusUpdate: Encodable { let status: String; let resolved_at: String }
 private struct RemoveParams: Encodable { let p_report_id: String }
 
 private struct EventPayload: Encodable {
@@ -71,12 +71,21 @@ struct SupabaseAdminRepository: AdminRepository {
     let client: SupabaseClient
 
     func reports() async throws -> [AdminReport] {
-        let rows: [Lossy<AdminReport>] = try await client.rpc("admin_list_reports").execute().value
-        return rows.compactMap(\.value)
+        let rows: [Lossy<AdminReport>] = try await client.from("content_reports").select()
+            .order("created_at", ascending: false).limit(200).execute().value
+        let reports = rows.compactMap(\.value)
+        let names = await SupabaseProfileNames(client: client).names(for: Array(Set(reports.flatMap { [$0.reportedID, $0.reporterID].compactMap { $0 } })))
+        return reports.map { report in
+            var copy = report
+            copy.reportedName = report.reportedID.flatMap { names[$0] }
+            copy.reporterName = report.reporterID.flatMap { names[$0] }
+            return copy
+        }
     }
 
     func review(reportID: String, status: String) async throws {
-        try await client.rpc("admin_review_report", params: ReviewParams(p_id: reportID, p_status: status)).execute()
+        try await client.from("content_reports")
+            .update(ReportStatusUpdate(status: status, resolved_at: ISO8601DateFormatter().string(from: Date()))).eq("id", value: reportID).execute()
     }
 
     func removeContent(reportID: String) async throws -> String {

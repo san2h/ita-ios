@@ -17,10 +17,53 @@ struct AdminQRCard: View {
         VStack(spacing: 8) {
             QRCodeView(text: payload, size: 200, label: "QR Code de \(title)")
             Text(title).font(.play(.headline, bold: true)).multilineTextAlignment(.center)
-            Text(payload).font(.play(.caption2)).foregroundStyle(.secondary).textSelection(.enabled).multilineTextAlignment(.center)
+            Text(payload).font(.play(.caption2)).lineLimit(2).foregroundStyle(.secondary).textSelection(.enabled).multilineTextAlignment(.center)
             ShareLink(item: payload) { Label("Compartilhar link", systemImage: "square.and.arrow.up") }.font(.play(.footnote))
         }
         .frame(maxWidth: .infinity)
+    }
+}
+
+/// QR do local com código secreto (check-in ou fidelidade), igual ao "Mídia QR" do painel do Android.
+struct AdminLocalQRSection: View {
+    let repository: AdminContentRepository
+    let place: AdminPlace
+    @State private var kind = AdminQR.Kind.checkIn
+    @State private var token: String?
+    @State private var errorText: String?
+    @State private var isLoading = false
+    @State private var confirmRenew = false
+
+    var body: some View {
+        Section("QR do local") {
+            Picker("Tipo", selection: $kind) { ForEach(AdminQR.Kind.allCases) { Text($0.rawValue).tag($0) } }
+                .pickerStyle(.segmented)
+                .task(id: kind) { await load(renew: false) }
+            if let token {
+                AdminQRCard(title: place.name, payload: AdminQR.url(kind, merchantID: place.id, token: token))
+                Button("Gerar novo código", role: .destructive) { confirmRenew = true }
+                    .disabled(isLoading)
+                    .confirmationDialog("Gerar um código novo?", isPresented: $confirmRenew, titleVisibility: .visible) {
+                        Button("Gerar novo", role: .destructive) { Task { await load(renew: true) } }
+                    } message: { Text("O QR impresso deixa de funcionar e precisa ser trocado.") }
+            } else if let errorText {
+                Text(errorText).font(.play(.footnote)).foregroundStyle(.red)
+            } else {
+                ProgressView().frame(maxWidth: .infinity)
+            }
+        }
+    }
+
+    private func load(renew: Bool) async {
+        if !renew { token = nil }
+        errorText = nil; isLoading = true
+        defer { isLoading = false }
+        do { token = try await repository.qrToken(kind, merchantID: place.id, renew: renew) }
+        catch is CancellationError {}
+        catch {
+            token = nil
+            errorText = ServerMessage.text(from: error) ?? "Não foi possível gerar o QR."
+        }
     }
 }
 
@@ -99,7 +142,7 @@ struct PlaceFormSheet: View {
                     linkField("Serviço", $draft.serviceURL)
                 }
                 if let place {
-                    Section("QR de check-in") { AdminQRCard(title: place.name, payload: AdminQR.checkInURL(merchantID: place.id)) }
+                    AdminLocalQRSection(repository: model.repository, place: place)
                 }
             }
             .navigationTitle(place == nil ? "Novo local" : "Editar local")

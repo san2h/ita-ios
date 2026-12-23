@@ -24,8 +24,20 @@ final class MerchantCategoryTests: XCTestCase {
         XCTAssertEqual(MerchantCategory.style(for: "Cafés").emoji, "☕")
     }
 
+    func testOldSpellingsMatchTheAndroidGroups() {
+        for (raw, group) in [("Pousada", "Hospedagem"), ("PousadaHotel", "Hospedagem"), ("restaurante", "Restaurantes"), ("Bar", "Bares"),
+                             ("Escola de Surf", "Escola de Surf"), ("Praça", "Praças")] {
+            XCTAssertTrue(MerchantCategory.belongs(raw, to: group), raw)
+        }
+        XCTAssertEqual(MerchantCategory.groups(for: "Cultura, Cafés").map(\.id), ["Cafés", "Cultura"])
+        XCTAssertTrue(MerchantCategory.usesLargePin(category: "Cultura, Cafés", isPartner: false))
+        // "bar" só vale como palavra inteira.
+        XCTAssertFalse(MerchantCategory.belongs("Barbearia", to: "Bares"))
+        XCTAssertTrue(MerchantCategory.belongs("Hotel", to: "pousada"))
+    }
+
     func testUnknownCategoryFallsBackToPin() {
-        XCTAssertEqual(MerchantCategory.style(for: "oficinas").emoji, "📍")
+        XCTAssertEqual(MerchantCategory.style(for: "xyz").emoji, "📍")
         XCTAssertEqual(MerchantCategory.style(for: nil).emoji, "📍")
     }
 }

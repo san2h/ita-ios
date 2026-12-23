@@ -7,10 +7,13 @@ struct AccountSection: View {
     @Environment(\.openURL) private var openURL
     @State private var showBlocked = false
     @State private var showDelete = false
+    @State private var showPassword = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             Text("Conta e privacidade").font(.play(.headline, bold: true)).padding(.bottom, 8)
+            row(environment.auth.hasPassword ? "Mudar senha" : "Criar senha", symbol: "key") { showPassword = true }
+            Divider()
             row("Usuários bloqueados", symbol: "hand.raised") { showBlocked = true }
             Divider()
             row("Política de privacidade", symbol: "lock.shield") { openURL(AppConfig.privacyURL) }
@@ -24,6 +27,7 @@ struct AccountSection: View {
         .cardStyle()
         .sheet(isPresented: $showBlocked) { BlockedUsersSheet() }
         .sheet(isPresented: $showDelete) { DeleteAccountSheet() }
+        .sheet(isPresented: $showPassword) { ChangePasswordSheet() }
     }
 
     private func row(_ title: String, symbol: String, tint: Color = .primary, action: @escaping () -> Void) -> some View {
