@@ -47,6 +47,15 @@ enum DebugLaunch {
         case checkInSuccess
         case checkInTooFar
         case quizLevels, eventsSample, eventDetail, atitudeSample, atitudePoll, atitudeLeague, adminSample, adminPlaces, adminClaims, adminFidelity, adminReceipts, notificationsBell, notificationsPanel, loyalty
+        case welcome, welcomeBenefits, welcomeImpact, homeShortcuts, homeAd
+    }
+
+    /// Telas de fundo creme (a barra de status precisa ficar escura no print).
+    static var prefersLight: Bool {
+        switch screen {
+        case .login, .loginPhone, .loginCode, .forgotPassword: true
+        default: false
+        }
     }
 
     static var initialTab: AppTab? {
@@ -81,6 +90,8 @@ enum DebugLaunch {
              .eventsSample, .eventDetail, .atitudeSample, .atitudePoll, .atitudeLeague, .adminSample, .adminPlaces, .adminClaims, .adminFidelity, .adminReceipts, .notificationsBell, .notificationsPanel, .loyalty:
             .preview(signedIn: true, userType: "premium_user", userID: UUID(uuidString: SampleClubRepository.me))
         case .premiumLocked: .preview(signedIn: true, userType: "free")
+        case .homeSample, .homeSampleBottom, .homeAd, .homeShortcuts:
+            .preview(signedIn: true, userType: "free", userID: UUID(uuidString: SampleClubRepository.me), fullName: "Marina Souza")
         case .none: nil
         default: .preview(signedIn: false)
         }

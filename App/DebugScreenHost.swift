@@ -12,9 +12,9 @@ struct DebugScreenHost: View {
         case .login:
             LoginView(model: LoginViewModel(auth: environment.auth))
         case .loginPhone:
-            LoginView(model: loginModel { $0.method = .phone; $0.phone = "73999999999" })
+            LoginView(model: loginModel { $0.select(.phone); $0.phone = "73999999999" })
         case .loginCode:
-            LoginView(model: loginModel { $0.method = .phone; $0.phone = "73999999999"; $0.step = .phoneCode })
+            LoginView(model: loginModel { $0.select(.phone); $0.phone = "73999999999"; $0.step = .phoneCode })
         case .register:
             authStack { RegisterView(model: RegisterViewModel(auth: environment.auth)) }
         case .registerCode:
@@ -45,9 +45,19 @@ struct DebugScreenHost: View {
         case .guideChatLoading:
             NavigationStack { GuideView(model: GuideChatViewModel.sample(loading: true)) }
         case .homeSample:
-            NavigationStack { HomeView(model: sampleHome(empty: false)) }
+            withTabBar { HomeView(model: sampleHome(empty: false)) }
         case .homeSampleBottom:
-            NavigationStack { HomeView(model: sampleHome(empty: false), startsAtBottom: true) }
+            withTabBar { HomeView(model: sampleHome(empty: false), startsAtBottom: true) }
+        case .homeAd:
+            withTabBar { HomeView(model: sampleHome(empty: false, hasTopAd: true)) }
+        case .homeShortcuts:
+            HomeShortcutsSheet(store: environment.shortcuts)
+        case .welcome:
+            WelcomeView { _ in }
+        case .welcomeBenefits:
+            WelcomeView(step: .benefits) { _ in }
+        case .welcomeImpact:
+            WelcomeView(step: .impact) { _ in }
         case .profileDashboard:
             NavigationStack { ProfileView(injectedModel: ProfileViewModel.sample()) }
         case .profileDashboardBottom:
@@ -120,12 +130,21 @@ struct DebugScreenHost: View {
         case .liveRides:
             DebugLiveRides()
         case .homeEmpty:
-            NavigationStack { HomeView(model: sampleHome(empty: true)) }
+            withTabBar { HomeView(model: sampleHome(empty: true)) }
         }
     }
 
-    private func sampleHome(empty: Bool) -> HomeViewModel {
-        HomeViewModel(content: SampleHomeRepository(isEmpty: empty), merchants: SampleMerchantRepository(),
+    /// Tela com a barra inferior do app, como o usuário vê.
+    private func withTabBar<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
+        VStack(spacing: 0) {
+            NavigationStack { content() }
+            MainTabBar(selection: .constant(.home), isPremium: false)
+        }
+        .background(Color.night.ignoresSafeArea())
+    }
+
+    private func sampleHome(empty: Bool, hasTopAd: Bool = false) -> HomeViewModel {
+        HomeViewModel(content: SampleHomeRepository(isEmpty: empty, hasTopAd: hasTopAd), merchants: SampleMerchantRepository(),
                       weather: SampleWeatherService())
     }
 
@@ -143,7 +162,6 @@ struct DebugScreenHost: View {
 
     private func authStack<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
         NavigationStack { content() }
-            .preferredColorScheme(.dark)
             .tint(Color.brand)
     }
 }

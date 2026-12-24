@@ -14,7 +14,7 @@ struct NotificationBellButton: View {
             model.openPanel()
             isOpen = true
         } label: {
-            Image(systemName: "bell.fill")
+            AppIcon("bell", size: 24)
                 .overlay(alignment: .topTrailing) {
                     if let text = NotificationRules.badgeText(model.unreadCount) {
                         Text(text)
@@ -23,10 +23,11 @@ struct NotificationBellButton: View {
                             .padding(.horizontal, 4)
                             .frame(minWidth: 16, minHeight: 16)
                             .background(Color.red, in: Capsule())
-                            .offset(x: 9, y: -7)
+                            .offset(x: 7, y: -6)
                     }
                 }
         }
+        .tint(Color(hex: 0xA5F3FC))
         .accessibilityLabel("Notificações")
         .accessibilityValue(model.unreadCount > 0 ? "\(model.unreadCount) novas" : "nenhuma nova")
         .sheet(isPresented: $isOpen, onDismiss: { model.closePanel() }) {

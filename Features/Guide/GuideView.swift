@@ -8,7 +8,7 @@ struct GuideScreen: View {
         if environment.aiConsent.isGranted {
             GuideView(model: environment.guideChat)
         } else {
-            AIConsentView()
+            AIConsentView().onAppear { environment.pendingGuideVoice = false }
         }
     }
 }
@@ -48,6 +48,7 @@ struct GuideView: View {
             .onChange(of: model.isLoading) { scrollToEnd(proxy) }
         }
         .safeAreaInset(edge: .bottom, spacing: 0) { inputBar }
+        .nightBackground()
         .navigationTitle("Guia IA")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -63,7 +64,9 @@ struct GuideView: View {
         }
         .onAppear {
             voiceInput.onEnd = { text in model.send(text) }
+            startPendingVoice()
         }
+        .onChange(of: environment.pendingGuideVoice) { startPendingVoice() }
         .onDisappear {
             speech.stop()
             if voiceInput.isListening { voiceInput.stop() }
@@ -150,6 +153,14 @@ struct GuideView: View {
         }
         .padding(.vertical, 8)
         .background(.bar)
+    }
+
+    /// Microfone da Home: a conversa já abre ouvindo.
+    private func startPendingVoice() {
+        guard environment.pendingGuideVoice else { return }
+        environment.pendingGuideVoice = false
+        speech.stop()
+        if !voiceInput.isListening { voiceInput.toggle() }
     }
 
     private func isLoadingAudio(_ id: UUID) -> Bool {

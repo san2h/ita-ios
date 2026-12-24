@@ -28,6 +28,8 @@ enum AppConfig {
     static let supportEmail = "1tick.appteam@gmail.com"
     static let privacyURL = webBaseURL.appendingPathComponent("privacy")
     static let termsURL = webBaseURL.appendingPathComponent("terms")
+    /// Versão dos Termos gravada no aceite do cadastro (`VERSAO_TERMOS` do Register.jsx).
+    static let termsVersion = "2026-12"
     static let supportURL = webBaseURL.appendingPathComponent("support")
 
     /// Link único de download do app, usado no QR e no compartilhamento ("Baixe o App +iTA").

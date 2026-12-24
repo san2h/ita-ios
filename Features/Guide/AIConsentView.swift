@@ -45,6 +45,7 @@ struct AIConsentView: View {
             }
             .padding(24)
         }
+        .nightBackground()
         .navigationTitle("Guia IA")
         .navigationBarTitleDisplayMode(.inline)
     }

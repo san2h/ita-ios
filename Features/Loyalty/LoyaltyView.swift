@@ -30,6 +30,7 @@ struct LoyaltyView: View {
                 }
                 .padding(16)
             }
+            .nightBackground()
             .navigationTitle("Fidelidade")
             .navigationBarTitleDisplayMode(.inline)
             .refreshable { await model.load() }

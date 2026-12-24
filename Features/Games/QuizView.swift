@@ -10,6 +10,7 @@ struct QuizView: View {
             else if model.isFinished { finished }
             else { question }
         }
+        .nightBackground()
         .navigationTitle("Quiz Itacaré")
         .navigationBarTitleDisplayMode(.inline)
         .onReceive(timer) { _ in model.tick() }
@@ -39,7 +40,7 @@ struct QuizView: View {
                             if best > 0 { Label("\(best)", systemImage: "trophy.fill").font(.play(.caption, bold: true)).foregroundStyle(Color.partnerGold) }
                         }
                         .padding(14)
-                        .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 16))
+                        .background(Color.surface, in: RoundedRectangle(cornerRadius: 16))
                     }.buttonStyle(.plain)
                 }
                 Text("A pontuação fica só no seu aparelho.").font(.play(.caption)).foregroundStyle(.secondary).padding(.top, 4)
@@ -82,10 +83,10 @@ struct QuizView: View {
     }
 
     private func background(_ i: Int, _ q: QuizQuestion) -> Color {
-        guard model.showsResult else { return Color(.secondarySystemBackground) }
+        guard model.showsResult else { return Color.surface }
         if i == q.answer { return .green }
         if model.selected == i { return .red }
-        return Color(.secondarySystemBackground)
+        return Color.surface
     }
 
     private var finished: some View {

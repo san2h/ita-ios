@@ -77,6 +77,7 @@ struct PremiumView: View {
                 if session.isPremium { content } else { locked }
             }
         }
+        .nightBackground()
         .navigationTitle("+iTA")
         .navigationBarTitleDisplayMode(.inline)
         .onAppear(perform: consumePendingTab)
@@ -119,7 +120,7 @@ struct PremiumView: View {
                                 .font(.play(.footnote, bold: true))
                                 .padding(.horizontal, 12).padding(.vertical, 8)
                                 .foregroundStyle(section == selected ? Color.white : Color.primary)
-                                .background(section == selected ? Color.brand : Color(.secondarySystemBackground), in: Capsule())
+                                .background(section == selected ? Color.brand : Color.surface, in: Capsule())
                         }
                         .buttonStyle(.plain)
                         .accessibilityAddTraits(section == selected ? .isSelected : [])

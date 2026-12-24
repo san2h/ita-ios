@@ -1,12 +1,11 @@
 import SwiftUI
 
-/// Início (+iTACARÉ): surf e clima, anúncio, atalhos, parceiros, promoções, notícias e agenda.
-/// As seções seguem a ordem do `Home.jsx` do web e carregam de forma independente.
+/// Início (+iTACARÉ), na ordem do `Home.jsx`: Guia IA, tempo e mar, anúncio ou parceiro, atalhos, promoções,
+/// parceiros, agenda, notícias e alertas de desconto. Cada seção carrega de forma independente.
 struct HomeView: View {
     @Environment(AppEnvironment.self) private var environment
-    @Environment(\.colorScheme) private var colorScheme
     @Bindable var model: HomeViewModel
-    /// Só para os prints do CI: abre rolado até o fim, para fotografar notícias e agenda.
+    /// Só para os prints do CI: abre rolado até o fim, para fotografar notícias e alertas.
     var startsAtBottom = false
 
     @State private var promoDetail: Promotion?
@@ -17,45 +16,48 @@ struct HomeView: View {
     var body: some View {
         ScrollView {
             VStack(spacing: 22) {
-                if case let .loaded(ad?) = model.topAd {
-                    TopAdBanner(promotion: ad) { open(ad, countsClick: true) }
-                }
+                GuideBar(onOpen: { environment.selectedTab = .guide }, onVoice: {
+                    environment.pendingGuideVoice = true
+                    environment.selectedTab = .guide
+                })
 
-                Button { openQuickAction(QuickAction.surf) } label: {
+                Button { environment.selectedTab = .map } label: {
                     WeatherCardView(conditions: model.conditions, isLoading: model.isLoadingConditions)
                 }
                 .buttonStyle(.plain)
 
-                if let alerts = model.discountAlerts.value, !alerts.isEmpty {
-                    DiscountAlertsSection(alerts: alerts) { open($0) }
-                }
+                topBanner
 
-                QuickActionsGrid(actions: QuickAction.all.filter(\.isAvailable), isPremium: environment.session.isPremium, onTap: openQuickAction)
+                QuickActionsGrid(actions: environment.shortcuts.actions, isPremium: environment.session.isPremium, onTap: openQuickAction)
+
+                if let promotions = model.promotions.value, !promotions.isEmpty {
+                    ActivePromotionsSection(promotions: promotions, onSeeAll: { environment.selectedTab = .premium }) { open($0) }
+                }
 
                 if let partners = model.partners.value, !partners.isEmpty {
                     PartnersSection(partners: partners) { merchantDetail = $0 }
                 }
 
-                if let promotions = model.promotions.value, !promotions.isEmpty {
-                    ActivePromotionsSection(promotions: promotions) { open($0) }
+                if let events = model.events.value, !events.isEmpty {
+                    EventsSection(events: events) { standalone = .events }
                 }
 
                 NewsSection(state: model.news, selected: model.newsCategory) { category in
                     Task { await model.selectNewsCategory(category) }
                 }
 
-                if let events = model.events.value, !events.isEmpty {
-                    EventsSection(events: events)
+                if let alerts = model.discountAlerts.value, !alerts.isEmpty {
+                    DiscountAlertsSection(alerts: alerts) { open($0) }
                 }
             }
-            .padding(.horizontal, 16)
-            .padding(.top, 8)
-            .padding(.bottom, 24)
+            .padding(.horizontal, 20)
+            .padding(.top, 10)
+            .padding(.bottom, 40)
         }
         .defaultScrollAnchor(startsAtBottom ? .bottom : .top)
-        .background(alignment: .top) { lighthouse }
-        .navigationTitle("+iTACARÉ")
-        .navigationBarTitleDisplayMode(.inline)
+        .safeAreaInset(edge: .top, spacing: 0) { HomeTopBar() }
+        .background { lighthouse }
+        .toolbar(.hidden, for: .navigationBar)
         .task { await model.load() }
         .refreshable { await model.load() }
         .sheet(item: $promoDetail) { PromoDetailSheet(promotion: $0) }
@@ -80,20 +82,24 @@ struct HomeView: View {
         }
     }
 
-    /// Farol de Itacaré ao fundo, bem suave (só no modo escuro, como o fundo escuro do web).
+    /// Anúncio do topo; sem anúncio ativo, os parceiros se revezam.
     @ViewBuilder
-    private var lighthouse: some View {
-        if colorScheme == .dark {
-            Image("Lighthouse")
-                .resizable()
-                .scaledToFill()
-                .frame(height: 360)
-                .clipped()
-                .opacity(0.22)
-                .mask(LinearGradient(colors: [.black, .clear], startPoint: .top, endPoint: .bottom))
-                .ignoresSafeArea()
-                .accessibilityHidden(true)
+    private var topBanner: some View {
+        switch model.topAd {
+        case .loading: EmptyView()
+        case let .loaded(.some(ad)): TopAdBanner(promotion: ad) { open(ad, countsClick: true) }
+        case .loaded(.none), .failed: PartnerSpotlight(partners: model.spotlight) { merchantDetail = $0 }
         }
+    }
+
+    /// Farol de Itacaré fixo ao fundo, escurecendo até o navy.
+    private var lighthouse: some View {
+        Color.night
+            .overlay { Image("Lighthouse").resizable().scaledToFill() }
+            .overlay(LinearGradient(colors: [Color.night.opacity(0.6), Color.night.opacity(0.8), Color.night], startPoint: .top, endPoint: .bottom))
+            .clipped()
+            .ignoresSafeArea()
+            .accessibilityHidden(true)
     }
 
     private func open(_ promotion: Promotion, countsClick: Bool = false) {

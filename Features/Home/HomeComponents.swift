@@ -1,30 +1,72 @@
 import SwiftUI
 
+/// Título de seção da Home (caixa-alta, ícone colorido), com botão ou selo à direita.
 struct SectionHeader: View {
+    enum Trailing {
+        case badge(String)
+        case action(String, () -> Void)
+    }
+
     let title: String
-    let symbol: String
-    var tint: Color = .brand
-    var badge: String?
+    var icon: String?
+    var tint: Color = Color(hex: 0x34D399)
+    var trailing: Trailing?
 
     var body: some View {
-        HStack {
-            Label {
-                Text(title.uppercased()).font(.play(.subheadline, bold: true))
-            } icon: {
-                Image(systemName: symbol).foregroundStyle(tint)
-            }
-            Spacer()
-            if let badge {
-                Text(badge)
-                    .font(.play(.caption2, bold: true))
-                    .padding(.horizontal, 8)
-                    .padding(.vertical, 3)
-                    .background(tint.opacity(0.18), in: Capsule())
-                    .foregroundStyle(tint)
+        HStack(spacing: 8) {
+            if let icon { AppIcon(icon, size: 20).foregroundStyle(tint) } else { Image("PartnerSeal").resizable().scaledToFit().frame(height: 30).accessibilityHidden(true) }
+            Text(title.uppercased())
+                .font(.play(.subheadline, bold: true)).foregroundStyle(.white)
+                .lineLimit(1).minimumScaleFactor(0.8)
+                .accessibilityAddTraits(.isHeader)
+            Spacer(minLength: 6)
+            switch trailing {
+            case let .badge(text): pill(text)
+            case let .action(text, run): Button(action: run) { pill(text).frame(minHeight: 44).contentShape(Rectangle()) }.buttonStyle(.plain)
+            case nil: EmptyView()
             }
         }
         .padding(.horizontal, 4)
-        .accessibilityAddTraits(.isHeader)
+        .frame(minHeight: 44)
+    }
+
+    private func pill(_ text: String) -> some View {
+        Text(text.uppercased())
+            .font(.play(.caption2, bold: true))
+            .foregroundStyle(Color.cyanSoft)
+            .padding(.horizontal, 12)
+            .frame(minHeight: 26)
+            .background(Color(hex: 0x1E3A8A, opacity: 0.6), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 8, style: .continuous).strokeBorder(Color(hex: 0x1D4ED8, opacity: 0.5)))
+    }
+}
+
+/// Fundo dos cartões da Home: navy com contorno azul.
+private struct HomeCard: ViewModifier {
+    var radius: CGFloat = 24
+
+    func body(content: Content) -> some View {
+        content
+            .background(Color.surface.opacity(0.96))
+            .clipShape(RoundedRectangle(cornerRadius: radius, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: radius, style: .continuous).strokeBorder(Color.surfaceLine))
+    }
+}
+
+private extension View {
+    func homeCard(radius: CGFloat = 24) -> some View { modifier(HomeCard(radius: radius)) }
+}
+
+/// Faixa horizontal que sangra até a borda da tela, com encaixe no cartão.
+private struct CardRow<Content: View>: View {
+    @ViewBuilder var content: () -> Content
+
+    var body: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(alignment: .top, spacing: 14) { content() }.scrollTargetLayout()
+        }
+        .scrollTargetBehavior(.viewAligned)
+        .scrollClipDisabled()
     }
 }
 
@@ -78,10 +120,10 @@ struct TopAdBanner: View {
             }
             .frame(height: 150)
             .frame(maxWidth: .infinity)
-            .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+            .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 24, style: .continuous).strokeBorder(Color.publicCyan.opacity(0.2)))
             .overlay(alignment: .bottomTrailing) {
-                Image(systemName: "arrow.up.right")
-                    .font(.system(size: 14, weight: .heavy))
+                AppIcon("arrow-up-right", size: 20)
                     .foregroundStyle(.black)
                     .frame(width: 38, height: 38)
                     .background(Color.publicCyan, in: RoundedRectangle(cornerRadius: 12))
@@ -93,158 +135,90 @@ struct TopAdBanner: View {
     }
 }
 
-/// Atalhos da Home: todas as seções do app, inclusive as que ainda não têm tela nativa
-/// (aparecem com "Em breve" e passam a abrir assim que a tela existir; ver `isAvailable`).
-/// Os do +iTA (`isRestricted`) têm cadeado para quem não é Premium.
-struct QuickAction: Identifiable, Equatable {
-    let id: String
-    let title: String
-    let symbol: String
-    let colors: [Color]
-    /// Sub-aba do +iTA que o atalho abre (ids iguais às abas do `Premium.jsx`). `nil` = tela própria, fora do +iTA.
-    let premiumTab: String?
-    /// Exige plano Premium (igual a `isRestricted` do `QuickActions.jsx`).
-    let isRestricted: Bool
-    /// `false` enquanto a tela nativa não existe: o atalho aparece, mas mostra "Em breve".
-    let isAvailable: Bool
-
-    private init(_ id: String, _ title: String, _ symbol: String, _ colors: [UInt32], premiumTab: String? = nil,
-                 restricted: Bool = true, available: Bool? = nil) {
-        self.id = id
-        self.title = title
-        self.symbol = symbol
-        self.colors = colors.map { Color(hex: $0) }
-        self.premiumTab = premiumTab
-        self.isRestricted = restricted
-        // Atalhos do +iTA já levam à aba +iTA; os demais só abrem quando a tela própria for criada.
-        self.isAvailable = available ?? (premiumTab != nil)
-    }
-
-    static let surf = QuickAction("surf", "Surf", "water.waves", [0x2563EB, 0x06B6D4], premiumTab: "surf")
-
-    /// Ordem do web (`QuickActions.jsx`) + as demais sub-abas do +iTA (Serviços, Clubes, Salve!, BnB).
-    static let all: [QuickAction] = [
-        QuickAction("atitude", "Atitude Positiva", "peacesign", [0x10B981, 0x34D399], restricted: false, available: true),
-        QuickAction("events", "Eventos", "calendar", [0x0EA5E9, 0x38BDF8], restricted: false, available: true),
-        QuickAction("games", "Quiz", "questionmark.bubble.fill", [0xF59E0B, 0xFBBF24], restricted: false, available: true),
-        QuickAction("loyalty", "Fidelidade", "giftcard.fill", [0xD97706, 0xF59E0B], restricted: false, available: true),
-        surf,
-        QuickAction("delivery", "Delivery", "fork.knife", [0xEF4444, 0xF87171], premiumTab: "delivery"),
-        QuickAction("marketplace", "Mercado", "bag.fill", [0x14B8A6, 0x2DD4BF], premiumTab: "marketplace"),
-        QuickAction("rides", "Caronas", "car.fill", [0x3B82F6, 0x60A5FA], premiumTab: "rides"),
-        QuickAction("community", "@+iTAgram", "camera.fill", [0xEC4899, 0xF472B6]),
-        QuickAction("services", "Serviços", "wrench.and.screwdriver.fill", [0x8B5CF6, 0xA78BFA], premiumTab: "services"),
-        QuickAction("clubs", "Clubes", "crown.fill", [0xD97706, 0xFBBF24], premiumTab: "clubs"),
-        QuickAction("salve", "Salve!", "light.beacon.max.fill", [0xDC2626, 0xF87171], premiumTab: "salve"),
-        QuickAction("rentals", "BnB", "house.fill", [0x0D9488, 0x5EEAD4], premiumTab: "rentals"),
-    ]
-}
-
-/// Grade de atalhos (4 por linha, quebra em várias linhas).
-struct QuickActionsGrid: View {
-    let actions: [QuickAction]
-    let isPremium: Bool
-    let onTap: (QuickAction) -> Void
-
-    private let columns = Array(repeating: GridItem(.flexible(), spacing: 8, alignment: .top), count: 4)
+/// "Promoções ativas": alertas urgentes (faixa dourada com contagem regressiva) + ofertas em cartões.
+struct ActivePromotionsSection: View {
+    let promotions: [Promotion]
+    let onSeeAll: () -> Void
+    let onTap: (Promotion) -> Void
 
     var body: some View {
-        LazyVGrid(columns: columns, spacing: 14) {
-            ForEach(actions) { action in
-                Button { onTap(action) } label: { tile(action) }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel(label(for: action))
-            }
-        }
-    }
-
-    private func label(for action: QuickAction) -> String {
-        if !action.isAvailable { return "\(action.title), em breve" }
-        return action.isRestricted && !isPremium ? "\(action.title), exclusivo Premium" : action.title
-    }
-
-    private func tile(_ action: QuickAction) -> some View {
-        VStack(spacing: 6) {
-            Image(systemName: action.symbol)
-                .font(.system(size: 22, weight: .semibold))
-                .foregroundStyle(.white)
-                .frame(width: 56, height: 56)
-                .background(LinearGradient(colors: action.colors, startPoint: .topLeading, endPoint: .bottomTrailing),
-                            in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-                .opacity(action.isAvailable ? 1 : 0.55)
-                .overlay(alignment: .topTrailing) {
-                    if action.isRestricted && !isPremium && action.isAvailable {
-                        Image(systemName: "lock.fill")
-                            .font(.system(size: 10))
-                            .foregroundStyle(Color.partnerGold)
-                            .padding(4)
-                            .background(Color(hex: 0x050B14), in: Circle())
-                            .offset(x: 4, y: -4)
-                    }
-                }
-                .overlay(alignment: .bottom) {
-                    if !action.isAvailable {
-                        Text("Em breve")
-                            .font(.system(size: 9, weight: .bold))
-                            .padding(.horizontal, 6).padding(.vertical, 2)
-                            .background(Color(hex: 0x050B14), in: Capsule())
-                            .foregroundStyle(.white)
-                            .offset(y: 6)
-                    }
-                }
-            Text(action.title)
-                .font(.play(.caption, bold: true))
-                .foregroundStyle(.primary)
-                .lineLimit(1)
-                .minimumScaleFactor(0.75)
-        }
-        .frame(maxWidth: .infinity)
-    }
-}
-
-/// "Parceiros em destaque": carrossel horizontal; tocar abre o mesmo detalhe do Mapa.
-struct PartnersSection: View {
-    let partners: [Merchant]
-    let onTap: (Merchant) -> Void
-
-    var body: some View {
+        let urgent = promotions.filter(\.isUrgentAlert)
+        let normal = promotions.filter { !$0.isUrgentAlert }
         VStack(alignment: .leading, spacing: 10) {
-            SectionHeader(title: "Parceiros em destaque", symbol: "crown.fill", tint: .partnerGold, badge: "Premium")
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 12) {
-                    ForEach(partners) { partner in
-                        Button { onTap(partner) } label: { card(partner) }.buttonStyle(.plain)
+            SectionHeader(title: "Promoções ativas", icon: "percent", trailing: .action("Ver todas", onSeeAll))
+            ForEach(urgent) { promo in
+                Button { onTap(promo) } label: { alert(promo) }.buttonStyle(.plain)
+            }
+            if !normal.isEmpty {
+                CardRow {
+                    ForEach(normal) { promo in
+                        Button { onTap(promo) } label: { card(promo) }.buttonStyle(.plain)
                     }
                 }
-                .padding(.horizontal, 2)
             }
-            .scrollClipDisabled()
         }
     }
 
-    private func card(_ partner: Merchant) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
-            MerchantLogo(merchant: partner, emojiSize: 34)
-                .frame(width: 148, height: 96)
-                .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-                .overlay(alignment: .topLeading) {
-                    Text("PARCEIRO")
-                        .font(.play(.caption2, bold: true))
-                        .padding(.horizontal, 6).padding(.vertical, 2)
-                        .background(Color(hex: 0x050B14, opacity: 0.9), in: RoundedRectangle(cornerRadius: 5))
-                        .foregroundStyle(Color.publicCyan)
-                        .padding(6)
+    private func alert(_ promo: Promotion) -> some View {
+        HStack(spacing: 12) {
+            AppIcon("bell-ring", size: 20)
+                .frame(width: 40, height: 40)
+                .background(Color(hex: 0xEAB308, opacity: 0.2), in: Circle())
+            VStack(alignment: .leading, spacing: 3) {
+                Text(promo.title.uppercased()).font(.play(.subheadline, bold: true)).lineLimit(1)
+                if let description = promo.description {
+                    Text(description).font(.play(.caption)).foregroundStyle(Color(hex: 0xFEF9C3, opacity: 0.8)).lineLimit(1)
                 }
-            Text(partner.name).font(.play(.subheadline, bold: true)).lineLimit(1)
-            Text((partner.category ?? "Comércio").uppercased())
-                .font(.play(.caption2, bold: true)).foregroundStyle(Color.publicCyan).lineLimit(1)
-            Label(partner.address.map { String($0.split(separator: "-").first ?? "Itacaré").trimmingCharacters(in: .whitespaces) } ?? "Itacaré",
-                  systemImage: "mappin.circle.fill")
-                .font(.play(.caption2)).foregroundStyle(.secondary).lineLimit(1)
+            }
+            Spacer(minLength: 6)
+            if let end = promo.expirationDate {
+                HStack(spacing: 5) { AppIcon("clock", size: 13); CountdownText(until: end) }
+                    .padding(.horizontal, 9).padding(.vertical, 7)
+                    .background(Color(hex: 0xEAB308, opacity: 0.1), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                    .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).strokeBorder(Color(hex: 0xEAB308, opacity: 0.35)))
+            }
         }
-        .padding(10)
-        .frame(width: 168, alignment: .leading)
-        .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .foregroundStyle(Color(hex: 0xFACC15))
+        .padding(14)
+        .background(Color(hex: 0x2A2410, opacity: 0.94), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(Color(hex: 0xEAB308, opacity: 0.45)))
+        .accessibilityElement(children: .combine)
+    }
+
+    private func card(_ promo: Promotion) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Color(hex: 0x064E3B, opacity: 0.45)
+                .overlay {
+                    RemoteImage(urlString: promo.imageURL) { AppIcon("tag", size: 34).foregroundStyle(Color(hex: 0x34D399)) }
+                }
+                .frame(height: 88)
+                .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(Color.surfaceLine))
+            Text(promo.title).font(.play(.subheadline, bold: true)).foregroundStyle(.white).lineLimit(2).padding(.top, 4)
+            Text("De: \(promo.merchantName ?? "Estabelecimento")").font(.play(.caption)).foregroundStyle(Color(hex: 0x94A3B8)).lineLimit(1)
+            Spacer(minLength: 0)
+            Color.surfaceLine.frame(height: 1)
+            HStack {
+                if promo.couponCode != nil || promo.discountValue != nil {
+                    HStack(spacing: 5) {
+                        AppIcon("ticket", size: 14)
+                        Text(promo.discountValue ?? "Cupom").font(.play(.caption2, bold: true)).lineLimit(1)
+                    }
+                    .foregroundStyle(Color(hex: 0x34D399))
+                    .padding(.horizontal, 8).frame(minHeight: 24)
+                    .background(Color(hex: 0x064E3B, opacity: 0.5), in: RoundedRectangle(cornerRadius: 7, style: .continuous))
+                    .overlay(RoundedRectangle(cornerRadius: 7, style: .continuous).strokeBorder(Color(hex: 0x059669, opacity: 0.4)))
+                } else {
+                    Text("Oferta local").font(.play(.caption2, bold: true)).foregroundStyle(Color(hex: 0x93C5FD))
+                }
+                Spacer()
+                AppIcon("arrow-right", size: 17).foregroundStyle(Color(hex: 0x34D399))
+            }
+            .frame(minHeight: 28)
+        }
+        .padding(14)
+        .frame(width: 204, height: 232, alignment: .topLeading)
+        .homeCard()
         .accessibilityElement(children: .combine)
     }
 }
@@ -262,86 +236,60 @@ struct CountdownText: View {
     }
 }
 
-/// "Promoções ativas": alertas urgentes (faixa amarela com contagem regressiva) + ofertas em cartões.
-struct ActivePromotionsSection: View {
-    let promotions: [Promotion]
-    let onTap: (Promotion) -> Void
+/// "Parceiros em destaque": carrossel horizontal; tocar abre o mesmo detalhe do Mapa.
+struct PartnersSection: View {
+    let partners: [Merchant]
+    let onTap: (Merchant) -> Void
 
     var body: some View {
-        let urgent = promotions.filter(\.isUrgentAlert)
-        let normal = promotions.filter { !$0.isUrgentAlert }
         VStack(alignment: .leading, spacing: 10) {
-            SectionHeader(title: "Promoções ativas", symbol: "percent", tint: .brand)
-            ForEach(urgent) { promo in
-                Button { onTap(promo) } label: {
-                    HStack(spacing: 10) {
-                        Image(systemName: "bell.badge.fill").foregroundStyle(Color.partnerGold)
-                            .frame(width: 32, height: 32)
-                            .background(Color.partnerGold.opacity(0.2), in: Circle())
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(promo.title.uppercased()).font(.play(.footnote, bold: true)).lineLimit(1)
-                            if let description = promo.description {
-                                Text(description).font(.play(.caption)).foregroundStyle(.secondary).lineLimit(1)
-                            }
-                        }
-                        Spacer(minLength: 6)
-                        if let end = promo.expirationDate {
-                            Label { CountdownText(until: end) } icon: { Image(systemName: "clock") }
-                                .font(.play(.caption2, bold: true))
-                                .padding(.horizontal, 8).padding(.vertical, 5)
-                                .background(Color.partnerGold.opacity(0.15), in: RoundedRectangle(cornerRadius: 8))
-                        }
-                    }
-                    .foregroundStyle(Color(hex: 0xB45309))
-                    .padding(12)
-                    .background(Color.partnerGold.opacity(0.12), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-                    .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(Color.partnerGold.opacity(0.35)))
+            SectionHeader(title: "Parceiros em destaque", trailing: .badge("Premium"))
+            CardRow {
+                ForEach(partners) { partner in
+                    Button { onTap(partner) } label: { card(partner) }.buttonStyle(.plain)
                 }
-                .buttonStyle(.plain)
-            }
-            if !normal.isEmpty {
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: 12) {
-                        ForEach(normal) { promo in
-                            Button { onTap(promo) } label: { card(promo) }.buttonStyle(.plain)
-                        }
-                    }
-                    .padding(.horizontal, 2)
-                }
-                .scrollClipDisabled()
             }
         }
     }
 
-    private func card(_ promo: Promotion) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
-            RemoteImage(urlString: promo.imageURL) {
-                Text("🏷️").font(.system(size: 34)).frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .background(Color.brand.opacity(0.15))
-            }
-            .frame(width: 176, height: 92)
-            .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-            Text(promo.title).font(.play(.subheadline, bold: true)).lineLimit(2)
-            Text("De: \(promo.merchantName ?? "Estabelecimento")").font(.play(.caption)).foregroundStyle(.secondary).lineLimit(1)
-            Spacer(minLength: 0)
-            HStack {
-                if promo.couponCode != nil || promo.discountValue != nil {
-                    Label(promo.discountValue ?? "Cupom", systemImage: "ticket.fill")
-                        .font(.play(.caption2, bold: true))
-                        .padding(.horizontal, 6).padding(.vertical, 2)
-                        .background(Color.brand.opacity(0.15), in: RoundedRectangle(cornerRadius: 5))
-                        .foregroundStyle(Color.brand)
-                } else {
-                    Text("Oferta local").font(.play(.caption2, bold: true)).foregroundStyle(.secondary)
+    private func card(_ partner: Merchant) -> some View {
+        VStack(alignment: .leading, spacing: 5) {
+            Color.night
+                .overlay { MerchantLogo(merchant: partner, emojiSize: 38) }
+                .frame(height: 112)
+                .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(Color.surfaceLine))
+                .overlay(alignment: .topLeading) {
+                    Text("PARCEIRO")
+                        .font(.custom(PlayFont.bold, fixedSize: 9))
+                        .foregroundStyle(Color.publicCyan)
+                        .padding(.horizontal, 7).padding(.vertical, 3)
+                        .background(Color.night.opacity(0.85), in: RoundedRectangle(cornerRadius: 6, style: .continuous))
+                        .overlay(RoundedRectangle(cornerRadius: 6, style: .continuous).strokeBorder(Color.publicCyan.opacity(0.3)))
+                        .padding(7)
                 }
-                Spacer()
-                Image(systemName: "arrow.right").font(.caption).foregroundStyle(Color.brand)
+            Text(partner.name).font(.play(.subheadline, bold: true)).foregroundStyle(.white).lineLimit(1).padding(.top, 4)
+            Text((partner.category ?? "Comércio").uppercased())
+                .font(.play(.caption2, bold: true)).foregroundStyle(Color(hex: 0x06B6D4)).lineLimit(1)
+            Color.surfaceLine.frame(height: 1).padding(.top, 6)
+            HStack(spacing: 4) {
+                AppIcon("map-pin", size: 13).foregroundStyle(Color.publicCyan)
+                Text(Self.shortAddress(partner.address)).font(.play(.caption2, bold: true)).foregroundStyle(Color(hex: 0x93C5FD)).lineLimit(1)
+                Spacer(minLength: 2)
+                AppIcon("arrow-right", size: 14).foregroundStyle(Color.publicCyan)
             }
+            .frame(minHeight: 22)
         }
-        .padding(10)
-        .frame(width: 196, height: 196, alignment: .topLeading)
-        .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .padding(13)
+        .frame(width: 164)
+        .homeCard()
         .accessibilityElement(children: .combine)
+    }
+
+    /// Só a parte antes do traço ("Rua X, 10 - Centro" → "Rua X, 10").
+    nonisolated static func shortAddress(_ address: String?) -> String {
+        let first = address?.split(separator: "-").first.map { $0.trimmingCharacters(in: .whitespaces) } ?? ""
+        return first.isEmpty ? "Itacaré" : first
     }
 }
 
@@ -353,41 +301,42 @@ struct DiscountAlertsSection: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            SectionHeader(title: "Alertas de desconto", symbol: "tag.fill", tint: .partnerGold,
-                          badge: "\(alerts.count) ativa\(alerts.count > 1 ? "s" : "")")
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 12) {
-                    ForEach(alerts) { alert in
-                        Button { onTap(alert) } label: { card(alert) }.buttonStyle(.plain)
-                    }
+            SectionHeader(title: "Alertas de desconto", icon: "tag", tint: .partnerGold,
+                          trailing: .badge("\(alerts.count) ativa\(alerts.count > 1 ? "s" : "")"))
+            CardRow {
+                ForEach(alerts) { alert in
+                    Button { onTap(alert) } label: { card(alert) }.buttonStyle(.plain)
                 }
-                .padding(.horizontal, 2)
             }
-            .scrollClipDisabled()
         }
     }
 
     private func card(_ alert: Promotion) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(alert.title).font(.play(.subheadline, bold: true)).lineLimit(2)
-            Label((alert.merchantName ?? "Comércio").uppercased(), systemImage: "storefront.fill")
-                .font(.play(.caption2, bold: true))
-                .padding(.horizontal, 8).padding(.vertical, 4)
-                .background(.black.opacity(0.1), in: RoundedRectangle(cornerRadius: 8))
+            Text(alert.title).font(.play(.headline)).lineLimit(2)
+            HStack(spacing: 5) {
+                AppIcon("store", size: 13)
+                Text((alert.merchantName ?? "Comércio").uppercased()).font(.play(.caption2, bold: true)).lineLimit(1)
+            }
+            .padding(.horizontal, 8).padding(.vertical, 5)
+            .background(.black.opacity(0.1), in: RoundedRectangle(cornerRadius: 8))
             if let description = alert.description {
                 Text(description).font(.play(.footnote)).opacity(0.85).lineLimit(2)
             }
             Spacer(minLength: 0)
             if let end = alert.endTime {
-                Label("Encerra \(Promotion.relativeEndText(end))", systemImage: "clock")
-                    .font(.play(.caption2, bold: true)).opacity(0.75)
+                HStack(spacing: 5) {
+                    AppIcon("clock", size: 13)
+                    Text("Encerra \(Promotion.relativeEndText(end))").font(.play(.caption2, bold: true))
+                }
+                .opacity(0.8)
             }
         }
-        .foregroundStyle(Color(hex: 0x050B14))
-        .padding(14)
-        .frame(width: 252, height: 148, alignment: .topLeading)
+        .foregroundStyle(Color.night)
+        .padding(16)
+        .frame(width: 260, height: 156, alignment: .topLeading)
         .background(LinearGradient(colors: [Color(hex: 0xF59E0B), Color(hex: 0xF97316)], startPoint: .topLeading, endPoint: .bottomTrailing),
-                    in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+                    in: RoundedRectangle(cornerRadius: 24, style: .continuous))
         .accessibilityElement(children: .combine)
     }
 }
@@ -399,84 +348,87 @@ struct NewsSection: View {
     let onSelect: (NewsCategory) -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            SectionHeader(title: "Últimas notícias", symbol: "newspaper.fill", tint: .brand)
+        VStack(alignment: .leading, spacing: 12) {
+            SectionHeader(title: "Últimas notícias", icon: "newspaper")
             ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 8) {
-                    ForEach(NewsCategory.allCases) { category in
-                        Button { onSelect(category) } label: {
-                            Label(category.label, systemImage: category.symbol)
-                                .font(.play(.footnote, bold: true))
-                                .padding(.horizontal, 14)
-                                .frame(minHeight: 40)
-                                .background(selected == category ? Color.brand : Color(.secondarySystemBackground), in: Capsule())
-                                .foregroundStyle(selected == category ? .white : .primary)
-                        }
-                        .buttonStyle(.plain)
-                    }
+                HStack(spacing: 9) {
+                    ForEach(NewsCategory.allCases) { chip($0) }
                 }
-                .padding(.horizontal, 2)
             }
             .scrollClipDisabled()
 
             switch state {
             case .loading:
-                ProgressView().frame(maxWidth: .infinity, minHeight: 80)
+                ProgressView().tint(.publicCyan).frame(maxWidth: .infinity, minHeight: 80)
             case .failed:
                 placeholder("Não foi possível carregar as notícias.")
             case let .loaded(articles):
                 if articles.isEmpty {
                     placeholder("Nenhuma notícia disponível")
                 } else {
-                    ScrollView(.horizontal, showsIndicators: false) {
-                        HStack(spacing: 12) {
-                            ForEach(articles) { card($0) }
-                        }
-                        .padding(.horizontal, 2)
-                    }
-                    .scrollClipDisabled()
+                    CardRow { ForEach(articles) { card($0) } }
                 }
             }
         }
     }
 
+    private func chip(_ category: NewsCategory) -> some View {
+        let isOn = selected == category
+        return Button { onSelect(category) } label: {
+            HStack(spacing: 7) {
+                if category == .all { AppIcon("newspaper", size: 15) } else if category == .eventos { AppIcon("calendar-days", size: 15) } else {
+                    Image(systemName: category.symbol).font(.system(size: 12))
+                }
+                Text(category.label).font(.play(.footnote, bold: true))
+            }
+            .padding(.horizontal, 16)
+            .frame(minHeight: 44)
+            .foregroundStyle(isOn ? .white : Color(hex: 0xE5E7EB))
+            .background(isOn ? Color.brand : Color(hex: 0x334155, opacity: 0.75), in: Capsule())
+            .overlay(Capsule().strokeBorder(.white.opacity(isOn ? 0 : 0.15)))
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(isOn ? .isSelected : [])
+    }
+
     private func placeholder(_ text: String) -> some View {
-        Text(text).font(.play(.footnote)).foregroundStyle(.secondary)
-            .frame(maxWidth: .infinity, minHeight: 70)
-            .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        Text(text).font(.play(.footnote)).foregroundStyle(Color(hex: 0x94A3B8))
+            .frame(maxWidth: .infinity, minHeight: 74)
+            .homeCard(radius: 18)
     }
 
     private func card(_ article: NewsArticle) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            RemoteImage(urlString: article.imageURL) { Color(.tertiarySystemFill) }
-                .frame(width: 236, height: 100)
+            Color(hex: 0x1F2937)
+                .overlay { RemoteImage(urlString: article.imageURL) { AppIcon("newspaper", size: 30).foregroundStyle(.white.opacity(0.18)) } }
+                .frame(height: 112)
                 .clipped()
                 .overlay(alignment: .topLeading) {
                     if let category = article.category {
                         Text(category.capitalized)
                             .font(.play(.caption2, bold: true))
-                            .padding(.horizontal, 8).padding(.vertical, 3)
-                            .background(Self.color(for: category), in: RoundedRectangle(cornerRadius: 5))
+                            .padding(.horizontal, 9).padding(.vertical, 4)
+                            .background(Self.color(for: category), in: RoundedRectangle(cornerRadius: 6))
                             .foregroundStyle(.white)
-                            .padding(8)
+                            .padding(10)
                     }
                 }
-            VStack(alignment: .leading, spacing: 4) {
-                Text(article.title).font(.play(.subheadline, bold: true)).lineLimit(2)
+            VStack(alignment: .leading, spacing: 5) {
+                Text(article.title).font(.play(.subheadline, bold: true)).foregroundStyle(.white).lineLimit(2)
                 if let summary = article.summary {
-                    Text(summary).font(.play(.caption)).foregroundStyle(.secondary).lineLimit(2)
-                }
-                if let date = article.createdAt {
-                    Text(date.formatted(Date.RelativeFormatStyle(presentation: .named, unitsStyle: .wide, locale: Locale(identifier: "pt_BR"))))
-                        .font(.play(.caption2)).foregroundStyle(.tertiary)
+                    Text(summary).font(.play(.caption)).foregroundStyle(Color(hex: 0xCBD5E1)).lineLimit(2)
                 }
                 Spacer(minLength: 0)
+                if let date = article.createdAt {
+                    Text(date.formatted(Date.RelativeFormatStyle(presentation: .named, unitsStyle: .wide, locale: Locale(identifier: "pt_BR"))))
+                        .font(.play(.caption2)).foregroundStyle(Color(hex: 0x94A3B8))
+                }
             }
-            .padding(12)
-            .frame(width: 236, height: 108, alignment: .topLeading)
+            .padding(14)
+            .frame(maxWidth: .infinity, minHeight: 124, maxHeight: 124, alignment: .topLeading)
         }
-        .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .frame(width: 226)
+        .homeCard(radius: 20)
         .accessibilityElement(children: .combine)
     }
 
@@ -491,56 +443,73 @@ struct NewsSection: View {
     }
 }
 
-/// "Na agenda": próximos eventos.
+/// "Na agenda": próximos eventos, com a aquarela padrão quando não há foto.
 struct EventsSection: View {
     let events: [CityEvent]
+    let onSeeAll: () -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            SectionHeader(title: "Na agenda", symbol: "calendar", tint: .publicCyan)
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 12) {
-                    ForEach(events) { card($0) }
+            SectionHeader(title: "Na agenda", icon: "calendar-days", tint: .publicCyan, trailing: .action("Ver todos", onSeeAll))
+            CardRow {
+                ForEach(events) { event in
+                    Button(action: onSeeAll) { card(event) }.buttonStyle(.plain)
                 }
-                .padding(.horizontal, 2)
             }
-            .scrollClipDisabled()
         }
     }
 
     private func card(_ event: CityEvent) -> some View {
-        ZStack(alignment: .bottomLeading) {
-            RemoteImage(urlString: event.imageURL) {
-                LinearGradient(colors: [Color(hex: 0x155E75), Color(hex: 0x0A1428)], startPoint: .top, endPoint: .bottom)
+        let hasPhoto = !(event.imageURL ?? "").isEmpty
+        return ZStack(alignment: .bottomLeading) {
+            Color.night
+            if hasPhoto {
+                Color.clear.overlay { RemoteImage(urlString: event.imageURL) { banner(event) } }
+                LinearGradient(stops: [.init(color: .clear, location: 0.3), .init(color: Color.night.opacity(0.95), location: 0.9)], startPoint: .top, endPoint: .bottom)
+            } else {
+                banner(event)
             }
-            LinearGradient(colors: [.clear, .black.opacity(0.85)], startPoint: .center, endPoint: .bottom)
-            VStack(alignment: .leading, spacing: 5) {
+            VStack(alignment: .leading, spacing: 7) {
                 Text((event.category ?? "Evento").uppercased())
-                    .font(.play(.caption2, bold: true))
-                    .padding(.horizontal, 6).padding(.vertical, 2)
-                    .background(Color.brandSecondary.opacity(0.6), in: RoundedRectangle(cornerRadius: 5))
-                Text(event.title).font(.play(.subheadline, bold: true)).lineLimit(2)
+                    .font(.custom(PlayFont.bold, fixedSize: 10))
+                    .foregroundStyle(Color(hex: 0xDBEAFE))
+                    .padding(.horizontal, 8).padding(.vertical, 4)
+                    .background(Color(hex: 0x1E3A8A, opacity: 0.85), in: RoundedRectangle(cornerRadius: 6, style: .continuous))
+                    .overlay(RoundedRectangle(cornerRadius: 6, style: .continuous).strokeBorder(Color(hex: 0x3B82F6, opacity: 0.5)))
+                Text(event.title).font(.play(.headline)).foregroundStyle(.white).lineLimit(2)
                 if let location = event.location {
-                    Label(location, systemImage: "mappin.circle.fill").font(.play(.caption)).lineLimit(1)
+                    HStack(spacing: 5) {
+                        AppIcon("map-pin", size: 14).foregroundStyle(Color.publicCyan)
+                        Text(location).font(.play(.caption, bold: true)).foregroundStyle(Color.nightText).lineLimit(1)
+                    }
                 }
             }
-            .foregroundStyle(.white)
-            .padding(14)
+            .padding(16)
         }
-        .frame(width: 204, height: 236)
+        .frame(width: 204, height: 244)
         .overlay(alignment: .topTrailing) {
             if let badge = event.badge {
                 VStack(spacing: 1) {
-                    Text(badge.month.uppercased()).font(.play(.caption2, bold: true)).foregroundStyle(Color.publicCyan)
-                    Text(badge.day).font(.play(.headline))
+                    Text(badge.month.uppercased()).font(.play(.caption2, bold: true)).foregroundStyle(Color(hex: 0x7DD3FC))
+                    Text(badge.day).font(.play(.headline)).foregroundStyle(.white)
                 }
-                .padding(.horizontal, 10).padding(.vertical, 6)
-                .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 12))
-                .environment(\.colorScheme, .dark)
-                .padding(10)
+                .padding(.horizontal, 12).padding(.vertical, 6)
+                .background(Color(hex: 0x475569, opacity: 0.85), in: RoundedRectangle(cornerRadius: 13, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: 13, style: .continuous).strokeBorder(.white.opacity(0.25)))
+                .padding(12)
             }
         }
-        .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .homeCard()
         .accessibilityElement(children: .combine)
+    }
+
+    private func banner(_ event: CityEvent) -> some View {
+        Image(event.bannerAsset)
+            .resizable()
+            .scaledToFit()
+            .frame(maxWidth: .infinity)
+            .background(Color(hex: 0xFFFCF6))
+            .frame(maxHeight: .infinity, alignment: .top)
+            .accessibilityHidden(true)
     }
 }

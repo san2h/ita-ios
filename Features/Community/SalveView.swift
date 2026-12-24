@@ -91,7 +91,7 @@ struct SalveView: View {
                 Text("\(title) \(number)").font(.play(.caption, bold: true)).lineLimit(1).minimumScaleFactor(0.8)
             }
             .frame(maxWidth: .infinity, minHeight: 56)
-            .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .background(Color.surface, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
         }
         .foregroundStyle(.primary)
         .accessibilityLabel("Ligar para \(title), \(number)")

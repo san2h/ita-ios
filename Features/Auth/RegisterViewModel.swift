@@ -14,6 +14,8 @@ final class RegisterViewModel {
     var password = ""
     var confirmPassword = ""
     var code = ""
+    /// Aceite dos Termos e da Política (obrigatório, como no Android; vai para os metadados da conta).
+    var acceptedTerms = false
     private(set) var isLoading = false
     private(set) var errorMessage: String?
     private(set) var successMessage: String?
@@ -24,7 +26,7 @@ final class RegisterViewModel {
         self.auth = auth
     }
 
-    var canSubmit: Bool { !email.isEmpty && !password.isEmpty && !confirmPassword.isEmpty && !isLoading }
+    var canSubmit: Bool { !email.isEmpty && !password.isEmpty && !confirmPassword.isEmpty && acceptedTerms && !isLoading }
     var canVerify: Bool { code.count == 6 && !isLoading }
 
     func signUp() async {
@@ -32,6 +34,10 @@ final class RegisterViewModel {
         successMessage = nil
         guard password == confirmPassword else {
             errorMessage = "As senhas não coincidem."
+            return
+        }
+        guard acceptedTerms else {
+            errorMessage = "Aceite os Termos de Uso e a Política de Privacidade para criar a conta."
             return
         }
         isLoading = true

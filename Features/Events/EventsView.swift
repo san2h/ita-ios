@@ -16,6 +16,7 @@ struct EventsView: View {
                     list
                 }.padding()
             }
+            .nightBackground()
             .navigationTitle("Eventos")
             .navigationBarTitleDisplayMode(.inline)
             .navigationDestination(for: AppEvent.self) { event in
@@ -35,7 +36,7 @@ struct EventsView: View {
             Spacer()
             Button { model.shiftMonth(1) } label: { Image(systemName: "chevron.right") }.accessibilityLabel("Próximo mês")
         }
-        .padding(12).background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 16))
+        .padding(12).background(Color.surface, in: RoundedRectangle(cornerRadius: 16))
     }
 
     /// "Novembro de 2026" (só a primeira letra maiúscula).
@@ -72,7 +73,7 @@ struct EventsView: View {
                 }
             }
         }
-        .padding(12).background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 20))
+        .padding(12).background(Color.surface, in: RoundedRectangle(cornerRadius: 20))
     }
 
     @ViewBuilder private var list: some View {
@@ -122,7 +123,7 @@ struct EventCard: View {
             }.padding(14)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 20))
+        .background(Color.surface, in: RoundedRectangle(cornerRadius: 20))
         .clipShape(RoundedRectangle(cornerRadius: 20))
     }
 
@@ -170,6 +171,7 @@ struct EventDetailView: View {
                 rules
             }.padding()
         }
+        .nightBackground()
         .navigationTitle("Evento")
         .navigationBarTitleDisplayMode(.inline)
         .task { await model.load() }
@@ -207,7 +209,7 @@ struct EventDetailView: View {
             }
         }
         .font(.play(.subheadline, bold: true))
-        .padding(12).background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 16))
+        .padding(12).background(Color.surface, in: RoundedRectangle(cornerRadius: 16))
     }
 
     @ViewBuilder private var access: some View {
@@ -234,7 +236,7 @@ struct EventDetailView: View {
             }
         }
         .padding(14).frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 16))
+        .background(Color.surface, in: RoundedRectangle(cornerRadius: 16))
     }
 
     private var info: some View {
@@ -248,7 +250,7 @@ struct EventDetailView: View {
         }
         .font(.play(.subheadline))
         .padding(14).frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 16))
+        .background(Color.surface, in: RoundedRectangle(cornerRadius: 16))
     }
 
     private var rules: some View {
@@ -262,7 +264,7 @@ struct EventDetailView: View {
         }
         .font(.play(.footnote)).foregroundStyle(.secondary)
         .padding(14).frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 16))
+        .background(Color.surface, in: RoundedRectangle(cornerRadius: 16))
     }
 
     private var resultTitle: String {

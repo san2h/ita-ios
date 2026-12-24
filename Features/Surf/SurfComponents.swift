@@ -22,7 +22,7 @@ struct SurfDayPicker: View {
                         }
                         .padding(.horizontal, 14).padding(.vertical, 8)
                         .foregroundStyle(day.offset == selected ? Color.white : Color.primary)
-                        .background(day.offset == selected ? Color.brandSecondary : Color(.secondarySystemBackground), in: Capsule())
+                        .background(day.offset == selected ? Color.brandSecondary : Color.surface, in: Capsule())
                     }
                     .buttonStyle(.plain)
                     .accessibilityAddTraits(day.offset == selected ? .isSelected : [])
@@ -49,7 +49,7 @@ struct SurfSpotPicker: View {
                             .font(.play(.footnote, bold: true))
                             .padding(.horizontal, 12).padding(.vertical, 8)
                             .foregroundStyle(spot == selected ? Color.white : Color.primary)
-                            .background(spot == selected ? Color.brand : Color(.secondarySystemBackground), in: Capsule())
+                            .background(spot == selected ? Color.brand : Color.surface, in: Capsule())
                     }
                     .buttonStyle(.plain)
                     .accessibilityAddTraits(spot == selected ? .isSelected : [])

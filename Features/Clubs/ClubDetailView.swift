@@ -33,6 +33,7 @@ struct ClubDetailView: View {
                 }
             }
         }
+        .nightBackground()
         .navigationTitle(model.club.name)
         .navigationBarTitleDisplayMode(.inline)
         .task(id: model.tab) { await model.refresh() }
@@ -141,7 +142,7 @@ struct ClubDetailView: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(12)
-        .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .background(Color.surface, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
     }
 
     // MARK: Chat
@@ -167,7 +168,7 @@ struct ClubDetailView: View {
                 TextField("Mensagem…", text: $model.draft, axis: .vertical)
                     .lineLimit(1...4)
                     .padding(.horizontal, 12).padding(.vertical, 10)
-                    .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                    .background(Color.surface, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
                 Button { Task { await model.send() } } label: {
                     Image(systemName: "paperplane.fill").frame(width: 44, height: 44)
                         .background(model.canSend ? Color.brand : Color.gray.opacity(0.4), in: Circle())
@@ -189,7 +190,7 @@ struct ClubDetailView: View {
                 .font(.play(.body))
                 .padding(.horizontal, 14).padding(.vertical, 9)
                 .foregroundStyle(own ? Color.white : Color.primary)
-                .background(own ? Color.brandSecondary : Color(.secondarySystemBackground),
+                .background(own ? Color.brandSecondary : Color.surface,
                             in: RoundedRectangle(cornerRadius: 18, style: .continuous))
                 .contextMenu {
                     if !own {

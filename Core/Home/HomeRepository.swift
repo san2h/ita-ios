@@ -72,12 +72,13 @@ struct SupabaseHomeRepository: HomeContentRepository {
         let rows: [Lossy<CityEvent>] = try await client
             .from("events")
             .select()
-            .gte("date", value: today)
+            .in("status", values: ["ativo", "esgotado"])
+            .or("date.gte.\(today),end_date.gte.\(today)")
             .order("date", ascending: true)
-            .limit(5)
+            .limit(30)
             .execute()
             .value
-        return rows.compactMap(\.value)
+        return CityEvent.agenda(rows.compactMap(\.value))
     }
 }
 

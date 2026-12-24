@@ -4,9 +4,11 @@ import Foundation
 /// Conteúdo fictício da Home para prints do CI e previews (nenhum dado real).
 struct SampleHomeRepository: HomeContentRepository {
     var isEmpty = false
+    /// Com anúncio, o topo mostra o banner; sem, o parceiro em destaque.
+    var hasTopAd = false
 
     func topAd() async throws -> Promotion? {
-        isEmpty ? nil : Promotion(id: "ad1", title: "Mergulho no Farol (exemplo)",
+        isEmpty || !hasTopAd ? nil : Promotion(id: "ad1", title: "Mergulho no Farol (exemplo)",
                                   description: "Passeios de barco com 20% de desconto até domingo.")
     }
 
@@ -47,12 +49,12 @@ struct SampleHomeRepository: HomeContentRepository {
     func upcomingEvents() async throws -> [CityEvent] {
         guard !isEmpty else { return [] }
         return [
-            CityEvent(id: "e1", title: "Roda de samba na Ribeira (exemplo)", dateText: "2026-12-05",
-                      category: "Música", location: "Praia da Ribeira"),
-            CityEvent(id: "e2", title: "Trilha das 7 Praias guiada (exemplo)", dateText: "2026-12-06",
-                      category: "Aventura", location: "Saída da Concha"),
-            CityEvent(id: "e3", title: "Cinema na praça (exemplo)", dateText: "2026-12-12",
-                      category: "Cultura", location: "Praça Central"),
+            CityEvent(id: "e1", title: "Roda de samba na Ribeira (exemplo)", dateText: "2026-12-25",
+                      category: "show", location: "Praia da Ribeira"),
+            CityEvent(id: "e2", title: "Campeonato de surf (exemplo)", dateText: "2026-12-27",
+                      category: "outro", location: "Saída da Concha"),
+            CityEvent(id: "e3", title: "Cinema na praça (exemplo)", dateText: "2026-12-30",
+                      category: "cultural", location: "Praça Central"),
         ]
     }
 }

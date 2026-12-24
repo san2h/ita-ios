@@ -21,6 +21,8 @@ struct Merchant: Identifiable, Hashable, Codable {
     var logo: String?
     var avatarURL: String?
     var imagem: String?
+    /// Foto de capa da página do comércio.
+    var bannerURL: String?
 
     enum CodingKeys: String, CodingKey {
         case id, name, category, address, latitude, longitude
@@ -30,6 +32,7 @@ struct Merchant: Identifiable, Hashable, Codable {
         case logo
         case avatarURL = "avatar_url"
         case imagem
+        case bannerURL = "banner_url"
     }
 
     init(
@@ -44,7 +47,8 @@ struct Merchant: Identifiable, Hashable, Codable {
         logoURL: String? = nil,
         logo: String? = nil,
         avatarURL: String? = nil,
-        imagem: String? = nil
+        imagem: String? = nil,
+        bannerURL: String? = nil
     ) {
         self.id = id
         self.name = name
@@ -58,6 +62,7 @@ struct Merchant: Identifiable, Hashable, Codable {
         self.logo = logo
         self.avatarURL = avatarURL
         self.imagem = imagem
+        self.bannerURL = bannerURL
     }
 
     init(from decoder: Decoder) throws {
@@ -77,6 +82,7 @@ struct Merchant: Identifiable, Hashable, Codable {
         logo = try? c.decodeIfPresent(String.self, forKey: .logo)
         avatarURL = try? c.decodeIfPresent(String.self, forKey: .avatarURL)
         imagem = try? c.decodeIfPresent(String.self, forKey: .imagem)
+        bannerURL = try? c.decodeIfPresent(String.self, forKey: .bannerURL)
     }
 
     private static func decodeID(_ c: KeyedDecodingContainer<CodingKeys>) -> String? {

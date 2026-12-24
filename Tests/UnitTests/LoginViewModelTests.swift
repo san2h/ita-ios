@@ -118,11 +118,28 @@ final class RegisterViewModelTests: XCTestCase {
         model.email = "a@b.com"
         model.password = "123456"
         model.confirmPassword = "654321"
+        model.acceptedTerms = true
 
         await model.signUp()
 
         XCTAssertTrue(auth.calls.isEmpty)
         XCTAssertEqual(model.errorMessage, "As senhas não coincidem.")
+    }
+
+    func testSignUpNeedsAcceptedTerms() async {
+        let auth = MockAuthService()
+        let model = RegisterViewModel(auth: auth)
+        model.email = "a@b.com"
+        model.password = "123456"
+        model.confirmPassword = "123456"
+        XCTAssertFalse(model.canSubmit)
+
+        await model.signUp()
+
+        XCTAssertTrue(auth.calls.isEmpty)
+        XCTAssertNotNil(model.errorMessage)
+        model.acceptedTerms = true
+        XCTAssertTrue(model.canSubmit)
     }
 
     func testSignUpRequiringCodeMovesToCodeStep() async {
@@ -131,6 +148,7 @@ final class RegisterViewModelTests: XCTestCase {
         model.email = "a@b.com"
         model.password = "123456"
         model.confirmPassword = "123456"
+        model.acceptedTerms = true
 
         await model.signUp()
 

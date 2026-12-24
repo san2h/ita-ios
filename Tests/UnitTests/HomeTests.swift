@@ -51,14 +51,13 @@ final class TideCalculatorTests: XCTestCase {
         XCTAssertNil(TideCalculator.state(from: [], now: Date()))
     }
 
-    func testTideFramesPickByPercentAndDirection() {
-        func kind(_ percent: Int, _ direction: TideState.Direction) -> TideFrames.Kind {
-            TideFrames.kind(for: TideState(direction: direction, nextTime: "00:00", nextHeight: 1, percent: percent))
+    func testCurrentHeightComesFromPercent() {
+        func height(_ percent: Int) -> Double {
+            TideState(direction: .rising, nextTime: "00:00", nextHeight: 1, percent: percent).currentHeight
         }
-        XCTAssertEqual(kind(80, .rising), .high)
-        XCTAssertEqual(kind(20, .falling), .low)
-        XCTAssertEqual(kind(50, .rising), .midrising)
-        XCTAssertEqual(kind(50, .falling), .midfalling)
+        XCTAssertEqual(height(0), 0.1, accuracy: 0.001)
+        XCTAssertEqual(height(50), 1.2, accuracy: 0.001)
+        XCTAssertEqual(height(100), 2.3, accuracy: 0.001)
     }
 }
 
@@ -162,12 +161,34 @@ final class NewsAndEventsTests: XCTestCase {
         XCTAssertEqual(event.badge?.month, "dez")
         XCTAssertNil(CityEvent(id: "x", title: "Sem data").badge)
     }
+
+    func testAgendaSortsByDayThenTimeAndLimits() {
+        let events = [
+            CityEvent(id: "c", title: "C", dateText: "2026-12-26", time: "10:00"),
+            CityEvent(id: "b", title: "B", dateText: "2026-12-25", time: "20:00"),
+            CityEvent(id: "a", title: "A", dateText: "2026-12-25", time: "09:00"),
+        ]
+        XCTAssertEqual(CityEvent.agenda(events).map(\.id), ["a", "b", "c"])
+        XCTAssertEqual(CityEvent.agenda(events, limit: 2).map(\.id), ["a", "b"])
+    }
+
+    func testDefaultBannerPrefersTitleOverCategory() {
+        func asset(_ title: String, _ category: String? = nil) -> String { CityEvent(id: "x", title: title, category: category).bannerAsset }
+        XCTAssertEqual(asset("Festival Gastronômico", "show"), "ev-gastro")
+        XCTAssertEqual(asset("Feira de artesanato"), "ev-feira")
+        XCTAssertEqual(asset("Réveillon na praia", "show"), "ev-festival")
+        XCTAssertEqual(asset("Campeonato na Tiririca"), "ev-esportivo")
+        XCTAssertEqual(asset("Oficina", "workshop"), "ev-cultural")
+        XCTAssertEqual(asset("Banda local", "show"), "ev-show")
+        XCTAssertEqual(asset("Encontro"), "ev-festival")
+    }
 }
 
+@MainActor
 final class QuickActionsTests: XCTestCase {
     func testAllSectionsAppearInWebOrderPlusPremiumExtras() {
         XCTAssertEqual(QuickAction.all.map(\.id), [
-            "atitude", "events", "games", "loyalty", "surf", "delivery", "marketplace", "rides", "community",
+            "atitude", "events", "games", "surf", "delivery", "marketplace", "rides", "community", "loyalty",
             "services", "clubs", "salve", "rentals",
         ])
     }
@@ -180,12 +201,77 @@ final class QuickActionsTests: XCTestCase {
     func testSectionsWithoutScreenAreComingSoon() {
         let comingSoon = QuickAction.all.filter { !$0.isAvailable }.map(\.id)
         XCTAssertEqual(comingSoon, ["community"])
-        XCTAssertTrue(QuickAction.surf.isAvailable)
+    }
+
+    func testShortcutsKeepLimitsAndCatalogOrder() {
+        XCTAssertEqual(HomeShortcutsStore.sanitized(nil), HomeShortcutsStore.standard)
+        XCTAssertEqual(HomeShortcutsStore.sanitized(["rides", "atitude", "rides", "inexistente"]), ["atitude", "rides"])
+        XCTAssertEqual(HomeShortcutsStore.sanitized(["rides"]), HomeShortcutsStore.standard)
+        XCTAssertEqual(HomeShortcutsStore.sanitized(["community", "rides"]), HomeShortcutsStore.standard)
+    }
+
+    func testTogglingShortcutsPersistsAndRespectsLimits() throws {
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: "shortcuts-tests"))
+        defaults.removePersistentDomain(forName: "shortcuts-tests")
+        let store = HomeShortcutsStore(defaults: defaults)
+        XCTAssertNil(store.toggle("surf"))
+        XCTAssertTrue(HomeShortcutsStore(defaults: defaults).ids.contains("surf"))
+        XCTAssertNil(store.toggle("loyalty"))
+        XCTAssertNotNil(store.toggle("clubs"), "o nono atalho não entra")
+        while store.ids.count > HomeShortcutsStore.minimum { XCTAssertNil(store.toggle(store.ids[0])) }
+        XCTAssertNotNil(store.toggle(store.ids[0]), "não fica com menos de dois")
+        store.restore()
+        XCTAssertEqual(store.ids, HomeShortcutsStore.standard)
+    }
+
+    func testGridHasNoUnevenLastRow() {
+        XCTAssertEqual([2, 3, 4, 5, 6, 7, 8].map(QuickActionsGrid.columns(for:)), [2, 3, 4, 3, 3, 4, 4])
     }
 
     func testRestrictionMatchesWeb() {
         let open = QuickAction.all.filter { !$0.isRestricted }.map(\.id)
         XCTAssertEqual(open, ["atitude", "events", "games", "loyalty"])
+    }
+}
+
+@MainActor
+final class WeatherCardTests: XCTestCase {
+    func testWindColorAndUnits() {
+        XCTAssertEqual(WeatherCardView.kmh(knots: 6), 11)
+        XCTAssertEqual(WeatherCardView.windColor(8), 0x059669)
+        XCTAssertEqual(WeatherCardView.windColor(9), 0xCA8A04)
+        XCTAssertEqual(WeatherCardView.windColor(26), 0xDC2626)
+        XCTAssertEqual(WeatherCardView.number(1.25), "1,2")
+    }
+
+    func testWaveBlendInterpolatesAndClamps() {
+        XCTAssertEqual(WaveShape.blend(for: 0.2).fraction, 0)
+        XCTAssertEqual(WaveShape.blend(for: 5).index, 2)
+        XCTAssertEqual(WaveShape.blend(for: 5).fraction, 1, accuracy: 0.001)
+        let middle = WaveShape.blend(for: 1.25)
+        XCTAssertEqual(middle.index, 1)
+        XCTAssertEqual(middle.fraction, 0.5, accuracy: 0.001)
+        // Onda maior = crista mais alta (y menor).
+        XCTAssertLessThan(WaveShape.crest(height: 2)[4].y, WaveShape.crest(height: 0.5)[4].y)
+    }
+
+    func testSVGPathReadsLinesCurvesAndClose() {
+        let box = SVGPath.parse("M 10 20 L 30 20 L 30 40 Z").boundingRect
+        XCTAssertEqual(box, CGRect(x: 10, y: 20, width: 20, height: 20))
+        XCTAssertFalse(SVGPath.parse("M 0 0 C 1 1, 2 2, 3 0").isEmpty)
+    }
+
+    func testConditionBadges() {
+        XCTAssertNil(TemperatureBadge.badge(for: "Ensolarado").symbol)
+        XCTAssertTrue(TemperatureBadge.badge(for: "Parcialmente nublado").isSunny)
+        XCTAssertEqual(TemperatureBadge.badge(for: "Chuva fraca").symbol, "cloud.rain.fill")
+        XCTAssertEqual(TemperatureBadge.badge(for: "Trovoadas").symbol, "cloud.bolt.fill")
+    }
+
+    func testFirstNameForGreeting() {
+        XCTAssertEqual(SessionStore.firstName(from: "  Marina Souza "), "Marina")
+        XCTAssertNil(SessionStore.firstName(from: "   "))
+        XCTAssertNil(SessionStore.firstName(from: nil))
     }
 }
 

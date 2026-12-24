@@ -1,11 +1,11 @@
 import Foundation
 
-/// Abas do MVP. No app web a barra é Mapa · Feed · +iTACARÉ · +iTA · Painel;
-/// no iOS o Feed dá lugar ao Guia IA e o Painel ao Perfil (Feed e Painel ficam para versões seguintes).
+/// Abas, na ordem da barra do Android: Mapa · Feed · +iTACARÉ · +iTA · Painel.
+/// O Feed ainda não existe no iPhone; o Guia IA fica no lugar dele.
 enum AppTab: String, CaseIterable, Identifiable {
-    case home
     case map
     case guide
+    case home
     case premium
     case profile
 
@@ -13,21 +13,22 @@ enum AppTab: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .home: "Início"
+        case .home: "+iTACARÉ"
         case .map: "Mapa"
         case .guide: "Guia IA"
         case .premium: "+iTA"
-        case .profile: "Perfil"
+        case .profile: "Painel"
         }
     }
 
-    var systemImage: String {
+    /// Nome do ícone em `AppIcon`.
+    var icon: String {
         switch self {
-        case .home: "house.fill"
-        case .map: "map.fill"
+        case .home: "farol"
+        case .map: "map"
         case .guide: "sparkles"
-        case .premium: "crown.fill"
-        case .profile: "person.crop.circle.fill"
+        case .premium: "crown"
+        case .profile: "layout-dashboard"
         }
     }
 }

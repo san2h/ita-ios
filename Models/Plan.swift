@@ -13,8 +13,10 @@ enum Plan {
 /// Linha mínima de `profiles` usada pela sessão.
 struct ProfileRow: Decodable {
     let userType: String?
+    var fullName: String?
 
     enum CodingKeys: String, CodingKey {
         case userType = "user_type"
+        case fullName = "full_name"
     }
 }

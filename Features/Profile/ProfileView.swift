@@ -11,6 +11,8 @@ struct ProfileView: View {
     @State private var isScanning = false
     @State private var isShowingWeb = false
     @State private var isShowingAdmin = false
+    @State private var isShowingShortcuts = false
+    @State private var isShowingLoyalty = false
     @State private var avatarItem: PhotosPickerItem?
 
     /// Injetável para os prints; por padrão usa o do `AppEnvironment`.
@@ -30,7 +32,8 @@ struct ProfileView: View {
             case .signedIn: signedIn
             }
         }
-        .navigationTitle("Perfil")
+        .nightBackground()
+        .navigationTitle("Painel")
         .navigationBarTitleDisplayMode(.inline)
         .safeAreaInset(edge: .bottom) {
             if session.state == .signedOut, environment.aiConsent.isGranted {
@@ -88,13 +91,18 @@ struct ProfileView: View {
 
                 actionsRow
 
+                VStack(spacing: 10) {
+                    menuRow("Fidelidade", icon: "gift") { isShowingLoyalty = true }
+                    menuRow("Atalhos da Home", icon: "layout-dashboard") { isShowingShortcuts = true }
+                }
+
                 privacySection
 
                 if session.userType == "admin" {
                     Button { isShowingAdmin = true } label: {
                         Label("Painel administrativo", systemImage: "shield.lefthalf.filled")
                             .font(.play(.body, bold: true)).frame(maxWidth: .infinity, alignment: .leading).padding(14)
-                            .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 16))
+                            .background(Color.surface, in: RoundedRectangle(cornerRadius: 16))
                     }.buttonStyle(.plain)
                 }
 
@@ -124,6 +132,8 @@ struct ProfileView: View {
         .refreshable {
             if let id = session.userID { await model.load(userID: id.uuidString.lowercased()) }
         }
+        .sheet(isPresented: $isShowingShortcuts) { HomeShortcutsSheet(store: environment.shortcuts) }
+        .fullScreenCover(isPresented: $isShowingLoyalty) { StandaloneContainer(screen: .loyalty) }
         .sheet(isPresented: $isEditing) { EditProfileSheet(model: model) }
         .fullScreenCover(isPresented: $isShowingAdmin) {
             AdminView(model: environment.admin, events: environment.events, atitude: environment.atitude, content: environment.adminContent, business: environment.adminBusiness)
@@ -153,6 +163,22 @@ struct ProfileView: View {
                 avatarItem = nil
             }
         }
+    }
+
+    private func menuRow(_ title: String, icon: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(spacing: 12) {
+                AppIcon(icon, size: 22).foregroundStyle(Color.publicCyan)
+                Text(title).font(.play(.body, bold: true))
+                Spacer()
+                Image(systemName: "chevron.right").font(.footnote.bold()).foregroundStyle(.secondary)
+            }
+            .padding(.horizontal, 16)
+            .frame(minHeight: 54)
+            .background(Color.surface, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
     }
 
     private var premiumBanner: some View {

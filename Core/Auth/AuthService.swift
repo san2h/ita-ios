@@ -32,6 +32,12 @@ protocol AuthServicing: AnyObject {
     var hasPassword: Bool { get }
     /// Troca (ou cria) a senha. Com senha existente, confere a atual antes.
     func changePassword(current: String?, new: String) async throws
+    func premiumSeatsLeft() async -> Int?
+}
+
+extension AuthServicing {
+    /// Vagas do Premium Beta que restam (RPC `vagas_beta_restantes`); `nil` quando não deu para saber.
+    func premiumSeatsLeft() async -> Int? { nil }
 }
 
 enum PasswordChangeError: Error, Equatable { case wrongCurrent }
@@ -60,7 +66,11 @@ final class SupabaseAuthService: AuthServicing {
         let response = try await client.auth.signUp(
             email: email.trimmingCharacters(in: .whitespaces),
             password: password,
-            data: ["onboarded": .bool(false), "user_type": .null]
+            data: [
+                "onboarded": .bool(false), "user_type": .null,
+                "terms_accepted_at": .string(ISO8601DateFormatter().string(from: Date())),
+                "terms_version": .string(AppConfig.termsVersion),
+            ]
         )
         return response.session == nil ? .needsEmailCode : .signedIn
     }
@@ -125,5 +135,14 @@ final class SupabaseAuthService: AuthServicing {
 
     func signOut() async throws {
         try await client.auth.signOut()
+    }
+
+    func premiumSeatsLeft() async -> Int? {
+        do {
+            let seats: Int = try await client.rpc("vagas_beta_restantes").execute().value
+            return seats
+        } catch {
+            return nil // o aviso aparece sem o contador
+        }
     }
 }

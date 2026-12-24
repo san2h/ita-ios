@@ -5,7 +5,7 @@ extension View {
     /// Cartão padrão do Painel (fundo secundário do sistema, cantos grandes).
     func cardStyle() -> some View {
         padding(16)
-            .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+            .background(Color.surface, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
     }
 }
 

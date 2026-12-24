@@ -9,46 +9,57 @@ struct ForgotPasswordView: View {
     @State private var errorMessage: String?
     @State private var sent = false
 
+    private let palette = FormPalette(scheme: .light)
+
     var body: some View {
-        ZStack {
-            AuthBackground()
-            ScrollView {
-                VStack(spacing: 24) {
-                    AuthLogo()
-                    AuthCard {
-                        Text("Informe o e-mail da sua conta e enviaremos um link para criar uma nova senha.")
-                            .font(.play(.footnote))
-                            .foregroundStyle(.secondary)
-                            .multilineTextAlignment(.center)
+        ScrollView {
+            VStack(spacing: 20) {
+                VStack(spacing: 8) {
+                    AuthLogo(width: 176)
+                    Text("Recuperar Senha").font(.play(.title2, bold: true)).foregroundStyle(palette.text)
+                        .accessibilityAddTraits(.isHeader)
+                    Text("Insira seu e-mail para receber o link de redefinição.")
+                        .font(.play(.footnote)).foregroundStyle(palette.support)
+                        .multilineTextAlignment(.center)
+                        .frame(maxWidth: 260)
+                }
+                AuthCard {
+                    if sent {
+                        InlineMessage(text: "Pronto! Confira sua caixa de entrada (e o spam) e toque no link.", kind: .success)
+                    }
+                    if let errorMessage { InlineMessage(text: errorMessage) }
 
-                        if sent {
-                            InlineMessage(text: "Pronto! Confira sua caixa de entrada (e o spam) e toque no link.", kind: .success)
-                        }
-                        if let errorMessage {
-                            InlineMessage(text: errorMessage)
-                        }
-
-                        IconField(systemImage: "envelope") {
-                            TextField("Seu e-mail", text: $email)
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text("E-MAIL").font(.play(.caption2, bold: true)).foregroundStyle(palette.support).padding(.leading, 4)
+                        IconField(icon: "mail") {
+                            TextField("", text: $email, prompt: Text("seuemail@exemplo.com").foregroundStyle(palette.placeholder))
                                 .textContentType(.username)
                                 .keyboardType(.emailAddress)
                                 .textInputAutocapitalization(.never)
                                 .autocorrectionDisabled()
+                                .accessibilityLabel("E-mail")
                         }
-                        Button {
-                            Task { await send() }
-                        } label: {
-                            if isLoading { ProgressView().tint(.white) } else { Text("Enviar link") }
-                        }
-                        .buttonStyle(.brandPrimary)
-                        .disabled(email.isEmpty || isLoading)
                     }
+                    Button { Task { await send() } } label: {
+                        Group { if isLoading { ProgressView().tint(.white) } else { Text("Enviar Link").font(.play(.headline)) } }
+                            .foregroundStyle(.white)
+                            .frame(maxWidth: .infinity, minHeight: 54)
+                            .background(Color(hex: 0x111827), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                            .opacity(email.isEmpty ? 0.55 : 1)
+                    }
+                    .buttonStyle(.plain)
+                    .disabled(email.isEmpty || isLoading)
                 }
-                .padding(.horizontal, 20)
             }
+            .padding(.horizontal, 24)
+            .padding(.bottom, 32)
+            .frame(maxWidth: .infinity)
         }
-        .navigationTitle("Recuperar senha")
+        .background { AuthBackground() }
         .navigationBarTitleDisplayMode(.inline)
+        .toolbarBackground(.hidden, for: .navigationBar)
+        .toolbarColorScheme(.light, for: .navigationBar)
+        .environment(\.colorScheme, .light)
     }
 
     private func send() async {

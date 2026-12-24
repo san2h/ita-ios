@@ -19,7 +19,7 @@ struct MarketView: View {
                 SectionTitleBar(title: "Mercado", subtitle: "Compre, venda e troque em Itacaré", actionTitle: "Anunciar") { showForm = true }
                 TextField("Buscar produto…", text: $model.query)
                     .padding(12)
-                    .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                    .background(Color.surface, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
                 categoryChips
                 ListStateView(state: model.state, isEmpty: model.products.isEmpty, emptyTitle: "Nada por aqui",
                               emptyText: model.query.isEmpty && model.category == nil ? "Seja o primeiro a anunciar." : "Nenhum anúncio com esse filtro.",
@@ -65,7 +65,7 @@ struct MarketView: View {
     private func chip(_ title: String, selected: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Text(title).font(.play(.footnote, bold: true)).padding(.horizontal, 12).padding(.vertical, 7)
-                .background(selected ? Color.brand : Color(.secondarySystemBackground), in: Capsule())
+                .background(selected ? Color.brand : Color.surface, in: Capsule())
                 .foregroundStyle(selected ? Color.white : Color.primary)
         }
     }
@@ -105,7 +105,7 @@ struct ProductDetailSheet: View {
                         Text(product.priceText).font(.play(.title3, bold: true)).foregroundStyle(Color.brand)
                         Spacer()
                         Text(product.conditionText).font(.play(.footnote, bold: true)).padding(.horizontal, 10).padding(.vertical, 5)
-                            .background(Color(.secondarySystemBackground), in: Capsule())
+                            .background(Color.surface, in: Capsule())
                     }
                     if !product.description.isEmpty { Text(product.description).font(.play(.body)).foregroundStyle(.secondary) }
                     Text("Anunciado por \(product.sellerName)").font(.play(.footnote)).foregroundStyle(.secondary)

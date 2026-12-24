@@ -21,6 +21,7 @@ struct AtitudeView: View {
                 }
                 .padding()
             }
+            .nightBackground()
             .navigationTitle("Atitude Positiva")
             .navigationBarTitleDisplayMode(.inline)
             .navigationDestination(for: AtitudeRoute.self) { route in
@@ -85,7 +86,7 @@ struct AtitudeCard: View {
             .padding(14)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 20))
+        .background(Color.surface, in: RoundedRectangle(cornerRadius: 20))
         .clipShape(RoundedRectangle(cornerRadius: 20))
     }
 
@@ -145,6 +146,7 @@ struct AtitudeDetailView: View {
             }
             .padding()
         }
+        .nightBackground()
         .navigationTitle(kind.singular)
         .navigationBarTitleDisplayMode(.inline)
         .task { await model.load() }
@@ -187,7 +189,7 @@ struct AtitudeDetailView: View {
                             Text("\(tally.count(for: option)) voto\(tally.count(for: option) == 1 ? "" : "s")").font(.play(.caption)).foregroundStyle(.secondary)
                         }
                         .padding(12).frame(maxWidth: .infinity, alignment: .leading)
-                        .background(mine ? kind.tint.opacity(0.15) : Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 14))
+                        .background(mine ? kind.tint.opacity(0.15) : Color.surface, in: RoundedRectangle(cornerRadius: 14))
                     }
                     .buttonStyle(.plain).disabled(!model.canVote)
                 }
@@ -219,7 +221,7 @@ struct AtitudeDetailView: View {
                     Spacer()
                     Text("\(athlete.points) pts").font(.play(.subheadline, bold: true))
                 }
-                .padding(10).background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 14))
+                .padding(10).background(Color.surface, in: RoundedRectangle(cornerRadius: 14))
             }
             switch model.membership {
             case .approved: Label("Você participa desta liga", systemImage: "checkmark.seal.fill").foregroundStyle(Color.brand).font(.play(.subheadline, bold: true))

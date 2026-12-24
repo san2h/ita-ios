@@ -34,6 +34,11 @@ final class AppEnvironment {
     var pendingMapCategory: String?
     /// Sub-aba do +iTA pedida por um atalho da Home (`surf`, `delivery`, `marketplace`, `rides`…).
     var pendingPremiumTab: String?
+    /// O microfone da Home abre o Guia IA já ouvindo. O Guia consome e zera.
+    var pendingGuideVoice = false
+    let shortcuts: HomeShortcutsStore
+    /// Tela em que o login abre (vazio = login; `.register` quando vem das boas-vindas).
+    var loginPath: [AuthDestination] = []
     /// Folha de login aberta (disparada por telas que exigem conta).
     var isPresentingLogin = false
 
@@ -60,8 +65,10 @@ final class AppEnvironment {
         loyalty: LoyaltyViewModel? = nil,
         promoClicks: PromoClickTracking = NoopPromoClickTracker(),
         promoRedeemer: PromoRedeeming = UnavailablePromoRedeemer(),
+        shortcuts: HomeShortcutsStore? = nil,
         selectedTab: AppTab = .home
     ) {
+        self.shortcuts = shortcuts ?? HomeShortcutsStore()
         self.supabase = supabase
         self.auth = auth
         self.session = session

@@ -7,7 +7,7 @@ import Observation
 final class LoginViewModel {
     enum Method: String, CaseIterable, Identifiable {
         case email = "E-mail"
-        case phone = "Celular"
+        case phone = "Celular / WhatsApp"
         var id: String { rawValue }
     }
 
@@ -16,7 +16,10 @@ final class LoginViewModel {
         case phoneCode
     }
 
-    var method: Method = .email
+    /// Igual a `LOGIN_CELULAR_ATIVO` do Android: o envio de SMS ainda não está contratado. Virar `true` quando estiver.
+    static let isPhoneLoginEnabled = false
+
+    private(set) var method: Method = .email
     var step: Step = .form
     var email = ""
     var password = ""
@@ -35,6 +38,11 @@ final class LoginViewModel {
     var canSubmitEmail: Bool { !email.isEmpty && !password.isEmpty && !isLoading }
     var canSubmitPhone: Bool { phone.filter(\.isNumber).count >= 10 && !isLoading }
     var canSubmitCode: Bool { code.count == 6 && !isLoading }
+
+    func select(_ method: Method) {
+        self.method = method
+        errorMessage = nil
+    }
 
     // MARK: E-mail e senha
 

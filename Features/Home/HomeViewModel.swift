@@ -22,6 +22,8 @@ final class HomeViewModel {
     private(set) var isLoadingConditions = true
     private(set) var discountAlerts: SectionState<[Promotion]> = .loading
     private(set) var partners: SectionState<[Merchant]> = .loading
+    /// Parceiros do espaço do anúncio, em ordem sorteada (a mesma enquanto a lista não muda).
+    private(set) var spotlight: [Merchant] = []
     private(set) var promotions: SectionState<[Promotion]> = .loading
     private(set) var news: SectionState<[NewsArticle]> = .loading
     private(set) var events: SectionState<[CityEvent]> = .loading
@@ -40,6 +42,13 @@ final class HomeViewModel {
         self.weather = weather
     }
 
+    private func showPartners(_ state: SectionState<[Merchant]>) {
+        partners = state
+        let candidates = PartnerSpotlight.candidates(state.value ?? [])
+        guard Set(candidates.map(\.id)) != Set(spotlight.map(\.id)) else { return }
+        spotlight = candidates.shuffled()
+    }
+
     /// Parceiros em destaque: `is_partner`, em ordem alfabética, até 10.
     nonisolated static func featuredPartners(from merchants: [Merchant]) -> [Merchant] {
         Array(
@@ -54,7 +63,7 @@ final class HomeViewModel {
         // Parceiros: mostra primeiro o que já está salvo no aparelho.
         if case .loading = partners {
             let cached = Self.featuredPartners(from: merchants.cachedMerchants())
-            if !cached.isEmpty { partners = .loaded(cached) }
+            if !cached.isEmpty { showPartners(.loaded(cached)) }
         }
 
         async let ad = settle { try await self.content.topAd() }
@@ -75,7 +84,7 @@ final class HomeViewModel {
         news = await newsList
         let freshPartners = await partnerList
         // Se a rede falhar e já há parceiros do cache, mantém o cache.
-        if case .loaded = freshPartners { partners = freshPartners } else if partners.value == nil { partners = .failed }
+        if case .loaded = freshPartners { showPartners(freshPartners) } else if partners.value == nil { partners = .failed }
         conditions = await sea
         isLoadingConditions = false
     }

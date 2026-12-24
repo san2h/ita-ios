@@ -31,6 +31,7 @@ struct ThreadChatView: View {
             completionBar
             composer
         }
+        .nightBackground()
         .navigationTitle(model.route.title)
         .navigationBarTitleDisplayMode(.inline)
         .task {
@@ -71,7 +72,7 @@ struct ThreadChatView: View {
                 }
             }
             .padding(.horizontal, 14).padding(.vertical, 8)
-            .background(Color(.secondarySystemBackground))
+            .background(Color.surface)
         }
     }
 
@@ -97,7 +98,7 @@ struct ThreadChatView: View {
             TextField("Mensagem…", text: $model.draft, axis: .vertical)
                 .lineLimit(1...4)
                 .padding(.horizontal, 12).padding(.vertical, 10)
-                .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                .background(Color.surface, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
             Button { Task { await model.send() } } label: {
                 Image(systemName: "paperplane.fill").frame(width: 44, height: 44)
                     .background(model.canSend ? Color.brand : Color.gray.opacity(0.4), in: Circle())
@@ -125,7 +126,7 @@ struct ThreadChatView: View {
             }
             .padding(.horizontal, 14).padding(.vertical, 9)
             .foregroundStyle(own ? Color.white : Color.primary)
-            .background(own ? Color.brandSecondary : Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+            .background(own ? Color.brandSecondary : Color.surface, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
             .contextMenu {
                 if !own {
                     Button { reportTarget = .threadMessage(model.route.kind, id: message.id, authorID: message.senderID) } label: {

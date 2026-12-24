@@ -3,24 +3,34 @@ import SwiftUI
 struct RootTabView: View {
     @Environment(AppEnvironment.self) private var environment
     @Environment(\.scenePhase) private var scenePhase
+    /// Com o teclado aberto a barra some (como a barra nativa, que fica atrás dele).
+    @State private var isKeyboardVisible = false
 
     var body: some View {
         @Bindable var environment = environment
 
-        TabView(selection: $environment.selectedTab) {
-            ForEach(AppTab.allCases) { tab in
-                NavigationStack {
-                    screen(for: tab)
-                        .toolbar {
-                            if tab != .guide, environment.session.userID != nil {
-                                ToolbarItem(placement: .topBarTrailing) { NotificationBellButton() }
+        VStack(spacing: 0) {
+            TabView(selection: $environment.selectedTab) {
+                ForEach(AppTab.allCases) { tab in
+                    NavigationStack {
+                        screen(for: tab)
+                            .toolbar {
+                                if tab != .guide, tab != .home, environment.session.userID != nil {
+                                    ToolbarItem(placement: .topBarTrailing) { NotificationBellButton() }
+                                }
                             }
-                        }
+                    }
+                    .toolbar(.hidden, for: .tabBar)
+                    .tag(tab)
                 }
-                .tabItem { Label(tab.title, systemImage: tab.systemImage) }
-                .tag(tab)
+            }
+            if !isKeyboardVisible {
+                MainTabBar(selection: $environment.selectedTab, isPremium: environment.session.isPremium)
             }
         }
+        .background(Color.night.ignoresSafeArea())
+        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in isKeyboardVisible = true }
+        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in isKeyboardVisible = false }
         .task(id: environment.session.userID) {
             while !Task.isCancelled {
                 await environment.refreshNotifications()

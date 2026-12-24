@@ -19,6 +19,9 @@ struct TideState: Equatable {
     /// 0–100, posição aproximada entre a baixa e a alta.
     let percent: Int
 
+    /// Altura aproximada agora, em metros (o inverso do cálculo de `percent`).
+    var currentHeight: Double { 0.1 + Double(percent) / 100 * 2.2 }
+
     var statusName: String { direction == .rising ? "Enchendo" : "Secando" }
 }
 

@@ -74,24 +74,31 @@ struct CityEvent: Identifiable, Hashable, Decodable {
     var title: String
     /// Dia do evento, `yyyy-MM-dd` (como vem da coluna `date`).
     var dateText: String?
+    /// Hora de início (`HH:mm[:ss]`), usada para ordenar os do mesmo dia.
+    var time: String?
+    /// Último dia, nos eventos de vários dias.
+    var endDateText: String?
     var category: String?
     var location: String?
     var imageURL: String?
 
     enum CodingKeys: String, CodingKey {
-        case id, title, category, location
+        case id, title, category, location, time
         case dateText = "date"
+        case endDateText = "end_date"
         case imageURL = "image_url"
     }
 
     init(id: String, title: String, dateText: String? = nil, category: String? = nil,
-         location: String? = nil, imageURL: String? = nil) {
+         location: String? = nil, imageURL: String? = nil, time: String? = nil, endDateText: String? = nil) {
         self.id = id
         self.title = title
         self.dateText = dateText
         self.category = category
         self.location = location
         self.imageURL = imageURL
+        self.time = time
+        self.endDateText = endDateText
     }
 
     init(from decoder: Decoder) throws {
@@ -102,9 +109,29 @@ struct CityEvent: Identifiable, Hashable, Decodable {
         self.id = id
         title = c.lenientString(.title) ?? ""
         dateText = c.lenientString(.dateText)
+        time = c.lenientString(.time)
+        endDateText = c.lenientString(.endDateText)
         category = c.lenientString(.category)
         location = c.lenientString(.location)
         imageURL = c.lenientString(.imageURL)
+    }
+
+    /// Próximos na ordem da agenda (dia e depois hora), no máximo `limit` (10 no Android).
+    static func agenda(_ events: [CityEvent], limit: Int = 10) -> [CityEvent] {
+        Array(events.sorted { ($0.dateText ?? "", $0.time ?? "") < ($1.dateText ?? "", $1.time ?? "") }.prefix(limit))
+    }
+
+    /// Aquarela padrão de quem não tem foto (port de `bannerPadrao`): o título vale mais que a categoria.
+    var bannerAsset: String {
+        let title = title.lowercased(), category = (category ?? "").lowercased()
+        func has(_ words: String...) -> Bool { words.contains { title.contains($0) } }
+        if has("gastr", "culin", "comida", "chef", "degusta", "jantar", "brunch", "sabores", "feijoada", "churrasc") || category.contains("gastr") { return "ev-gastro" }
+        if has("feira", "bazar", "brech", "expo", "mercado", "artesan") { return "ev-feira" }
+        if has("festival", "reveillon", "réveillon", "virada", "carnaval", "natal", "arraia", "arraiá", "festa") { return "ev-festival" }
+        if category == "esportivo" || has("surf", "futev", "campeonato", "corrida", "circuito") { return "ev-esportivo" }
+        if category == "cultural" || category == "workshop" { return "ev-cultural" }
+        if category == "show" { return "ev-show" }
+        return "ev-festival"
     }
 
     /// Dia e mês abreviado para o selo do cartão ("28", "nov").

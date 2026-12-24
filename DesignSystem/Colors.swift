@@ -25,6 +25,19 @@ extension Color {
     /// Borda ciano dos pinos públicos.
     static let publicCyan = Color(hex: 0x22D3EE)
 
+    // MARK: Tema escuro do Android (fundo e cartões)
+
+    /// Fundo do app (`#050B14`).
+    static let night = Color(hex: 0x050B14)
+    /// Cartões e barras (`#0A1428`).
+    static let surface = Color(hex: 0x0A1428)
+    /// Contorno dos cartões (blue-900/50).
+    static let surfaceLine = Color(hex: 0x1E3A8A, opacity: 0.5)
+    /// Texto de apoio sobre o fundo escuro (blue-200).
+    static let nightText = Color(hex: 0xBFDBFE)
+    /// Realce ciano claro (cyan-300).
+    static let cyanSoft = Color(hex: 0x67E8F9)
+
     static let brandGradient = LinearGradient(
         colors: [.brand, .brandTeal, .brandSecondary],
         startPoint: .topLeading,
