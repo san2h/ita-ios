@@ -1,0 +1,300 @@
+IOSurfaceClientSetSurfaceNotify failed e00002c7
+2026-12-24 02:46:42.734553+0000 Itacare[8481:29964] fopen failed for data file: errno = 2 (No such file or directory)
+2026-12-24 02:46:43.166280+0000 Itacare[8481:29964] fopen failed for data file: errno = 2 (No such file or directory)
+2026-12-24 02:46:44.640635+0000 Itacare[8481:30849] [connection] nw_socket_set_connection_idle [C3.1.1.1:3] setsockopt SO_CONNECTION_IDLE failed [42: Protocol not available]
+2026-12-24 02:46:44.670048+0000 Itacare[8481:30848] [connection] nw_socket_set_connection_idle [C2.1.1.1:3] setsockopt SO_CONNECTION_IDLE failed [42: Protocol not available]
+2026-12-24 02:46:44.670856+0000 Itacare[8481:30848] [connection] nw_socket_set_connection_idle [C2.1.1.1:3] setsockopt SO_CONNECTION_IDLE failed [42: Protocol not available]
+2026-12-24 02:46:44.910250+0000 Itacare[8481:30855] [connection] nw_socket_set_connection_idle [C3.1.1.1:3] setsockopt SO_CONNECTION_IDLE failed [42: Protocol not available]
+2026-12-24 02:46:45.270149+0000 Itacare[8481:30849] [connection] nw_socket_set_connection_idle [C1.1.1.1:3] setsockopt SO_CONNECTION_IDLE failed [42: Protocol not available]
+2026-12-24 02:46:45.271651+0000 Itacare[8481:30849] [connection] nw_socket_set_connection_idle [C1.1.1.1:3] setsockopt SO_CONNECTION_IDLE failed [42: Protocol not available]
+2026-12-24 02:46:45.579480+0000 Itacare[8481:30918] [connection] nw_socket_set_connection_idle [C6.1.1.1:3] setsockopt SO_CONNECTION_IDLE failed [42: Protocol not available]
+2026-12-24 02:46:45.897510+0000 Itacare[8481:30855] [connection] nw_socket_set_connection_idle [C6.1.1.1:3] setsockopt SO_CONNECTION_IDLE failed [42: Protocol not available]
+Test Case '-[ItacareTests.AIConsentStoreTests testGrantAndRevoke]' passed (0.008 seconds).
+Test Case '-[ItacareTests.AIConsentStoreTests testOlderVersionAsksAgain]' passed (0.004 seconds).
+Test Suite 'AIConsentStoreTests' passed at 2026-12-24 02:46:47.026.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.013 (0.015) seconds
+Test Case '-[ItacareTests.ActionParserTests testAcceptsFullWidthBar]' passed (0.023 seconds).
+Test Case '-[ItacareTests.ActionParserTests testIgnoresZeroWidthCharactersInsideTags]' passed (0.001 seconds).
+Test Case '-[ItacareTests.ActionParserTests testParsesAllThreeTags]' passed (0.001 seconds).
+Test Case '-[ItacareTests.ActionParserTests testPatternsAreExactlyTheWebOnes]' passed (0.002 seconds).
+Test Case '-[ItacareTests.ActionParserTests testPlainTextDropsTags]' passed (0.002 seconds).
+Test Case '-[ItacareTests.ActionParserTests testTextWithoutTagsIsOnePart]' passed (0.072 seconds).
+Test Case '-[ItacareTests.ActionParserTests testUnknownTagsStayAsText]' passed (0.001 seconds).
+Test Suite 'ActionParserTests' passed at 2026-12-24 02:46:47.131.
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.101 (0.105) seconds
+Test Case '-[ItacareTests.AdminBusinessTests testCSVEscapesAndBlocksFormulas]' passed (0.001 seconds).
+Test Case '-[ItacareTests.AdminBusinessTests testDoorInvalidQRDoesNotHitServer]' passed (0.032 seconds).
+Test Case '-[ItacareTests.AdminBusinessTests testDoorResultDecodesServerAnswer]' passed (0.010 seconds).
+Test Case '-[ItacareTests.AdminBusinessTests testDoorValidatesAndRefreshesStats]' passed (0.009 seconds).
+Test Case '-[ItacareTests.AdminBusinessTests testFidelityReportDecoding]' passed (0.008 seconds).
+Test Case '-[ItacareTests.AdminBusinessTests testFormValidation]' passed (0.001 seconds).
+Test Case '-[ItacareTests.AdminBusinessTests testLoadReportSortsCustomersByVisits]' passed (2.079 seconds).
+Test Case '-[ItacareTests.AdminBusinessTests testMerchantSkipsShortAndTechnicalLines]' passed (0.001 seconds).
+Test Case '-[ItacareTests.AdminBusinessTests testNumberParsing]' passed (0.002 seconds).
+Test Case '-[ItacareTests.AdminBusinessTests testPromotionNoticeValidation]' passed (0.002 seconds).
+Test Case '-[ItacareTests.AdminBusinessTests testSaveReceiptRequiresValueAndKeepsFormOnFailure]' passed (0.004 seconds).
+Test Case '-[ItacareTests.AdminBusinessTests testTicketQRAcceptsIDsRejectsLinksAndJunk]' passed (0.002 seconds).
+Test Case '-[ItacareTests.AdminBusinessTests testTotalFallbackPicksLargestStandaloneAmount]' passed (0.004 seconds).
+Test Case '-[ItacareTests.AdminBusinessTests testTotalOnFollowingLine]' passed (0.002 seconds).
+Test Case '-[ItacareTests.AdminBusinessTests testTotalOnSameLine]' passed (0.001 seconds).
+Test Case '-[ItacareTests.AdminBusinessTests testTotalPrefersRealTotalOverSubtotal]' passed (0.150 seconds).
+Test Case '-[ItacareTests.AdminBusinessTests testTotalReceiptsAndExportNeedsData]' passed (0.014 seconds).
+Test Suite 'AdminBusinessTests' passed at 2026-12-24 02:46:49.630.
+	 Executed 17 tests, with 0 failures (0 unexpected) in 2.322 (2.500) seconds
+Test Case '-[ItacareTests.AdminContentTests testClubValidation]' passed (0.001 seconds).
+Test Case '-[ItacareTests.AdminContentTests testCreatePromotionNotice]' passed (0.005 seconds).
+Test Case '-[ItacareTests.AdminContentTests testDecideClaimRemovesFromList]' passed (0.002 seconds).
+Test Case '-[ItacareTests.AdminContentTests testPlaceValidation]' passed (0.001 seconds).
+Test Case '-[ItacareTests.AdminContentTests testPromotionNeedsTitle]' passed (0.001 seconds).
+Test Case '-[ItacareTests.AdminContentTests testQRFormatsMatchScanners]' passed (0.003 seconds).
+Test Case '-[ItacareTests.AdminContentTests testSavePlaceFailureKeepsSheetOpen]' passed (0.001 seconds).
+Test Case '-[ItacareTests.AdminContentTests testSavePlaceInvalidDoesNotCallServer]' passed (0.005 seconds).
+Test Suite 'AdminContentTests' passed at 2026-12-24 02:46:52.211.
+	 Executed 8 tests, with 0 failures (0 unexpected) in 0.018 (2.580) seconds
+Test Case '-[ItacareTests.AdminModelTests testAtitudeDraftValidation]' passed (0.013 seconds).
+Test Case '-[ItacareTests.AdminModelTests testEventDraftValidation]' passed (0.003 seconds).
+Test Case '-[ItacareTests.AdminModelTests testEveryReportTypeHasATitle]' passed (0.079 seconds).
+Test Case '-[ItacareTests.AdminModelTests testReportDecoding]' passed (0.009 seconds).
+Test Suite 'AdminModelTests' passed at 2026-12-24 02:46:52.321.
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.105 (0.107) seconds
+Test Case '-[ItacareTests.AdminViewModelTests testAddOptionLimits]' passed (0.002 seconds).
+Test Case '-[ItacareTests.AdminViewModelTests testLoadAndReview]' passed (0.001 seconds).
+Test Case '-[ItacareTests.AdminViewModelTests testLoadFailureFlag]' passed (0.006 seconds).
+Test Case '-[ItacareTests.AdminViewModelTests testRemoveContentSkipsUserReports]' passed (0.002 seconds).
+Test Case '-[ItacareTests.AdminViewModelTests testSaveEventValidatesBeforeCallingServer]' passed (0.002 seconds).
+Test Suite 'AdminViewModelTests' passed at 2026-12-24 02:46:52.561.
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.014 (0.240) seconds
+Test Case '-[ItacareTests.AgentRouterTests testClassification]' passed (0.393 seconds).
+Test Case '-[ItacareTests.AgentRouterTests testSurfWinsOverBeachAndIgnoresAccents]' passed (0.002 seconds).
+Test Suite 'AgentRouterTests' passed at 2026-12-24 02:46:52.963.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.395 (0.402) seconds
+Test Case '-[ItacareTests.AppRouteTests testAcceptsWhitelistedNativeRoutes]' passed (0.001 seconds).
+Test Case '-[ItacareTests.AppRouteTests testRejectsUnknownRoutes]' passed (0.000 seconds).
+Test Case '-[ItacareTests.AppRouteTests testTrimsAndIgnoresCase]' passed (0.001 seconds).
+Test Case '-[ItacareTests.AppRouteTests testWhitelistedButNotNativeYet]' passed (0.001 seconds).
+Test Case '-[ItacareTests.AppRouteTests testWhitelistMirrorsWebCount]' passed (0.001 seconds).
+Test Suite 'AppRouteTests' passed at 2026-12-24 02:46:57.492.
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.003 (4.529) seconds
+Test Case '-[ItacareTests.AtitudeModelTests testChessUsername]' passed (0.001 seconds).
+Test Case '-[ItacareTests.AtitudeModelTests testItemDecoding]' passed (0.233 seconds).
+Test Case '-[ItacareTests.AtitudeModelTests testPollOpenRules]' passed (0.002 seconds).
+Test Case '-[ItacareTests.AtitudeModelTests testTableNamesMatchWeb]' passed (0.001 seconds).
+Test Case '-[ItacareTests.AtitudeModelTests testTally]' passed (0.001 seconds).
+Test Suite 'AtitudeModelTests' passed at 2026-12-24 02:46:57.732.
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.238 (0.239) seconds
+Test Case '-[ItacareTests.AtitudeViewModelTests testFailureIsReported]' passed (1.664 seconds).
+Test Case '-[ItacareTests.AtitudeViewModelTests testGuestAndClosedPollCannotVote]' passed (0.005 seconds).
+Test Case '-[ItacareTests.AtitudeViewModelTests testJoinLeague]' passed (0.013 seconds).
+Test Case '-[ItacareTests.AtitudeViewModelTests testLoadsPerKindAndCaches]' passed (0.059 seconds).
+Test Case '-[ItacareTests.AtitudeViewModelTests testVotingOnceOnly]' passed (0.005 seconds).
+Test Suite 'AtitudeViewModelTests' passed at 2026-12-24 02:47:03.243.
+	 Executed 5 tests, with 0 failures (0 unexpected) in 1.746 (5.511) seconds
+Test Case '-[ItacareTests.AuthHelpersTests testBrazilianNumberGetsCountryCode]' passed (0.001 seconds).
+Test Case '-[ItacareTests.AuthHelpersTests testCancellationIsSilent]' passed (0.013 seconds).
+Test Case '-[ItacareTests.AuthHelpersTests testInternationalNumberIsKept]' passed (0.003 seconds).
+Test Case '-[ItacareTests.AuthHelpersTests testNetworkErrorMessage]' passed (0.002 seconds).
+Test Case '-[ItacareTests.AuthHelpersTests testOnboardingRuleMirrorsProtectedRoute]' passed (0.001 seconds).
+Test Case '-[ItacareTests.AuthHelpersTests testPremiumTypesMirrorUsePlan]' passed (0.001 seconds).
+Test Case '-[ItacareTests.AuthHelpersTests testRandomNonceHasRequestedLengthAndVaries]' passed (0.001 seconds).
+Test Case '-[ItacareTests.AuthHelpersTests testSHA256MatchesKnownVector]' passed (0.001 seconds).
+Test Case '-[ItacareTests.AuthHelpersTests testUnknownErrorFallsBackToContextMessage]' passed (0.001 seconds).
+Test Suite 'AuthHelpersTests' passed at 2026-12-24 02:47:06.148.
+	 Executed 9 tests, with 0 failures (0 unexpected) in 0.023 (2.904) seconds
+Test Case '-[ItacareTests.CheckInRulesTests testProximity]' passed (0.007 seconds).
+Test Case '-[ItacareTests.CheckInRulesTests testQRParsing]' passed (0.001 seconds).
+Test Case '-[ItacareTests.CheckInRulesTests testReceiptDecoding]' passed (0.003 seconds).
+Test Suite 'CheckInRulesTests' passed at 2026-12-24 02:47:06.843.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.011 (0.695) seconds
+Test Case '-[ItacareTests.CheckInViewModelTests testAlreadyTodayDoesNotAward]' passed (0.036 seconds).
+Test Case '-[ItacareTests.CheckInViewModelTests testServerReasonOldAndLoyaltyQR]' passed (0.008 seconds).
+Test Case '-[ItacareTests.CheckInViewModelTests testSuccessCreatesCheckInAndAwardsXPWithCheckInID]' passed (0.001 seconds).
+Test Case '-[ItacareTests.CheckInViewModelTests testTooFarAndNoLocationAndInvalidQR]' passed (0.036 seconds).
+Test Case '-[ItacareTests.CheckInViewModelTests testUnknownMerchantAndFailure]' passed (0.005 seconds).
+Test Suite 'CheckInViewModelTests' passed at 2026-12-24 02:47:13.826.
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.087 (6.982) seconds
+Test Case '-[ItacareTests.ClubDetailViewModelTests testBlockedListIsLoadedOnRefresh]' passed (0.049 seconds).
+Test Case '-[ItacareTests.ClubDetailViewModelTests testBlockHidesUserContentAndPersists]' passed (0.502 seconds).
+Test Case '-[ItacareTests.ClubDetailViewModelTests testCannotBlockYourself]' passed (0.001 seconds).
+Test Case '-[ItacareTests.ClubDetailViewModelTests testIsOwnIgnoresCase]' passed (0.003 seconds).
+Test Case '-[ItacareTests.ClubDetailViewModelTests testReportIsForwarded]' passed (0.003 seconds).
+Test Case '-[ItacareTests.ClubDetailViewModelTests testSendTrimsAndRejectsEmptyOrTooLong]' passed (0.002 seconds).
+Test Suite 'ClubDetailViewModelTests' passed at 2026-12-24 02:47:14.536.
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.560 (0.709) seconds
+Test Case '-[ItacareTests.ClubModelTests testClubWithoutIDFails]' passed (0.003 seconds).
+Test Case '-[ItacareTests.ClubModelTests testMemberAndPhotoDecoding]' passed (0.010 seconds).
+Test Case '-[ItacareTests.ClubModelTests testMessageProfilesAsObjectOrArray]' passed (0.006 seconds).
+Test Case '-[ItacareTests.ClubModelTests testPriceAndLimitText]' passed (0.367 seconds).
+Test Case '-[ItacareTests.ClubModelTests testReportTarget]' passed (0.001 seconds).
+Test Suite 'ClubModelTests' passed at 2026-12-24 02:47:14.924.
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.386 (0.388) seconds
+Test Case '-[ItacareTests.ClubsViewModelTests testFullClubRejectsJoin]' passed (0.001 seconds).
+Test Case '-[ItacareTests.ClubsViewModelTests testJoinOpenClubAwardsXP]' passed (0.007 seconds).
+Test Case '-[ItacareTests.ClubsViewModelTests testLoadPutsMyClubsFirst]' passed (0.063 seconds).
+Test Case '-[ItacareTests.ClubsViewModelTests testNonMemberOnlySeesInfoTab]' passed (0.003 seconds).
+Test Case '-[ItacareTests.ClubsViewModelTests testPaidClubIsBlockedWithoutPayment]' passed (0.001 seconds).
+Test Case '-[ItacareTests.ClubsViewModelTests testPaidClubJoinsWhenPayerAvailable]' passed (0.024 seconds).
+Test Suite 'ClubsViewModelTests' passed at 2026-12-24 02:47:25.289.
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.098 (10.364) seconds
+Test Case '-[ItacareTests.CommunityModelTests testAlertDecodingAndVisibility]' passed (0.006 seconds).
+Test Case '-[ItacareTests.CommunityModelTests testListingKindsAndReportTypes]' passed (0.001 seconds).
+Test Case '-[ItacareTests.CommunityModelTests testProductDecodingAndTrade]' passed (0.005 seconds).
+Test Case '-[ItacareTests.CommunityModelTests testRentalDecodingUsesImageURLAsFallbackCover]' passed (0.006 seconds).
+Test Case '-[ItacareTests.CommunityModelTests testRideDecodingAndText]' passed (0.005 seconds).
+Test Case '-[ItacareTests.CommunityModelTests testRideDraftValidation]' passed (0.002 seconds).
+Test Case '-[ItacareTests.CommunityModelTests testServiceProviderDecodingIsLenient]' passed (0.007 seconds).
+Test Case '-[ItacareTests.CommunityModelTests testSOSContactInviteDirection]' passed (0.002 seconds).
+Test Case '-[ItacareTests.CommunityModelTests testSOSLevelsMatchTheWebValues]' passed (0.232 seconds).
+Test Case '-[ItacareTests.CommunityModelTests testThreadMessageDecoding]' passed (0.008 seconds).
+Test Suite 'CommunityModelTests' passed at 2026-12-24 02:47:26.920.
+	 Executed 10 tests, with 0 failures (0 unexpected) in 0.274 (1.016) seconds
+Test Case '-[ItacareTests.CommunityViewModelTests testAlertsAreVisibleOnlyToTheNotifiedRecentAndNotBlocked]' passed (0.022 seconds).
+Test Case '-[ItacareTests.CommunityViewModelTests testCriticalAlertNotifiesWholeNetworkAndOthersNeedTextAndContacts]' passed (0.310 seconds).
+Test Case '-[ItacareTests.CommunityViewModelTests testJobsFilterChatAndNoReview]' passed (0.003 seconds).
+Test Case '-[ItacareTests.CommunityViewModelTests testMarketSearchIgnoresAccentsAndFiltersCategory]' passed (0.003 seconds).
+Test Case '-[ItacareTests.CommunityViewModelTests testModerationBlocksAndReports]' passed (0.002 seconds).
+Test Case '-[ItacareTests.CommunityViewModelTests testRideCreationAwardsXPAndFailureShowsNotice]' passed (0.583 seconds).
+Test Case '-[ItacareTests.CommunityViewModelTests testRideRequestSendsIntroAndAwardsOncePerRequester]' passed (0.072 seconds).
+Test Case '-[ItacareTests.CommunityViewModelTests testRidesHidePastAndBlocked]' passed (0.013 seconds).
+Test Case '-[ItacareTests.CommunityViewModelTests testSalveToggleTransitions]' passed (0.033 seconds).
+Test Case '-[ItacareTests.CommunityViewModelTests testServiceCompletionInChat]' passed (0.014 seconds).
+Test Case '-[ItacareTests.CommunityViewModelTests testServicesChatAndReviewRules]' passed (0.015 seconds).
+Test Case '-[ItacareTests.CommunityViewModelTests testServicesSaveUploadsNewPhotosAndKeepsOld]' passed (0.023 seconds).
+Test Case '-[ItacareTests.CommunityViewModelTests testThreadHidesBlockedSenders]' passed (0.005 seconds).
+Test Case '-[ItacareTests.CommunityViewModelTests testThreadReceiverAndSending]' passed (0.149 seconds).
+Test Suite 'CommunityViewModelTests' passed at 2026-12-24 02:47:38.294.
+	 Executed 14 tests, with 0 failures (0 unexpected) in 1.248 (11.374) seconds
+Test Case '-[ItacareTests.DateParsingTests testPlainFormats]' passed (0.024 seconds).
+Test Case '-[ItacareTests.DateParsingTests testPostgresTimestampWithMicroseconds]' passed (0.003 seconds).
+Test Suite 'DateParsingTests' passed at 2026-12-24 02:47:38.328.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.026 (0.033) seconds
+Test Case '-[ItacareTests.DeliveryModelTests testArrivalRule]' passed (0.004 seconds).
+Test Case '-[ItacareTests.DeliveryModelTests testDecodingIsLenient]' passed (0.017 seconds).
+Test Case '-[ItacareTests.DeliveryModelTests testDraftNeedsDescriptionAndBothAddresses]' passed (0.003 seconds).
+Test Case '-[ItacareTests.DeliveryModelTests testRouteMetersAndInvalidCoordinates]' passed (0.002 seconds).
+Test Case '-[ItacareTests.DeliveryModelTests testStatusParsing]' passed (0.001 seconds).
+Test Suite 'DeliveryModelTests' passed at 2026-12-24 02:47:39.005.
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.027 (0.410) seconds
+Test Case '-[ItacareTests.DeliveryViewModelTests testAcceptLostRaceShowsNotice]' passed (0.017 seconds).
+Test Case '-[ItacareTests.DeliveryViewModelTests testChatRouteNamesTheOtherParty]' passed (0.006 seconds).
+Test Case '-[ItacareTests.DeliveryViewModelTests testClientConfirmsPickupOnlyWhenArrived]' passed (19.210 seconds).
+Test Case '-[ItacareTests.DeliveryViewModelTests testClientIsAskedToRateAfterCompletion]' passed (0.041 seconds).
+Test Case '-[ItacareTests.DeliveryViewModelTests testDriverCannotArriveWithoutGPS]' passed (0.075 seconds).
+Test Case '-[ItacareTests.DeliveryViewModelTests testOnlyDriverCompletesAndXPUsesDeliveryID]' passed (0.010 seconds).
+Test Case '-[ItacareTests.DeliveryViewModelTests testPendingHiddenForNonCourier]' passed (0.019 seconds).
+Test Case '-[ItacareTests.DeliveryViewModelTests testRegistrationNeedsTerms]' passed (0.004 seconds).
+Test Suite 'DeliveryViewModelTests' passed at 2026-12-24 02:47:58.394.
+	 Executed 8 tests, with 0 failures (0 unexpected) in 19.382 (19.388) seconds
+Test Case '-[ItacareTests.DistanceFormatterTests testKilometersUseCommaDecimal]' passed (0.004 seconds).
+Test Case '-[ItacareTests.DistanceFormatterTests testLongDistancesHaveNoDecimals]' passed (0.001 seconds).
+Test Case '-[ItacareTests.DistanceFormatterTests testMetersRoundToTens]' passed (0.001 seconds).
+Test Suite 'DistanceFormatterTests' passed at 2026-12-24 02:48:00.691.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.006 (2.294) seconds
+Test Case '-[ItacareTests.ErrorDetailTests testGenericErrorUsesItsDescription]' passed (0.039 seconds).
+Test Case '-[ItacareTests.ErrorDetailTests testNetworkErrorIsExplained]' passed (0.001 seconds).
+Test Suite 'ErrorDetailTests' passed at 2026-12-24 02:48:00.732.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.039 (0.040) seconds
+Test Case '-[ItacareTests.EventModelTests testCalendarGridStartsOnTheRightWeekday]' passed (0.003 seconds).
+Test Case '-[ItacareTests.EventModelTests testDecodesAndRejectsIncomplete]' passed (0.005 seconds).
+Test Case '-[ItacareTests.EventModelTests testQRParsing]' passed (0.001 seconds).
+Test Suite 'EventModelTests' passed at 2026-12-24 02:48:01.036.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.009 (0.305) seconds
+Test Case '-[ItacareTests.EventsViewModelTests testAlreadyCheckedInDoesNotAward]' passed (0.005 seconds).
+Test Case '-[ItacareTests.EventsViewModelTests testCheckInOnAnotherDayIsRefused]' passed (0.001 seconds).
+Test Case '-[ItacareTests.EventsViewModelTests testCheckInRequiresRightCodeAndTodayThenAwardsXP]' passed (0.014 seconds).
+Test Case '-[ItacareTests.EventsViewModelTests testGuestCannotInteract]' passed (0.003 seconds).
+Test Case '-[ItacareTests.EventsViewModelTests testLikeAndFollowUpdateCounts]' passed (0.003 seconds).
+Test Case '-[ItacareTests.EventsViewModelTests testMonthFilteringAndDaySelection]' passed (0.006 seconds).
+Test Case '-[ItacareTests.EventsViewModelTests testPaidEventsCannotBeCheckedInByScan]' passed (0.003 seconds).
+Test Suite 'EventsViewModelTests' passed at 2026-12-24 02:48:01.100.
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.035 (0.064) seconds
+Test Case '-[ItacareTests.FriendWebModelTests testControlPointPullsTowardCenter]' passed (0.002 seconds).
+Test Case '-[ItacareTests.FriendWebModelTests testEdgeIsCanonical]' passed (0.001 seconds).
+Test Case '-[ItacareTests.FriendWebModelTests testLabelSides]' passed (0.001 seconds).
+Test Case '-[ItacareTests.FriendWebModelTests testLayoutStartsAtTopAndGoesClockwise]' passed (0.002 seconds).
+Test Case '-[ItacareTests.FriendWebModelTests testMakeDropsUnknownSelfAndDuplicateEdges]' passed (0.002 seconds).
+Test Case '-[ItacareTests.FriendWebModelTests testNodeCapAndFirstName]' passed (0.001 seconds).
+Test Suite 'FriendWebModelTests' passed at 2026-12-24 02:48:01.113.
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.009 (0.012) seconds
+Test Case '-[ItacareTests.FriendWebViewModelTests testPairSelectionShowsOnlyThatEdge]' passed (0.002 seconds).
+Test Case '-[ItacareTests.FriendWebViewModelTests testSingleSelectionHighlightsItsEdges]' passed (0.002 seconds).
+Test Case '-[ItacareTests.FriendWebViewModelTests testSummary]' passed (0.002 seconds).
+Test Suite 'FriendWebViewModelTests' passed at 2026-12-24 02:48:01.648.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.005 (0.535) seconds
+Test Case '-[ItacareTests.GuideActionRouterTests testKnownRoutes]' passed (0.003 seconds).
+Test Case '-[ItacareTests.GuideActionRouterTests testMapCategoryMatchesChipIgnoringAccents]' passed (0.005 seconds).
+Test Case '-[ItacareTests.GuideActionRouterTests testRoutesOutsideTheWhitelistAreIgnored]' passed (0.002 seconds).
+Test Suite 'GuideActionRouterTests' passed at 2026-12-24 02:48:01.674.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.010 (0.026) seconds
+Test Case '-[ItacareTests.GuideChatViewModelTests testEmptyInputAndBusyAreIgnored]' passed (0.004 seconds).
+Test Case '-[ItacareTests.GuideChatViewModelTests testFailureShowsErrorAndRetryRecovers]' passed (0.028 seconds).
+Test Case '-[ItacareTests.GuideChatViewModelTests testFollowUpKeepsPreviousAgent]' passed (0.027 seconds).
+Test Case '-[ItacareTests.GuideChatViewModelTests testHistoryKeepsOnlyLastSix]' passed (0.063 seconds).
+Test Case '-[ItacareTests.GuideChatViewModelTests testResetRestoresWelcome]' passed (0.017 seconds).
+Test Case '-[ItacareTests.GuideChatViewModelTests testSendAppendsAnswerAndSendsSystemPlusHistory]' passed (0.013 seconds).
+Test Suite 'GuideChatViewModelTests' passed at 2026-12-24 02:48:02.861.
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.151 (1.187) seconds
+Test Case '-[ItacareTests.GuideContextTextTests testClassifyTopics]' passed (0.011 seconds).
+Test Case '-[ItacareTests.GuideContextTextTests testFormatMerchant]' passed (0.004 seconds).
+Test Case '-[ItacareTests.GuideContextTextTests testLimitKeepsWholeLines]' passed (0.516 seconds).
+Test Case '-[ItacareTests.GuideContextTextTests testMerchantCategories]' passed (0.004 seconds).
+Test Case '-[ItacareTests.GuideContextTextTests testTermsDropStopWordsAndAccents]' passed (0.001 seconds).
+Test Suite 'GuideContextTextTests' passed at 2026-12-24 02:48:03.403.
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.537 (0.541) seconds
+Test Case '-[ItacareTests.GuideSystemPromptTests testAsciiOnlyStripsAccentsAndEmojis]' passed (0.002 seconds).
+Test Case '-[ItacareTests.GuideSystemPromptTests testPromptIsAsciiAndListsRoutes]' passed (0.005 seconds).
+Test Suite 'GuideSystemPromptTests' passed at 2026-12-24 02:48:03.420.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.007 (0.017) seconds
+Test Case '-[ItacareTests.HomeViewModelTests testFeaturedPartnersAreSortedPartnersOnlyUpToTen]' passed (0.003 seconds).
+Test Case '-[ItacareTests.HomeViewModelTests testPartnersFailedWithoutCache]' passed (0.006 seconds).
+Test Case '-[ItacareTests.HomeViewModelTests testPartnersKeepCacheWhenNetworkFails]' passed (0.010 seconds).
+Test Case '-[ItacareTests.HomeViewModelTests testSectionsLoadIndependently]' passed (0.016 seconds).
+Test Case '-[ItacareTests.HomeViewModelTests testSelectingNewsCategoryReloadsNews]' passed (0.006 seconds).
+Test Suite 'HomeViewModelTests' passed at 2026-12-24 02:48:03.496.
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.040 (0.076) seconds
+Test Case '-[ItacareTests.InviteLinkTests testInviteCodeFromName]' passed (0.008 seconds).
+Test Case '-[ItacareTests.InviteLinkTests testInviteMessageCarriesCodeAndDownloadLink]' passed (0.002 seconds).
+Test Case '-[ItacareTests.InviteLinkTests testParsesScannedValues]' passed (0.001 seconds).
+Test Case '-[ItacareTests.InviteLinkTests testQRCodeGeneration]' passed (0.529 seconds).
+Test Case '-[ItacareTests.InviteLinkTests testURLUsesWebInviteRoute]' passed (0.001 seconds).
+Test Suite 'InviteLinkTests' passed at 2026-12-24 02:48:04.272.
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.539 (0.775) seconds
+Test Case '-[ItacareTests.LiveRidesViewModelTests testArrivalAwardsMeetRideOnce]' passed (0.323 seconds).
+Test Case '-[ItacareTests.LiveRidesViewModelTests testCannotStartWithoutConsent]' passed (0.002 seconds).
+Test Case '-[ItacareTests.LiveRidesViewModelTests testCloseLeavesChannel]' passed (0.005 seconds).
+Test Case '-[ItacareTests.LiveRidesViewModelTests testNeverPublishesWithoutGPSFix]' passed (0.003 seconds).
+Test Case '-[ItacareTests.LiveRidesViewModelTests testPublishIsThrottled]' passed (0.007 seconds).
+Test Case '-[ItacareTests.LiveRidesViewModelTests testShowsOnlyOppositeRoleAndNotSelf]' passed (0.158 seconds).
+Test Suite 'LiveRidesViewModelTests' passed at 2026-12-24 02:48:05.484.
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.499 (1.212) seconds
+Test Case '-[ItacareTests.LoginViewModelTests testCancelledGoogleLoginShowsNoError]' passed (0.005 seconds).
+Test Case '-[ItacareTests.LoginViewModelTests testEmailLoginCallsServiceAndClearsLoading]' passed (0.002 seconds).
+Test Case '-[ItacareTests.LoginViewModelTests testEmailLoginFailureShowsWebMessage]' passed (0.005 seconds).
+Test Case '-[ItacareTests.LoginViewModelTests testEmptyEmailLoginAsksToFillInsteadOfCallingService]' passed (0.003 seconds).
+Test Case '-[ItacareTests.LoginViewModelTests testPhoneCodeFailureStaysOnForm]' passed (0.001 seconds).
+Test Case '-[ItacareTests.LoginViewModelTests testSendingPhoneCodeMovesToCodeStep]' passed (0.001 seconds).
+Test Case '-[ItacareTests.LoginViewModelTests testSubmitRules]' passed (0.001 seconds).
+Test Suite 'LoginViewModelTests' passed at 2026-12-24 02:48:06.513.
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.018 (1.028) seconds
+Test Case '-[ItacareTests.LoyaltyTests testDecodesServerAnswers]' passed (0.009 seconds).
+Test Case '-[ItacareTests.LoyaltyTests testJoinRequiresLoyaltyQRAndWorksWithoutGPS]' passed (0.011 seconds).
+Test Case '-[ItacareTests.LoyaltyTests testNoticesLeaveAndReset]' passed (0.005 seconds).
+Test Case '-[ItacareTests.LoyaltyTests testPasswordRules]' passed (0.002 seconds).
+Test Case '-[ItacareTests.LoyaltyTests testReportCodesMatchServerCheck]' passed (0.002 seconds).
+Test Suite 'LoyaltyTests' passed at 2026-12-24 02:48:06.865.
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.029 (0.352) seconds
+Test Case '-[ItacareTests.MapViewModelTests testCancellationIsNotAFailure]' passed (0.010 seconds).
+Test Case '-[ItacareTests.MapViewModelTests testCategoryAndSearchFilterThroughModel]' passed (0.003 seconds).
+Test Case '-[ItacareTests.MapViewModelTests testFailureWithCacheKeepsDataAndFlagsOffline]' passed (1.808 seconds).
+Test Case '-[ItacareTests.MapViewModelTests testFailureWithoutCacheShowsError]' passed (0.002 seconds).
+Test Case '-[ItacareTests.MapViewModelTests testListIsSortedByDistanceWithUnknownLast]' passed (0.002 seconds).
+Test Case '-[ItacareTests.MapViewModelTests testListWithoutLocationIsSortedByName]' passed (0.002 seconds).
+Test Case '-[ItacareTests.MapViewModelTests testLoadShowsFreshData]' passed (0.076 seconds).
+Test Case '-[ItacareTests.MapViewModelTests testPinsExcludeMerchantsWithoutCoordinates]' passed (0.001 seconds).
+Test Case '-[ItacareTests.MapViewModelTests testPreselectionIsAppliedOnceAfterLoad]' passed (0.002 seconds).
+Test Suite 'MapViewModelTests' passed at 2026-12-24 02:48:08.779.
+	 Executed 9 tests, with 0 failures (0 unexpected) in 1.906 (1.914) seconds
+Test Case '-[ItacareTests.MerchantCacheTests testCorruptFileReturnsEmpty]' passed (0.003 seconds).
+Test Case '-[ItacareTests.MerchantCacheTests testMissingFileReturnsEmpty]' passed (0.001 seconds).
+Test Case '-[ItacareTests.MerchantCacheTests testSaveThenLoad]' passed (0.005 seconds).
+Test Suite 'MerchantCacheTests' passed at 2026-12-24 02:48:08.794.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.009 (0.015) seconds
