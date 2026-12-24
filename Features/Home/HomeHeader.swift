@@ -31,8 +31,12 @@ struct HomeTopBar: View {
         .padding(.top, 4)
         .padding(.bottom, 10)
         .background {
-            LinearGradient(stops: [.init(color: Color.surface.opacity(0.95), location: 0), .init(color: Color.surface.opacity(0.8), location: 0.6),
-                                   .init(color: Color.surface.opacity(0), location: 1)], startPoint: .top, endPoint: .bottom)
+            // Desfoca o que passa por baixo ao rolar (backdrop-blur do Android) e some na borda.
+            Rectangle()
+                .fill(.ultraThinMaterial)
+                .overlay(LinearGradient(colors: [Color.surface.opacity(0.95), Color.surface.opacity(0.7)], startPoint: .top, endPoint: .bottom))
+                .mask(LinearGradient(stops: [.init(color: .black, location: 0), .init(color: .black, location: 0.86), .init(color: .clear, location: 1)],
+                                     startPoint: .top, endPoint: .bottom))
                 .ignoresSafeArea(edges: .top)
         }
     }

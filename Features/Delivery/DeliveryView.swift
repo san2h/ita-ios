@@ -342,7 +342,7 @@ struct PlacePickerSheet: View {
                 } label: {
                     Group { if isResolving { ProgressView() } else { Text("Usar este ponto") } }.frame(maxWidth: .infinity)
                 }
-                .buttonStyle(.brandPrimary).padding(16).background(.bar)
+                .buttonStyle(.brandPrimary).padding(16).background(Color.surface)
             }
             .navigationTitle(title)
             .navigationBarTitleDisplayMode(.inline)

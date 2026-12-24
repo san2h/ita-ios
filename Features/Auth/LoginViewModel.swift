@@ -47,6 +47,10 @@ final class LoginViewModel {
     // MARK: E-mail e senha
 
     func signInWithEmail() async {
+        guard canSubmitEmail else {
+            if !isLoading { errorMessage = "Preencha o e-mail e a senha." }
+            return
+        }
         await run(.emailLogin) { [auth, email, password] in
             try await auth.signIn(email: email, password: password)
         }

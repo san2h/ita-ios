@@ -119,8 +119,10 @@ struct MapScreen: View {
             }
             .buttonStyle(.plain)
             .accessibilityElement(children: .combine)
+            .listRowBackground(Color.clear)
         }
         .listStyle(.plain)
+        .nightBackground()
         .refreshable { await model.load() }
     }
 
@@ -216,14 +218,14 @@ struct MapScreen: View {
                 Button("Tentar de novo") { Task { await model.load() } }
                     .buttonStyle(.bordered)
             }
-            .background(.background)
+            .background(Color.night)
         } else if model.filtered.isEmpty {
             if model.searchText.trimmingCharacters(in: .whitespaces).isEmpty {
                 ContentUnavailableView("Nenhum local nesta categoria", systemImage: "mappin.slash")
-                    .background(.background)
+                    .background(Color.night)
             } else {
                 ContentUnavailableView.search(text: model.searchText)
-                    .background(.background)
+                    .background(Color.night)
             }
         }
     }

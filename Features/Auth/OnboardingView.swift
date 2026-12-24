@@ -83,6 +83,7 @@ struct WelcomeView: View {
                 (Text("Os ") + Text("primeiros 200 cadastros").font(.play(.footnote, bold: true)) + Text(" ganham o plano ")
                     + Text("Premium").font(.play(.footnote, bold: true)) + Text("."))
                     .font(.play(.footnote)).multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
                 if let seatsLeft {
                     Text(isSoldOut ? "Vagas beta esgotadas" : "Restam \(seatsLeft) vagas")
                         .font(.play(.caption, bold: true)).foregroundStyle(Color(hex: 0xFCD34D))

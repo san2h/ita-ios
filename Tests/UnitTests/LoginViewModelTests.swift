@@ -49,6 +49,16 @@ final class LoginViewModelTests: XCTestCase {
         XCTAssertNil(model.errorMessage)
     }
 
+    func testEmptyEmailLoginAsksToFillInsteadOfCallingService() async {
+        let auth = MockAuthService()
+        let model = LoginViewModel(auth: auth)
+
+        await model.signInWithEmail()
+
+        XCTAssertTrue(auth.calls.isEmpty)
+        XCTAssertEqual(model.errorMessage, "Preencha o e-mail e a senha.")
+    }
+
     func testEmailLoginFailureShowsWebMessage() async {
         let auth = MockAuthService()
         auth.errorToThrow = Boom()

@@ -52,12 +52,14 @@ struct NotificationsSheet: View {
                 ForEach(model.items) { item in
                     Button { open(item) } label: { row(item) }
                         .buttonStyle(.plain)
+                        .listRowBackground(Color.clear)
                         .swipeActions {
                             Button(role: .destructive) { model.dismiss(item.id) } label: { Label("Dispensar", systemImage: "trash") }
                         }
                 }
             }
             .listStyle(.plain)
+            .scrollContentBackground(.hidden)
             .overlay {
                 if model.items.isEmpty {
                     if model.isLoading && !model.hasLoaded {
@@ -79,6 +81,7 @@ struct NotificationsSheet: View {
             .refreshable { await environment.refreshNotifications() }
         }
         .presentationDetents([.medium, .large])
+        .presentationBackground(Color.surface)
     }
 
     private func row(_ item: AppNotification) -> some View {

@@ -168,7 +168,7 @@ struct ClubDetailView: View {
                 TextField("Mensagem…", text: $model.draft, axis: .vertical)
                     .lineLimit(1...4)
                     .padding(.horizontal, 12).padding(.vertical, 10)
-                    .background(Color.surface, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                    .background(.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
                 Button { Task { await model.send() } } label: {
                     Image(systemName: "paperplane.fill").frame(width: 44, height: 44)
                         .background(model.canSend ? Color.brand : Color.gray.opacity(0.4), in: Circle())
@@ -178,7 +178,7 @@ struct ClubDetailView: View {
                 .accessibilityLabel("Enviar mensagem")
             }
             .padding(12)
-            .background(.bar)
+            .background(Color.surface)
         }
     }
 

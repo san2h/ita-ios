@@ -152,7 +152,7 @@ struct GuideView: View {
             .padding(.horizontal, 12)
         }
         .padding(.vertical, 8)
-        .background(.bar)
+        .background(Color.surface)
     }
 
     /// Microfone da Home: a conversa já abre ouvindo.
@@ -231,7 +231,7 @@ private struct MessageRow: View {
                     .font(.play(.body))
                     .padding(.horizontal, 14)
                     .padding(.vertical, 10)
-                    .background(.fill.tertiary, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                    .background(Color.surface, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
             }
             ForEach(Array(actions.enumerated()), id: \.offset) { _, action in
                 Button { onAction(action) } label: {
@@ -294,7 +294,7 @@ private struct TypingIndicator: View {
         .foregroundStyle(.secondary)
         .padding(.horizontal, 14)
         .padding(.vertical, 14)
-        .background(.fill.tertiary, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .background(Color.surface, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
         .onAppear { phase = true }
         .accessibilityLabel("Guia IA está digitando")
     }

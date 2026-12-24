@@ -163,7 +163,7 @@ struct LoginView: View {
 
         Button { Task { await model.signInWithEmail() } } label: { loadingLabel("Entrar na Conta") }
             .buttonStyle(.brandPrimary)
-            .disabled(!model.canSubmitEmail)
+            .disabled(model.isLoading)
     }
 
     /// Mesmo aviso do Android enquanto o login por SMS está desligado.

@@ -181,7 +181,7 @@ private struct LiveRidesConsentView: View {
                     Button("Concordo e quero compartilhar", action: onAccept).buttonStyle(.brandPrimary)
                     Button("Agora não", action: onCancel)
                 }
-                .padding(16).background(.bar)
+                .padding(16).background(Color.surface)
             }
         }
     }

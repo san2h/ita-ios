@@ -32,7 +32,7 @@ struct ForgotPasswordView: View {
                     VStack(alignment: .leading, spacing: 6) {
                         Text("E-MAIL").font(.play(.caption2, bold: true)).foregroundStyle(palette.support).padding(.leading, 4)
                         IconField(icon: "mail") {
-                            TextField("", text: $email, prompt: Text("seuemail@exemplo.com").foregroundStyle(palette.placeholder))
+                            TextField("", text: $email, prompt: Text(verbatim: "seuemail@exemplo.com").foregroundStyle(palette.placeholder))
                                 .textContentType(.username)
                                 .keyboardType(.emailAddress)
                                 .textInputAutocapitalization(.never)
@@ -45,10 +45,9 @@ struct ForgotPasswordView: View {
                             .foregroundStyle(.white)
                             .frame(maxWidth: .infinity, minHeight: 54)
                             .background(Color(hex: 0x111827), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-                            .opacity(email.isEmpty ? 0.55 : 1)
                     }
                     .buttonStyle(.plain)
-                    .disabled(email.isEmpty || isLoading)
+                    .disabled(isLoading)
                 }
             }
             .padding(.horizontal, 24)
@@ -63,6 +62,10 @@ struct ForgotPasswordView: View {
     }
 
     private func send() async {
+        guard email.contains("@") else {
+            errorMessage = "Digite o e-mail da sua conta."
+            return
+        }
         isLoading = true
         errorMessage = nil
         defer { isLoading = false }
